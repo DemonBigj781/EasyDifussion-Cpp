@@ -44,7 +44,6 @@ _PERIOD_SECONDS = {
 }
 
 ROOT = Path(easy_app.ROOT_DIR)
-CONFIG_PATH = ROOT / "config.yaml"
 
 _CONFIG_KEY: Optional[str] = None
 _REQUEST_CACHE_TTL_SECONDS = 120
@@ -317,26 +316,9 @@ def _load_config_key() -> Optional[str]:
     if _CONFIG_KEY is not None:
         return _CONFIG_KEY
 
-    key = None
-    if CONFIG_PATH.exists():
-        try:
-            import yaml  # type: ignore
-        except Exception:
-            yaml = None
-        try:
-            if yaml:
-                with CONFIG_PATH.open("r", encoding="utf-8") as fh:
-                    cfg = yaml.safe_load(fh) or {}
-                key = cfg.get("civitai_api_key") or cfg.get("civitai-key")
-            else:
-                with CONFIG_PATH.open("r", encoding="utf-8") as fh:
-                    for line in fh:
-                        if line.strip().startswith("civitai_api_key"):
-                            _, val = line.split(":", 1)
-                            key = val.strip().strip('"').strip("'")
-                            break
-        except Exception as err:
-            _log(f"Failed to read config.yaml for civitai_api_key: {err}")
+    from settings_store import load
+    cfg = load(ROOT)
+    key = cfg.get("civitai_api_key") or cfg.get("civitai-key")
 
     _CONFIG_KEY = key
     return key

@@ -59,7 +59,7 @@ NO_DEPENDENCY_INSTALLS = {"sdkit"}
 
 def apply_backend_config_env_overrides(backend_config: dict, env=None) -> None:
     """
-    Apply (a small allowlist of) backend_config keys from config.yaml to environment variables.
+    Apply (a small allowlist of) backend_config keys from settings.db to environment variables.
 
     Keeping an explicit allowlist helps prevent accidental or unsafe env overrides.
     """
@@ -213,38 +213,10 @@ Thanks!""")
 
 
 def get_config():
-    config_directory = os.path.dirname(__file__)  # this will be "scripts"
-    config_yaml = os.path.abspath(os.path.join(config_directory, "..", "config.yaml"))
-    config_json = os.path.join(config_directory, "config.json")
-
-    config = None
-
-    # migrate the old config yaml location
-    config_legacy_yaml = os.path.join(config_directory, "config.yaml")
-    if os.path.isfile(config_legacy_yaml):
-        shutil.move(config_legacy_yaml, config_yaml)
-
-    if os.path.isfile(config_yaml):
-        from ruamel.yaml import YAML
-
-        yaml = YAML(typ="safe")
-        with open(config_yaml, "r") as configfile:
-            try:
-                config = yaml.load(configfile)
-            except Exception as e:
-                print(e, file=sys.stderr)
-    elif os.path.isfile(config_json):
-        import json
-
-        with open(config_json, "r") as configfile:
-            try:
-                config = json.load(configfile)
-            except Exception as e:
-                print(e, file=sys.stderr)
-
-    if config is None:
-        config = {}
-    return config
+    root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    sys.path.insert(0, os.path.join(root, "ui"))
+    from settings_store import load
+    return load(root)
 
 
 def launch_uvicorn():

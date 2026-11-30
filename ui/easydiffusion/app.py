@@ -1,12 +1,10 @@
 import json
 import logging
 import os
-import shutil
 import socket
 import sys
 import traceback
 import copy
-from ruamel.yaml import YAML
 
 import urllib
 import warnings
@@ -127,92 +125,20 @@ def init_render_threads():
 
 
 def getConfig(default_val=APP_CONFIG_DEFAULTS):
-    config_yaml_path = os.path.join(CONFIG_DIR, "..", "config.yaml")
-    config_yaml_path = os.path.abspath(config_yaml_path)
-
-    # migrate the old config yaml location
-    config_legacy_yaml = os.path.join(CONFIG_DIR, "config.yaml")
-    if os.path.isfile(config_legacy_yaml):
-        shutil.move(config_legacy_yaml, config_yaml_path)
-
-    if os.path.isfile(config_yaml_path):
-        try:
-            yaml = YAML()
-            with open(config_yaml_path, "r", encoding="utf-8") as f:
-                config = yaml.load(f)
-            if "net" not in config:
-                config["net"] = {}
-                if os.getenv("SD_UI_BIND_PORT") is not None:
-                    config["net"]["listen_port"] = int(os.getenv("SD_UI_BIND_PORT"))
-                else:
-                    config["net"]["listen_port"] = 9000
-                if os.getenv("SD_UI_BIND_IP") is not None:
-                    config["net"]["listen_to_network"] = os.getenv("SD_UI_BIND_IP") == "0.0.0.0"
-                else:
-                    config["net"]["listen_to_network"] = True
-
-            return config
-        except Exception as e:
-            log.warn(traceback.format_exc())
-            return default_val
-    else:
-        try:
-            config_json_path = os.path.join(CONFIG_DIR, "config.json")
-            if not os.path.exists(config_json_path):
-                return default_val
-
-            log.info("Converting old json config file to yaml")
-            with open(config_json_path, "r", encoding="utf-8") as f:
-                config = json.load(f)
-            # Save config in new format
-            setConfig(config)
-
-            with open(config_json_path + ".txt", "w") as f:
-                f.write("Moved to config.yaml inside the Easy Diffusion folder. You can open it in any text editor.")
-            os.remove(config_json_path)
-
-            return getConfig(default_val)
-        except Exception as e:
-            log.warn(traceback.format_exc())
-            return default_val
+    from settings_store import load
+    config = load(ROOT_DIR, default_val)
+    if "net" not in config:
+        config["net"] = {
+            "listen_port": int(os.getenv("SD_UI_BIND_PORT", "9000")),
+            "listen_to_network": os.getenv("SD_UI_BIND_IP", "0.0.0.0") == "0.0.0.0",
+        }
+    return config
 
 
 def setConfig(config):
     global MODELS_DIR
-
-    try:  # config.yaml
-        config_yaml_path = os.path.join(CONFIG_DIR, "..", "config.yaml")
-        config_yaml_path = os.path.abspath(config_yaml_path)
-        yaml = YAML()
-
-        if not hasattr(config, "_yaml_comment"):
-            config_yaml_sample_path = os.path.join(CONFIG_DIR, "config.yaml.sample")
-
-            if os.path.exists(config_yaml_sample_path):
-                with open(config_yaml_sample_path, "r", encoding="utf-8") as f:
-                    commented_config = yaml.load(f)
-
-                for k in config:
-                    commented_config[k] = config[k]
-
-                config = commented_config
-        yaml.indent(mapping=2, sequence=4, offset=2)
-
-        try:
-            f = open(config_yaml_path + ".tmp", "w", encoding="utf-8")
-            yaml.dump(config, f)
-        finally:
-            f.close()  # do this explicitly to avoid NUL bytes (possible rare bug when using 'with')
-
-        # verify that the new file is valid, and only then overwrite the old config file
-        # helps prevent the rare NUL bytes error from corrupting the config file
-        yaml = YAML()
-        with open(config_yaml_path + ".tmp", "r", encoding="utf-8") as f:
-            yaml.load(f)
-        shutil.move(config_yaml_path + ".tmp", config_yaml_path)
-    except:
-        log.error(traceback.format_exc())
-
+    from settings_store import save
+    save(ROOT_DIR, config)
     if config.get("models_dir"):
         MODELS_DIR = config["models_dir"]
 

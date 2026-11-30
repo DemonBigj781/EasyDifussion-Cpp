@@ -16,18 +16,11 @@ def main() -> None:
     if not python.is_file():
         raise SystemExit(f"Easy Diffusion's contained Python is missing: {python}")
 
-    config_path = Path(os.environ.get("EASY_DIFFUSION_CONFIG", root_dir / "config.yaml")).resolve()
-    if not config_path.is_file():
-        raise SystemExit(f"Easy Diffusion's configuration is missing: {config_path}")
-    try:
-        from ruamel.yaml import YAML
-
-        with config_path.open("r", encoding="utf-8") as config_file:
-            config = YAML(typ="safe").load(config_file)
-        if not isinstance(config, dict):
-            raise ValueError("the YAML document must be a mapping")
-    except Exception as error:
-        raise SystemExit(f"Easy Diffusion's configuration is invalid: {error}") from error
+    import sys
+    sys.path.insert(0, str(root_dir / "ui"))
+    from settings_store import load
+    load(root_dir)
+    config_path = root_dir / "settings.db"
 
     version = subprocess.check_output(
         [str(python), "-c", "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')"],

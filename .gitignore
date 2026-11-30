@@ -35,3 +35,8 @@
 /source/sdkit3-port-source/build*/
 /source/sdkit3-port-source/**/.creds.json
 /source/sdkit3-port-source/**/.vscode/
+
+/settings.db
+/settings.db-*
+
+/config.yaml
