@@ -510,6 +510,22 @@ async def civitai_creators(request: Request):
         raise HTTPException(status_code=500, detail=_safe_error(exc))
 
 
+@APP.post("/civitai/enums/refresh")
+def civitai_refresh_enums(request: Request):
+    import subprocess
+    import sys
+    user = getattr(request.state, "user", None)
+    if not user or user.get("access_level") not in (1, 2):
+        raise HTTPException(status_code=403, detail="Developer or admin access required.")
+    try:
+        result = subprocess.run([sys.executable, str(civ.ROOT / "scripts" / "refresh_civitai_enums.py")], timeout=20, capture_output=True)
+        if result.returncode:
+            raise HTTPException(status_code=502, detail="Refresh failed; existing catalog retained.")
+        return civ._enums_civitai()
+    except subprocess.TimeoutExpired:
+        raise HTTPException(status_code=504, detail="Refresh timed out; retry later.")
+
+
 @APP.get("/civitai/enums")
 async def civitai_enums():
     start = time.perf_counter()

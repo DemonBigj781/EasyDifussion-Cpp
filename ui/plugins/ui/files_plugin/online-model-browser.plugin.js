@@ -66,6 +66,8 @@
               placeholder="Hugging Face token (optional)" style="flex:1; min-width:0;">
             <button class="secondaryButton" id="${PLUGIN_ID}-clear-hf" type="button">Clear</button>
           </div>
+          <button class="secondaryButton" id="${PLUGIN_ID}-refresh-enums" type="button">Update Civitai Enums</button>
+          <small id="${PLUGIN_ID}-enum-status" role="status"></small>
           <label style="display:flex; gap:6px; align-items:center;">
             <input type="checkbox" id="${PLUGIN_ID}-nsfw"> Include NSFW Civitai results
           </label>
@@ -208,6 +210,22 @@
         console.warn("Using built-in Civitai filter options", error)
       }
     }
+
+    const enumButton = document.getElementById(`${PLUGIN_ID}-refresh-enums`)
+    enumButton?.addEventListener("click", async () => {
+      const status = document.getElementById(`${PLUGIN_ID}-enum-status`)
+      enumButton.disabled = true
+      status.textContent = "Updating catalog…"
+      try {
+        const res = await fetch(ENUMS_ENDPOINT + "/refresh", {method:"POST"})
+        const data = await safeJson(res)
+        if (!res.ok || !data.ok) throw Error(data.detail || "Refresh failed")
+        addFilterOptions(modelTypeEl, data.modelTypes)
+        addFilterOptions(baseModelEl, data.baseModels)
+        status.textContent = "Catalog updated."
+      } catch(e) { status.textContent = e.message }
+      finally { enumButton.disabled = false }
+    })
 
     function saveSettings() {
       const settings = {

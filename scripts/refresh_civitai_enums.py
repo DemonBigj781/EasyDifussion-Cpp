@@ -17,11 +17,14 @@ def refresh():
             raise ValueError("Incomplete enum catalog")
         with tempfile.NamedTemporaryFile(mode="w", dir=target.parent, delete=False) as f:
             json.dump(data, f, indent=2)
+            f.write("\n")
             name = f.name
         os.replace(name, target)
         print("Civitai enum catalog refreshed")
+        return True
     except Exception as exc:
         print(f"Civitai enum refresh unavailable; retaining cached catalog ({type(exc).__name__})")
+        return False
 
 if __name__ == "__main__":
-    refresh()
+    raise SystemExit(0 if refresh() else 1)
