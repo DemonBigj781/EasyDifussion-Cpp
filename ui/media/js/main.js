@@ -438,6 +438,7 @@ function setServerStatus(event) {
 // be executed.
 function shiftOrConfirm(e, prompt, fn, allowSkip = true) {
     e.stopPropagation()
+    allowSkip = allowSkip && canSkipDangerousConfirmation
     let tip = allowSkip
         ? '<small>Tip: To skip this dialog, use shift-click or disable the "Confirm dangerous actions" setting in the Settings tab.</small>'
         : ""

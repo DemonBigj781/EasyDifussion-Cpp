@@ -668,6 +668,14 @@ let listenToNetworkField = document.querySelector("#listen_to_network")
 let listenPortField = document.querySelector("#listen_port")
 let uiOpenBrowserOnStartField = document.querySelector("#ui_open_browser_on_start")
 let confirmDangerousActionsField = document.querySelector("#confirm_dangerous_actions")
+let canSkipDangerousConfirmation = false
+const confirmationRow = confirmDangerousActionsField.closest("[data-setting-id]")
+if (confirmationRow) confirmationRow.style.display = "none"
+fetch("/auth/status", {cache:"no-store"}).then(r => r.ok ? r.json() : {}).then(s => {
+    canSkipDangerousConfirmation = !!s.authenticated && [1,2].includes(s.user?.access_level)
+    if (confirmationRow) confirmationRow.style.display = canSkipDangerousConfirmation ? "" : "none"
+    if (!canSkipDangerousConfirmation) confirmDangerousActionsField.checked = true
+}).catch(() => { confirmDangerousActionsField.checked = true })
 let testDiffusers = document.querySelector("#test_diffusers")
 let backendPlatformField = document.querySelector("#backend_platform")
 let modelsDirField = document.querySelector("#models_dir")
