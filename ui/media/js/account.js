@@ -3,6 +3,14 @@
     const logout = document.getElementById("account-logout")
     const error = document.getElementById("account-error")
     if (!status || !logout) return
+    const saveRows = ["save_to_disk", "diskPath", "metadata_output_format"]
+    // Fail closed while persistent gallery storage is unavailable.
+    for (const id of saveRows) {
+        const row = document.querySelector('[data-setting-id="' + id + '"]')
+        if (row) row.style.display = "none"
+    }
+    const save = document.getElementById("save_to_disk")
+    if (save) { save.checked = false; save.disabled = true }
     fetch("/auth/status", {cache:"no-store", credentials:"same-origin"})
         .then(r => { if (!r.ok) throw Error("Session unavailable"); return r.json() })
         .then(s => { status.textContent = s.authenticated ? "Signed in" : s.anonymous ? "Anonymous session" : "Not signed in" })

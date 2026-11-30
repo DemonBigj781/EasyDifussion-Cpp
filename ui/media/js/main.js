@@ -1131,7 +1131,7 @@ function applyInlineFilter(filterName, path, filterParams, img, statusText, tool
     }
     filterReq.model_paths[filterName] = path
 
-    if (saveToDiskField.checked && diskPathField.value.trim() !== "") {
+    if (!saveToDiskField.disabled && saveToDiskField.checked && diskPathField.value.trim() !== "") {
         filterReq.save_to_disk_path = diskPathField.value.trim()
     }
 
@@ -1614,7 +1614,7 @@ function getCurrentUserRequest() {
     if (refImages.length > 0) {
         newTask.reqBody.ref_images = refImages.slice()
     }
-    if (saveToDiskField.checked && diskPathField.value.trim() !== "") {
+    if (!saveToDiskField.disabled && saveToDiskField.checked && diskPathField.value.trim() !== "") {
         newTask.reqBody.save_to_disk_path = diskPathField.value.trim()
     }
     if (useFaceCorrectionField.checked) {

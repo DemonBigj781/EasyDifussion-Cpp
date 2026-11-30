@@ -129,7 +129,7 @@
             z-index: 10;
             box-shadow: 0 1px 3px rgba(0,0,0,0.3);
         }
-        
+
         .gallery-delete-btn:hover {
             background: #ff4444;
             color: white;
@@ -157,7 +157,7 @@
             z-index: 10;
             box-shadow: 0 1px 3px rgba(0,0,0,0.3);
         }
-        
+
         .gallery-download-btn:hover {
             background: #4444ff;
             color: white;
@@ -467,12 +467,6 @@
 
     appendTemplate('#gallery-tab-template', document.querySelector('.tab-container'))
     appendTemplate('#gallery-content-template', document.querySelector('#tab-content-wrapper'))
-
-    // Add the gallery's own directory setting to the Settings page.
-    const systemSettingsTable = document.querySelector('#system-settings-table')
-    if (systemSettingsTable && !document.querySelector('#gallery-directory-setting')) {
-        appendTemplate('#gallery-setting-template', systemSettingsTable)
-    }
 
     appendTemplate('#gallery-lightbox-template', document.body)
     appendTemplate('#gallery-delete-confirm-template', document.body)
@@ -824,17 +818,17 @@
 
         const imgData = lightboxImages[currentLightboxIndex]
         lightboxImage.src = imgData.src
-        
+
         // Reverse the counter: show latest as total, oldest as 1
         const reversedIndex = lightboxImages.length - currentLightboxIndex
         lightboxCounter.textContent = `${reversedIndex} / ${lightboxImages.length}`
-        
+
         // Load the image to get its dimensions for proper sizing
         const tempImg = new Image()
         tempImg.onload = function() {
             const imageAspectRatio = this.width / this.height
             const viewportAspectRatio = window.innerWidth / window.innerHeight
-            
+
             // Set dimensions based on comparison between image and viewport aspect ratios
             if (imageAspectRatio > viewportAspectRatio) {
                 // Image is wider relative to viewport - constrain by width

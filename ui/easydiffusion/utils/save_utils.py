@@ -142,12 +142,12 @@ def save_images_to_disk(
 ):
     now = time.time()
     app_config = app.getConfig()
-    folder_format = app_config.get("folder_format", "$id")
+    folder_format = "$id"
     save_dir_path = os.path.join(save_data.save_to_disk_path, format_folder_name(folder_format, req, task_data))
     metadata_entries = get_metadata_entries_for_request(req, task_data, models_data, output_format, save_data)
     file_number = calculate_img_number(save_dir_path, task_data, len(filtered_images))
     make_filename = make_filename_callback(
-        app_config.get("filename_format", "$n_$p_$tsb64"),
+        "$n_$p_$tsb64",
         req,
         task_data,
         file_number,

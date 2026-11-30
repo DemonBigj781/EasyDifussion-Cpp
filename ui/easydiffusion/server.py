@@ -65,7 +65,7 @@ NOCACHE_HEADERS = {
     "Pragma": "no-cache",
     "Expires": "0",
 }
-PROTECTED_CONFIG_KEYS = ("block_nsfw", "kiosk_mode")  # kiosk changes use the dedicated, validated endpoint
+PROTECTED_CONFIG_KEYS = ("block_nsfw", "kiosk_mode", "gallery", "gallery_directory", "force_save_path", "folder_format", "filename_format")  # kiosk changes use the dedicated, validated endpoint
 
 
 class NoCacheStaticFiles(StaticFiles):
@@ -110,7 +110,7 @@ class SetAppConfigRequest(BaseModel, extra=Extra.allow):
 def init():
     mimetypes.init()
     mimetypes.add_type("text/css", ".css")
-    gallery.migrate_legacy_settings()
+    # Gallery root is configured only through the server environment.
 
     @server_api.middleware("http")
     async def kiosk_policy(request, call_next):
@@ -210,8 +210,14 @@ def init():
 
     @server_api.post("/render")
     def render(req: dict, request: Request):
-        req["temporary_output"] = True
-        req.pop("save_to_disk_path", None)
+        from easydiffusion.gallery_storage import directory
+        user = getattr(request.state, "user", None)
+        req["temporary_output"] = False
+        req["save_to_disk_path"] = str(directory(app.ROOT_DIR, user["id"] if user else None))
+        req["session_id"] = __import__("uuid").uuid4().hex
+        req["output_format"] = req.get("output_format", "png")
+        if req["output_format"] not in ("png", "jpeg", "webp"):
+            raise HTTPException(400, "Unsupported output format")
         response = render_internal(req)
         import json
         access_mode.task_owners[json.loads(response.body)["task"]] = request.state.render_identity
@@ -229,7 +235,14 @@ def init():
 
     @server_api.post("/filter")
     def render(req: dict, request: Request):
-        req["temporary_output"] = True
+        from easydiffusion.gallery_storage import directory
+        user = getattr(request.state, "user", None)
+        req["temporary_output"] = False
+        req["save_to_disk_path"] = str(directory(app.ROOT_DIR, user["id"] if user else None))
+        req["session_id"] = __import__("uuid").uuid4().hex
+        req["output_format"] = req.get("output_format", "png")
+        if req["output_format"] not in ("png", "jpeg", "webp"):
+            raise HTTPException(400, "Unsupported output format")
         response = filter_internal(req)
         import json
         access_mode.task_owners[json.loads(response.body)["task"]] = request.state.render_identity
@@ -787,8 +800,7 @@ def render_internal(req: dict):
 
         # Overwrite user specified save path
         config = app.getConfig()
-        if "force_save_path" in config:
-            save_data.save_to_disk_path = config["force_save_path"]
+        # The route has already selected the owner-specific save directory.
 
         render_req.init_image_mask = req.get("mask")  # hack: will rename this in the HTTP API in a future revision
 

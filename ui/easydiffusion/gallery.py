@@ -110,20 +110,7 @@ def get_settings() -> dict:
 
 
 def save_settings(payload: dict) -> dict:
-    raw = str(payload.get("gallery_directory", "")).strip() if isinstance(payload, dict) else ""
-    if not raw:
-        directory = _default_directory()
-    else:
-        directory = Path(raw).expanduser()
-        if not directory.is_absolute():
-            directory = Path(app.ROOT_DIR) / directory
-        directory = directory.resolve()
-    if run_history.is_private_path(directory):
-        raise HTTPException(status_code=403, detail="Private history cannot be used as a gallery.")
-    if not directory.is_dir():
-        raise HTTPException(status_code=400, detail=f"Directory does not exist: {directory}")
-    _write_config(directory)
-    return {"gallery_directory": str(directory), "exists": True}
+    raise HTTPException(status_code=403, detail="Gallery root is server-controlled.")
 
 
 def _resolve_gallery_path(relative_path: str, require_ready: bool) -> Path:
