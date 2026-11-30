@@ -449,9 +449,9 @@ var PARAMETERS = [
     {
         id: "backend_commandline_args",
         type: ParameterType.custom,
-        label: "Native backend arguments",
+        label: "Native backend arguments (deprecated)",
         note:
-            "Structured sdkit3 startup options. Saving with Reload enabled applies them immediately while the queue is idle.",
+            "Legacy startup options retained temporarily. Per-generation runtime settings will replace them. Saving with Reload enabled applies them while the queue is idle.",
         icon: "fa-terminal",
         saveInAppConfig: true,
         render: renderNativeBackendArgumentsEditor,

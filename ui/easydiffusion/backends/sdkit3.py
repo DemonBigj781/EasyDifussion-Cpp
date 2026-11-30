@@ -152,7 +152,10 @@ def start_backend():
     if backend_config.get("auto_update", True) or not is_installed():
         update_backend()
 
+    # Deprecated: retain startup compatibility until runtime setters are available.
     user_args = backend_config.get("COMMANDLINE_ARGS")
+    if user_args:
+        log.warning("Native startup arguments are deprecated; using legacy compatibility mode.")
     user_args = parse_backend_commandline_args(user_args or [])
 
     webui_common.WEBUI_API_PREFIX = "/v1"

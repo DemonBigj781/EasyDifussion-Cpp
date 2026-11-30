@@ -81,7 +81,9 @@ def apply_backend_config_env_overrides(backend_config: dict, env=None) -> None:
     if "HIP_VISIBLE_DEVICES" in backend_config:
         _set("HIP_VISIBLE_DEVICES", backend_config["HIP_VISIBLE_DEVICES"])
 
+    # Deprecated compatibility path; replace with per-generation runtime settings.
     if "COMMANDLINE_ARGS" in backend_config:
+        print("DEPRECATED: COMMANDLINE_ARGS is a legacy startup setting; runtime settings will replace it.")
         cmdline_args = backend_config["COMMANDLINE_ARGS"]
         if isinstance(cmdline_args, (list, tuple)):
             cmdline_args = " ".join(map(str, cmdline_args))
