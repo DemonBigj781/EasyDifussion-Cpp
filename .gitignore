@@ -40,3 +40,8 @@
 /settings.db-*
 
 /config.yaml
+
+/users.db
+/users.db-*
+
+/user-*.token

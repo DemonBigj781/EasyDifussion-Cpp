@@ -1,0 +1,21 @@
+;(function () {
+    const status = document.getElementById("account-status")
+    const logout = document.getElementById("account-logout")
+    const error = document.getElementById("account-error")
+    if (!status || !logout) return
+    fetch("/auth/status", {cache:"no-store", credentials:"same-origin"})
+        .then(r => { if (!r.ok) throw Error("Session unavailable"); return r.json() })
+        .then(s => { status.textContent = s.authenticated ? "Signed in" : s.anonymous ? "Anonymous session" : "Not signed in" })
+        .catch(() => { status.textContent = "Session status unavailable" })
+    logout.addEventListener("click", async () => {
+        logout.disabled = true
+        try {
+            const r = await fetch("/auth/logout", {method:"POST", credentials:"same-origin"})
+            if (!r.ok) throw Error("Logout failed")
+            location.replace("/")
+        } catch (e) {
+            error.textContent = e.message
+            logout.disabled = false
+        }
+    })
+})()

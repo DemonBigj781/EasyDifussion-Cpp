@@ -14,7 +14,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 
 TOKEN = re.compile(rb"[0-9A-Fa-f]{64}")
 SESSION = re.compile(r"[0-9]{1,12}\.[0-9a-f]{32}\.[0-9a-f]{64}")
-SESSION_SECONDS = 8 * 60 * 60
+SESSION_SECONDS = 30 * 24 * 60 * 60
 NO_STORE = {"Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer",
             "X-Content-Type-Options": "nosniff"}
 AUTH_REQUIRED = {**NO_STORE, "WWW-Authenticate": "Bearer"}
@@ -81,7 +81,7 @@ def _session_cookie(request):
 
 def _read_session(request, key):
     value = request.cookies.get(_session_cookie(request), "")
-    if not SESSION.fullmatch(value):
+    if value in revoked_sessions or not SESSION.fullmatch(value):
         return False
     expiry, nonce, signature = value.split(".")
     now = int(time.time())
@@ -146,13 +146,22 @@ def _reject(status, detail, authenticated=False):
 
 
 anonymous_sessions = set()
+revoked_sessions = {}
 task_owners = {}
 
 def install(app):
+    from easydiffusion.app import ROOT_DIR
+    import user_store
+    user_store.initialize(ROOT_DIR)
+    configured_key = _key()
+    if configured_key:
+        user_store.bind_developer(ROOT_DIR, configured_key)
     @app.middleware("http")
     async def access_gate(request: Request, call_next):
         path = request.url.path
         browser_entry = request.method == "GET" and path in ("/", "/legacy")
+        if path.startswith("/tunnel/cloudflare/"):
+            return _reject(403, "Cloudflare tunnel management is reserved for future admin access.")
         local = _local(request)
         if dev_mode():
             if not local:
@@ -162,8 +171,8 @@ def install(app):
             request.state.render_identity = "developer"
             return await call_next(request)
 
-        key = _key()
-        bearer = key is not None and _bearer(request, key)
+        scheme, _, token = request.headers.get("Authorization", "").partition(" ")
+        bearer = user_store.authenticate(ROOT_DIR, token) if scheme.lower() == "bearer" and TOKEN.fullmatch(token.encode()) else None
         if request.headers.get("Authorization") and not bearer:
             return _reject(401, "Invalid bearer key.", authenticated=True)
         if bearer and request.url.scheme != "https" and not local:
@@ -184,11 +193,13 @@ def install(app):
             if not _same_origin(request):
                 return _reject(403, "Login requires the website origin.")
             expires = int(time.time()) + SESSION_SECONDS
-            payload = f"{expires}.{secrets.token_hex(16)}"
+            payload = user_store.create_session(ROOT_DIR, bearer["id"], expires)
             response = JSONResponse({"signed_in": True}, headers=NO_STORE)
-            response.set_cookie(_session_cookie(request), payload + "." + _sign(payload, key),
+            response.set_cookie(_session_cookie(request), payload,
                                 httponly=True, secure=request.url.scheme == "https",
                                 samesite="strict", max_age=SESSION_SECONDS, path="/")
+            anonymous_sessions.discard(request.cookies.get("ed-anonymous", ""))
+            response.delete_cookie("ed-anonymous", path="/")
             return response
 
         same_site_browser = (
@@ -196,12 +207,21 @@ def install(app):
             or request.headers.get("Origin") == f"{request.url.scheme}://{request.url.netloc}"
             or browser_entry
         )
-        session = key is not None and same_site_browser and _same_origin(request) and _read_session(request, key)
+        session = user_store.read_session(ROOT_DIR, request.cookies.get(_session_cookie(request), "")) if same_site_browser and _same_origin(request) else None
+        user = bearer or session
+        request.state.user = user
+        if path == "/auth/status" and request.method == "GET":
+            return JSONResponse({"authenticated": bool(user), "user": user,
+                                 "anonymous": request.cookies.get("ed-anonymous") in anonymous_sessions}, headers=NO_STORE)
         if path == "/auth/logout" and request.method == "POST":
-            if not session and not bearer:
-                return _reject(401, "Authentication required.", authenticated=True)
+            if not _same_origin(request):
+                return _reject(403, "Logout requires the website origin.")
+            anonymous_sessions.discard(request.cookies.get("ed-anonymous", ""))
+            user_store.revoke_session(ROOT_DIR, request.cookies.get(_session_cookie(request), ""))
             response = JSONResponse({"signed_out": True}, headers=NO_STORE)
             response.delete_cookie(_session_cookie(request), path="/", secure=request.url.scheme == "https",
+                                   httponly=True, samesite="strict")
+            response.delete_cookie("ed-anonymous", path="/", secure=request.url.scheme == "https",
                                    httponly=True, samesite="strict")
             return response
         if browser_entry and not bearer and not session and request.cookies.get("ed-anonymous") not in anonymous_sessions:
@@ -217,7 +237,7 @@ def install(app):
             if not bearer and not session and not path.startswith("/media/"):
                 return _reject(401, "Choose Login or Anonymous Login first.")
             anonymous_id = ""
-        identity = "authenticated" if bearer or session else anonymous_id
+        identity = f"user:{user['id']}" if user else anonymous_id
         request.state.render_identity = identity
         match = re.fullmatch(r"/image/(?:stream|tmp)/(\d+)(?:/\d+)?", path)
         if match and task_owners.get(int(match.group(1))) != identity:
@@ -229,6 +249,8 @@ def install(app):
                 owned = False
             if not owned:
                 return _reject(404, "Task not found.")
+        if path == "/server/reset" and (not user or user["access_level"] != 1):
+            return _reject(403, "Developer access required.")
         if not bearer and not session:
             public = path in ("/", "/legacy", "/ping", "/render", "/filter", "/video", "/image/stop") or match or path.startswith(("/media/", "/plugins/")) or path in ("/get/model", "/get/lora", "/get/vae", "/get/tipo", "/get/system_info", "/get/app_config", "/get/ui_plugins", "/get/modifiers", "/get/models", "/get/other", "/get/backend_devices")
             if not public:

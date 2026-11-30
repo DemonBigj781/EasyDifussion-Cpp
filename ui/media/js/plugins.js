@@ -115,7 +115,6 @@ const REQUIRED_UI_PLUGINS = [
     "/plugins/core/files_plugin/model-tools.plugin.js",
     "/plugins/core/training_plugin/training.tab.plugin.js",
     "/plugins/core/files_plugin/fileparser.plugin.js",
-    "/plugins/core/gallery_plugin/gallery.tab.plugin.js",
     "/plugins/core/perchance_plugin/perchance.plugin.js",
 ]
 
@@ -131,14 +130,12 @@ const FIRST_LOAD_TAB_PLUGINS = new Set([
     "/plugins/core/draw_plugin/editor-page.plugin.js",
     "/plugins/core/files_plugin/model-tools.plugin.js",
     "/plugins/core/training_plugin/training.tab.plugin.js",
-    "/plugins/core/gallery_plugin/gallery.tab.plugin.js",
     "/plugins/core/perchance_plugin/perchance.plugin.js",
 ])
 
 const FIRST_LOAD_OPTIONAL_TAB_PLUGIN_IDS = new Set([
     "perchance-image",
     "perchance-text",
-    "perchance-gallery",
     "storyteller",
 ])
 
@@ -150,15 +147,13 @@ const FIRST_LOAD_TAB_ORDER = [
     "training",
     "image-editor-page",
     "perchance",
-    "perchance-gallery",
     "civitai",
-    "gallery",
 ]
 
 // Local legacy plugins are installed with the application but remain opt-in.
 // Most of them predate a plugin lifecycle API, so enabling is live while
 // disabling takes effect on the next page load.
-const OPTIONAL_UI_PLUGINS = window.LocalPluginPreferences.catalog
+const OPTIONAL_UI_PLUGINS = window.LocalPluginPreferences.catalog.filter(plugin => plugin.id !== "perchance-gallery")
 
 function getEnabledOptionalUIPluginIds() {
     return window.LocalPluginPreferences.getEnabled()
@@ -173,7 +168,7 @@ window.addEventListener("local-plugin-preferences-changed", () => {
 })
 
 async function loadOptionalUIPlugin(plugin) {
-    if (plugin.id === "image-modifiers") return
+    if (["image-modifiers", "perchance-gallery"].includes(plugin.id)) return
     if (loadedOptionalUIPluginIds.has(plugin.id)) {
         updateOptionalUIPluginStatus(plugin.id, "loaded")
         return

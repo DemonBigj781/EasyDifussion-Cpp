@@ -223,6 +223,12 @@
         <div id="tab-content-settings" class="tab-content">
             <div id="system-settings" class="tab-content-inner">
                 <h1>System Settings</h1>
+                <section class="panel-box ui-flex ui-column ui-gap-8">
+                    <h3>Account</h3>
+                    <span id="account-status">Checking session…</span>
+                    <button type="button" id="account-logout" class="button ui-action-button">Logout</button>
+                    <small id="account-error" role="alert"></small>
+                </section>
                 <div class="parameters-table" id="system-settings-table"></div>
                 <br/>
                 <button id="save-system-settings-btn" class="primaryButton">Save</button>
@@ -536,6 +542,7 @@
 <script src="media/js/dnd.js?v=20260912-upscalers1"></script>
 <script src="media/js/image-editor.js"></script>
 <script src="media/js/image-modal.js"></script>
+<script src="/media/js/account.js"></script>
 <script>
 async function init() {
     await initSettings()
