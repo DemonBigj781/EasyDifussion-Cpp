@@ -249,6 +249,8 @@ def install(app):
                 owned = False
             if not owned:
                 return _reject(404, "Task not found.")
+        if path == "/clear-vram" and (not user or user["access_level"] not in (1, 2)):
+            return _reject(403, "Developer or admin access required.")
         if path == "/server/reset" and (not user or user["access_level"] != 1):
             return _reject(403, "Developer access required.")
         if not bearer and not session:

@@ -1,6 +1,12 @@
 // Release retained generation models from the native backend.
-;(function () {
+;(async function () {
     "use strict"
+    try {
+        const response = await fetch("/auth/status", {cache: "no-store", credentials: "same-origin"})
+        if (!response.ok) return
+        const session = await response.json()
+        if (!session.authenticated || ![1, 2].includes(session.user?.access_level)) return
+    } catch (_) { return }
     const table = document.getElementById("system-settings-table")
     if (!table || document.getElementById("clear-vram-settings")) return
 
