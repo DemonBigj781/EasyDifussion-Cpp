@@ -206,19 +206,34 @@ def init():
     def ping(session_id: str = None):
         return ping_internal(session_id)
 
+    from fastapi import Request
+
     @server_api.post("/render")
-    def render(req: dict):
-        return render_internal(req)
+    def render(req: dict, request: Request):
+        req["temporary_output"] = True
+        req.pop("save_to_disk_path", None)
+        response = render_internal(req)
+        import json
+        access_mode.task_owners[json.loads(response.body)["task"]] = request.state.render_identity
+        return response
 
     from fastapi import Request
 
     @server_api.post("/video")
     def video(req: dict, request: Request):
-        return video_internal(req, request.headers.get("Authorization"))
+        req["temporary_output"] = True
+        response = video_internal(req, request.headers.get("Authorization"))
+        import json
+        access_mode.task_owners[json.loads(response.body)["task"]] = request.state.render_identity
+        return response
 
     @server_api.post("/filter")
-    def render(req: dict):
-        return filter_internal(req)
+    def render(req: dict, request: Request):
+        req["temporary_output"] = True
+        response = filter_internal(req)
+        import json
+        access_mode.task_owners[json.loads(response.body)["task"]] = request.state.render_identity
+        return response
 
     @server_api.post("/tag")
     def wd14_tag(req: WD14TagRequest):
@@ -616,6 +631,9 @@ def read_web_data_internal(key: str = None, **kwargs):
         else:
             config["backend_commandline_args"] = str(commandline_args or "")
 
+        for name in list(config):
+            if any(word in name.lower() for word in ("key", "token", "password", "secret")):
+                config.pop(name)
         return JSONResponse(config, headers=NOCACHE_HEADERS)
     elif key == "system_info":
         from easydiffusion.backend_manager import backend

@@ -1,0 +1,7 @@
+.login-page { min-height: 100vh; margin: 0; display: grid; place-items: center; background: var(--background-color1); color: var(--text-color); }
+.login-panel { box-sizing: border-box; width: min(92vw, 420px); padding: 24px; background: var(--background-color2); border-radius: var(--input-border-radius); }
+.login-panel h1 { text-align: center; margin: 0 0 24px; }
+.login-panel input { box-sizing: border-box; width: 100%; min-height: 40px; padding: 8px; }
+.login-panel button { width: 100%; }
+.login-panel small { text-align: center; }
+.login-panel #error { color: #ff8888; margin: 0; }

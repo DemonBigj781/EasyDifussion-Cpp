@@ -100,44 +100,53 @@ def _same_origin(request):
     return request.method in ("GET", "HEAD", "OPTIONS")
 
 
-def _login_page(status):
+def _login_page(status=200):
     nonce = secrets.token_urlsafe(24)
-    heading = "Sign in to Easy Diffusion" if status == 401 else "Set up Easy Diffusion access"
-    body = (
-        '<form id="login"><label>Bearer key <input id="key" type="password" '
-        'autocomplete="off" required autofocus></label> <button>Sign in</button></form>'
-        '<p id="error" role="alert"></p>'
-        f'<script nonce="{nonce}">' + """
+    body = """<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Easy Diffusion C++ — Login</title>
+<link rel="stylesheet" href="/media/css/fonts.css">
+<link rel="stylesheet" href="/media/css/themes.css">
+<link rel="stylesheet" href="/media/css/main.css">
+<link rel="stylesheet" href="/media/css/shared.css">
+<link rel="stylesheet" href="/media/css/login.css"></head>
+<body class="login-page"><main class="login-panel">
+<h1>Easy Diffusion C++</h1>
+<form id="login" class="ui-flex ui-column ui-gap-10">
+<label for="key">Bearer token</label>
+<input id="key" type="password" autocomplete="off" placeholder="Enter your bearer token" required>
+<button class="primaryButton ui-action-button" type="submit">Login</button>
+<button class="button ui-action-button" id="anonymous" type="button">Anonymous Login</button>
+<small>Anonymous sessions cannot access persistent galleries or history.</small>
+<p id="error" role="alert"></p></form></main>
+<script nonce="NONCE">
 const form = document.getElementById("login");
 const key = document.getElementById("key");
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const bearer = key.value.trim();
-  key.value = "";
+async function enter(path, headers) {
   try {
-    const response = await fetch("/auth/login", {
-      method: "POST", headers: {Authorization: "Bearer " + bearer},
-      credentials: "same-origin", cache: "no-store"
-    });
+    const response = await fetch(path, {method:"POST", headers, credentials:"same-origin", cache:"no-store"});
     if (response.ok) { location.replace("/"); return; }
-  } catch (_) {}
-  document.getElementById("error").textContent = "Sign-in failed. Check the key and connection.";
+    const data = await response.json();
+    document.getElementById("error").textContent = data.detail || "Login failed.";
+  } catch (_) { document.getElementById("error").textContent = "Connection failed."; }
+}
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  const token = key.value.trim(); key.value = "";
+  enter("/auth/login", {Authorization:"Bearer " + token});
 });
-""" + "</script>"
-        if status == 401 else "<p>Ask the server operator to configure a bearer key, then reload.</p>"
-    )
-    return HTMLResponse(
-        f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" '
-        f'content="width=device-width,initial-scale=1"><title>{heading}</title><h1>{heading}</h1>{body}</html>',
-        status_code=status, headers={**NO_STORE,
-            "Content-Security-Policy": f"default-src 'none'; script-src 'nonce-{nonce}'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'"},
-    )
-
+document.getElementById("anonymous").addEventListener("click", () => enter("/auth/anonymous", {}));
+</script></body></html>""".replace("NONCE", nonce)
+    return HTMLResponse(body, status_code=status, headers={**NO_STORE,
+        "Content-Security-Policy": f"default-src 'none'; style-src 'self'; font-src 'self'; script-src 'nonce-{nonce}'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'"})
 
 def _reject(status, detail, authenticated=False):
     return JSONResponse({"detail": detail}, status_code=status,
                         headers=AUTH_REQUIRED if authenticated else NO_STORE)
 
+
+anonymous_sessions = set()
+task_owners = {}
 
 def install(app):
     @app.middleware("http")
@@ -150,16 +159,24 @@ def install(app):
                 return _reject(403, "Developer mode only accepts direct loopback requests.")
             if (request.headers.get("Origin") is not None or request.headers.get("Sec-Fetch-Site") is not None) and not _same_origin(request):
                 return _reject(403, "Developer mode does not accept cross-origin browser requests.")
+            request.state.render_identity = "developer"
             return await call_next(request)
 
-        if request.url.scheme != "https" and not local:
-            return _reject(403, "Use HTTPS or a direct loopback connection.")
         key = _key()
-        if key is None:
-            if browser_entry:
-                return _login_page(503)
-            return _reject(503, "Server bearer key is not configured.")
-        bearer = _bearer(request, key)
+        bearer = key is not None and _bearer(request, key)
+        if request.headers.get("Authorization") and not bearer:
+            return _reject(401, "Invalid bearer key.", authenticated=True)
+        if bearer and request.url.scheme != "https" and not local:
+            return _reject(403, "Use HTTPS for bearer authentication.")
+        if path == "/auth/anonymous" and request.method == "POST":
+            if not _same_origin(request):
+                return _reject(403, "Login requires the website origin.")
+            anonymous_id = secrets.token_hex(32)
+            anonymous_sessions.add(anonymous_id)
+            response = JSONResponse({"anonymous": True}, headers=NO_STORE)
+            response.set_cookie("ed-anonymous", anonymous_id, httponly=True, samesite="strict", secure=request.url.scheme == "https")
+            response.delete_cookie(_session_cookie(request), path="/")
+            return response
 
         if path == "/auth/login" and request.method == "POST":
             if not bearer:
@@ -179,7 +196,7 @@ def install(app):
             or request.headers.get("Origin") == f"{request.url.scheme}://{request.url.netloc}"
             or browser_entry
         )
-        session = same_site_browser and _same_origin(request) and _read_session(request, key)
+        session = key is not None and same_site_browser and _same_origin(request) and _read_session(request, key)
         if path == "/auth/logout" and request.method == "POST":
             if not session and not bearer:
                 return _reject(401, "Authentication required.", authenticated=True)
@@ -187,10 +204,35 @@ def install(app):
             response.delete_cookie(_session_cookie(request), path="/", secure=request.url.scheme == "https",
                                    httponly=True, samesite="strict")
             return response
+        if browser_entry and not bearer and not session and request.cookies.get("ed-anonymous") not in anonymous_sessions:
+            return _login_page()
+        # Transitional anonymous mode: persistent galleries stay locked for everyone
+        # until ownership is implemented. Never expose arbitrary existing task IDs.
+        if path.startswith(("/gallery", "/run-history", "/v1/runs", "/perchance/gallery", "/perchance/file", "/perchance/generated", "/perchance/images")):
+            return _reject(403, "Gallery ownership is not yet available.")
+        if request.headers.get("Origin") is not None and not _same_origin(request):
+            return _reject(403, "Cross-origin requests are not allowed.")
+        anonymous_id = request.cookies.get("ed-anonymous", "")
+        if anonymous_id not in anonymous_sessions:
+            if not bearer and not session and not path.startswith("/media/"):
+                return _reject(401, "Choose Login or Anonymous Login first.")
+            anonymous_id = ""
+        identity = "authenticated" if bearer or session else anonymous_id
+        request.state.render_identity = identity
+        match = re.fullmatch(r"/image/(?:stream|tmp)/(\d+)(?:/\d+)?", path)
+        if match and task_owners.get(int(match.group(1))) != identity:
+            return _reject(404, "Task not found.")
+        if path == "/image/stop":
+            try:
+                owned = task_owners.get(int(request.query_params.get("task", ""))) == identity
+            except ValueError:
+                owned = False
+            if not owned:
+                return _reject(404, "Task not found.")
         if not bearer and not session:
-            if browser_entry:
-                return _login_page(401)
-            return _reject(401, "Bearer key required.", authenticated=True)
+            public = path in ("/", "/legacy", "/ping", "/render", "/filter", "/video", "/image/stop") or match or path.startswith(("/media/", "/plugins/")) or path in ("/get/model", "/get/lora", "/get/vae", "/get/tipo", "/get/system_info", "/get/app_config", "/get/ui_plugins", "/get/modifiers", "/get/models", "/get/other", "/get/backend_devices")
+            if not public:
+                return _reject(401, "Bearer key required.", authenticated=True)
         response = await call_next(request)
         response.headers.update(NO_STORE)
         return response
