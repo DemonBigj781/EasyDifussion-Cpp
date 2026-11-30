@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 KEYS = ("ModelType", "ModelFileType", "BaseModel", "ActiveBaseModel", "BaseModelType")
 
 def refresh():
-    target = ROOT / "data" / "civitai-enums.local.json"
+    target = ROOT / "ui" / "media" / "data" / "civitai-enums.json"
     try:
         with urlopen(Request("https://civitai.com/api/v1/enums", headers={"User-Agent":"EasyDiffusion-Cpp"}), timeout=10) as response:
             data = json.load(response)

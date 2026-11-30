@@ -1151,9 +1151,9 @@ def _creators_civitai(
 def _enums_civitai() -> Dict[str, Any]:
     import json
     data = None
-    for name in ("civitai-enums.local.json", "civitai-enums.json"):
+    for name in ("civitai-enums.json",):
         try:
-            candidate = json.loads((ROOT / "data" / name).read_text())
+            candidate = json.loads((ROOT / "ui" / "media" / "data" / name).read_text())
             if all(isinstance(candidate.get(k), list) and candidate[k] for k in ("ModelType", "BaseModel", "ActiveBaseModel", "BaseModelType", "ModelFileType")):
                 data = candidate
                 break
