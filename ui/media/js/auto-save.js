@@ -46,13 +46,10 @@ const SETTINGS_IDS_LIST = [
     "preview-image",
     "modifier-card-size-slider",
     "theme",
-    "save_to_disk",
-    "diskPath",
     "sound_toggle",
     "vram_usage_level",
     "confirm_dangerous_actions",
     "profileName",
-    "metadata_output_format",
     "auto_save_settings",
     "apply_color_correction",
     "process_order_toggle",
@@ -93,7 +90,7 @@ async function initSettings() {
     SETTINGS_IDS_LIST.forEach((id) => {
         var element = document.getElementById(id)
         if (!element) {
-            console.error(`Missing settings element ${id}`)
+            return
         }
         if (id in SETTINGS) {
             // don't create it again
@@ -138,6 +135,7 @@ function getSetting(element) {
     return element.value
 }
 function setSetting(element, value) {
+    if (typeof element === "string") element = SETTINGS[element].element
     if (element.dataset && "path" in element.dataset) {
         element.dataset.path = value
         return // no need to dispatch any event here because the models are not loaded yet
@@ -159,17 +157,19 @@ function setSetting(element, value) {
 }
 
 function saveSettings() {
+    const enabled = document.getElementById("auto_save_settings").checked
+    if (!enabled) {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify([{key:"auto_save_settings",value:false,ignore:false}]))
+        return
+    }
     var saved_settings = Object.values(SETTINGS).map((setting) => {
         return {
             key: setting.key,
             value: setting.value,
-            ignore: setting.ignore,
+            ignore: false,
         }
     })
-    const previous = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "[]")
-    const knownKeys = new Set(saved_settings.map(setting => setting.key))
-    const otherSettings = Array.isArray(previous) ? previous.filter(setting => !knownKeys.has(setting.key)) : []
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify([...otherSettings, ...saved_settings]))
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(saved_settings))
 }
 
 var CURRENTLY_LOADING_SETTINGS = false
@@ -188,8 +188,8 @@ function loadSettings() {
                 console.warn(`Attempted to load setting ${saved_setting.key}, but no setting found`)
                 return null
             }
-            setting.ignore = saved_setting.ignore
-            if (!setting.ignore && "value" in saved_setting) {
+            setting.ignore = false
+            if ("value" in saved_setting) {
                 setting.value = saved_setting.value
                 setSetting(setting.element, setting.value)
             }
@@ -271,17 +271,6 @@ function fillSaveSettingsConfigTable() {
 // configureSettingsSaveBtn
 
 var autoSaveSettings = document.getElementById("auto_save_settings")
-var configSettingsButton = document.createElement("button")
-configSettingsButton.textContent = "Configure"
-configSettingsButton.style.margin = "0px 5px"
-autoSaveSettings.insertAdjacentElement("beforebegin", configSettingsButton)
-autoSaveSettings.addEventListener("change", () => {
-    configSettingsButton.style.display = autoSaveSettings.checked ? "block" : "none"
-})
-configSettingsButton.addEventListener("click", () => {
-    fillSaveSettingsConfigTable()
-    saveSettingsConfigOverlay.classList.add("active")
-})
 resetImageSettingsButton.addEventListener("click", (event) => {
     loadDefaultSettingsSection("editor-settings")
     event.stopPropagation()

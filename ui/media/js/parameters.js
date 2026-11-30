@@ -360,7 +360,7 @@ var PARAMETERS = [
         id: "auto_save_settings",
         type: ParameterType.checkbox,
         label: "Auto-Save Settings",
-        note: "restores settings on browser load",
+        note: "Remember generation settings in this browser only. Turn off to stop saving and restoring them.",
         icon: "fa-gear",
         default: true,
     },
