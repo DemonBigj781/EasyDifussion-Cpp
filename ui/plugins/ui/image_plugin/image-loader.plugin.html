@@ -25,31 +25,31 @@
                             </select>
                         </label>
                         <div id="init_image_buttons" class="image-input-buttons">
-                            <div class="button">
+                            <div class="button ui-action-button">
                                 <i class="fa-regular fa-folder-open"></i>
                                 Browse
                                 <input id="init_image" name="init_image" type="file">
                             </div>
-                            <div id="queue_image_button" class="button" title="Import an image as a completed queue result for post-processing">
+                            <div id="queue_image_button" class="button ui-action-button" title="Import an image as a completed queue result for post-processing">
                                 <i class="fa-solid fa-arrow-right-to-bracket"></i>
                                 Load Image as Queue
                                 <input id="queue_image_input" type="file" accept="image/*">
                             </div>
-                            <div id="setup_image_button" class="button" title="Restore generation settings embedded in a PNG, WEBP, or JPEG image">
+                            <div id="setup_image_button" class="button ui-action-button" title="Restore generation settings embedded in a PNG, WEBP, or JPEG image">
                                 <i class="fa-solid fa-sliders"></i>
                                 Load Setup from Image
                                 <input id="setup_image_input" type="file" accept="image/png,image/jpeg,image/webp">
                             </div>
-                            <div id="init_image_button_draw" class="button">
+                            <div id="init_image_button_draw" class="button ui-action-button">
                                 <i class="fa-solid fa-pencil"></i>
                                 Draw
                             </div>
                             <div id="inpaint_button_container">
-                                <div id="init_image_button_inpaint" class="button">
+                                <div id="init_image_button_inpaint" class="button ui-action-button">
                                     <i class="fa-solid fa-paintbrush"></i>
                                     Inpaint
                                 </div>
-                                <button type="button" id="init_image_button_advanced_inpaint" class="button">Advanced inpaint</button>
+                                <button type="button" id="init_image_button_advanced_inpaint" class="button ui-action-button">Advanced inpaint</button>
                                 <input id="enable_mask" name="enable_mask" type="checkbox">
                             </div>
                         </div>
@@ -68,7 +68,7 @@
                     <div id="ref_images_preview_container" class="image-input-section image-input-section--multi">
                         <div id="ref_images_list" class="image-input-list"></div>
                         <div id="ref_images_buttons" class="image-input-buttons">
-                            <div class="button">
+                            <div class="button ui-action-button">
                                 <i class="fa-regular fa-folder-open"></i>
                                 Browse
                                 <input id="ref_image_input" name="ref_image_input" type="file" accept="image/*" multiple>

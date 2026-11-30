@@ -11,20 +11,21 @@
 
     const holder = document.createElement("div")
     holder.id = "native-image-tools"
+    holder.className = "ui-flex ui-wrap ui-gap-6 ui-align-center"
     holder.innerHTML = `
-        <button id="native-remove-background" class="button" type="button" title="Remove the background locally with the bundled U²-Net ONNX model and replace the initial image">
+        <button id="native-remove-background" class="button ui-action-button" type="button" title="Remove the background locally with the bundled U²-Net ONNX model and replace the initial image">
             <i class="fa-solid fa-person-rays"></i> Remove background
         </button>
-        <button id="native-text-mask" class="button" type="button" title="Find likely text and load it as an editable inpaint mask">
+        <button id="native-text-mask" class="button ui-action-button" type="button" title="Find likely text and load it as an editable inpaint mask">
             <i class="fa-solid fa-font"></i> Text mask
         </button>
-        <button id="native-object-mask" class="button" type="button" title="Detect objects with the native C++ YOLO sidecar and mask them">
+        <button id="native-object-mask" class="button ui-action-button" type="button" title="Detect objects with the native C++ YOLO sidecar and mask them">
             <i class="fa-solid fa-vector-square"></i> Objects
         </button>
-        <button id="native-face-mask" class="button" type="button" title="Detect faces with the native C++ YOLO sidecar and mask them">
+        <button id="native-face-mask" class="button ui-action-button" type="button" title="Detect faces with the native C++ YOLO sidecar and mask them">
             <i class="fa-regular fa-face-smile"></i> Faces
         </button>
-        <button id="native-remove-object" class="button" type="button" title="Remove the currently painted inpaint mask with the Deep Object Removal model">
+        <button id="native-remove-object" class="button ui-action-button" type="button" title="Remove the currently painted inpaint mask with the Deep Object Removal model">
             <i class="fa-solid fa-eraser"></i> Remove object
         </button>
         <small id="native-image-tools-status" aria-live="polite"></small>`
@@ -32,7 +33,7 @@
 
     const style = document.createElement("style")
     style.textContent = `
-        #native-image-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        #native-image-tools { width: 100%; justify-content: center; }
         #native-image-tools .button { border: 0; font: inherit; }
         #native-image-tools-status { flex-basis: 100%; min-height: 1.25em; opacity: .8; }
     `

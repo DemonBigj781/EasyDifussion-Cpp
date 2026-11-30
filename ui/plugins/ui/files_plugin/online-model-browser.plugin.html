@@ -1,26 +1,26 @@
 <h2>Online Model Browser</h2>
-<div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
+<div class="ui-flex ui-gap-8 ui-align-center" style="margin-bottom:8px">
     <label for="civitai-downloader-provider">Provider</label>
     <select id="civitai-downloader-provider" style="flex:1">
         <option value="civitai">Civitai</option>
         <option value="huggingface">Hugging Face</option>
     </select>
 </div>
-<div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
+<div class="ui-flex ui-gap-8 ui-align-center" style="margin-bottom:8px">
     <label><input type="radio" name="civitai-downloader-mode" value="models" checked> Models</label>
     <label id="civitai-downloader-images-label"><input type="radio" name="civitai-downloader-mode" value="images"> Images</label>
 </div>
-<div style="display:flex; gap:6px; margin-bottom:6px;">
+<div class="ui-flex ui-gap-6" style="margin-bottom:6px">
     <input id="civitai-downloader-query" type="text" autocomplete="off" spellcheck="false" placeholder="Search term or Civitai URN (blank browses)" style="flex:1">
     <button class="secondaryButton" id="civitai-downloader-search" type="button">Search</button>
 </div>
-<div style="display:flex; gap:6px; margin-bottom:6px;">
+<div class="ui-flex ui-gap-6" style="margin-bottom:6px">
     <select id="civitai-downloader-sort" style="flex:1"></select>
     <select id="civitai-downloader-period" style="flex:1">
         <option value="AllTime">All Time</option><option value="Year">Year</option><option value="Month">Month</option><option value="Week">Week</option><option value="Day">Day</option>
     </select>
 </div>
-<div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+<div class="ui-flex ui-wrap ui-gap-6" style="margin-bottom:6px">
     <!-- Built-in Civitai enum values keep filters usable while live enums load. -->
     <label for="civitai-downloader-model-type" style="align-self:center">Tensor type</label>
     <select id="civitai-downloader-model-type" style="flex:1; min-width:160px" title="Filter Civitai models by resource type">
@@ -113,19 +113,19 @@
     </select>
 </div>
 <small id="civitai-downloader-help">Image search uses Civitai's images-v6 query when available and falls back to the public image API.</small>
-<div id="civitai-downloader-imgfilters" style="display:none; gap:6px; margin:8px 0">
+<div class="ui-gap-6" id="civitai-downloader-imgfilters" style="display:none; margin:8px 0">
     <input id="civitai-downloader-postid" type="number" placeholder="postId (optional)" style="flex:1">
     <input id="civitai-downloader-username" type="text" placeholder="username (optional)" style="flex:1">
 </div>
 <div id="civitai-downloader-status" style="min-height:18px; margin-bottom:6px"></div>
 <details open style="margin-bottom:8px; border:1px solid var(--background-color3); border-radius:6px; padding:5px 7px;">
     <summary style="cursor:pointer;">Download queue <span id="civitai-downloader-queue-count"></span></summary>
-    <div id="civitai-downloader-queue" style="display:flex; flex-direction:column; gap:4px; margin-top:5px;">
+    <div class="ui-flex ui-column" id="civitai-downloader-queue" style="gap:4px; margin-top:5px">
         <small>No downloads yet.</small>
     </div>
 </details>
-<div id="civitai-downloader-results" style="max-height:70vh; overflow:auto; display:flex; flex-direction:column; gap:8px"></div>
-<div style="display:flex; justify-content:space-between; margin-top:6px">
+<div class="ui-flex ui-column ui-gap-8" id="civitai-downloader-results" style="max-height:70vh; overflow:auto"></div>
+<div class="ui-flex ui-justify-between" style="margin-top:6px">
     <button class="secondaryButton" id="civitai-downloader-prev" disabled>Prev</button>
     <span id="civitai-downloader-page">Page 1</span>
     <button class="secondaryButton" id="civitai-downloader-next" disabled>Next</button>

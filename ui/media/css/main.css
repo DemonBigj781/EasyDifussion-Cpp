@@ -863,7 +863,6 @@ div.img-preview img {
 .image-input-buttons .button {
     position: relative;
     display: flex;
-    height: 24px;
     width: 150px;
     max-width: 100%;
     padding: 6px;
@@ -898,12 +897,10 @@ div.img-preview img {
     }
     #initial-image-settings #init_image_buttons > .button {
         width: auto;
-        height: 36px;
         box-sizing: border-box;
     }
     #initial-image-settings #inpaint_button_container .button {
         width: 100%;
-        height: 36px;
         box-sizing: border-box;
     }
 }

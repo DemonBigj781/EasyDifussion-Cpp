@@ -1,0 +1,28 @@
+/* Shared UI layout primitives. Compose these in markup. */
+.ui-flex { display: flex; }
+.ui-grid { display: grid; }
+.ui-block { display: block; }
+.ui-column { flex-direction: column; }
+.ui-align-center { align-items: center; }
+.ui-justify-between { justify-content: space-between; }
+.ui-wrap { flex-wrap: wrap; }
+.ui-gap-6 { gap: 6px; }
+.ui-gap-8 { gap: 8px; }
+.ui-gap-10 { gap: 10px; }
+
+/* Shared action button: consistent icon and multiline label alignment. */
+.ui-action-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+    min-height: 36px;
+    height: auto;
+    box-sizing: border-box;
+    line-height: 1.2;
+    white-space: normal;
+}
+.ui-action-button i { flex-shrink: 0; margin-right: 0; }
+.image-input-buttons { justify-content: center; }
+.image-input-buttons .ui-action-button { height: auto; }

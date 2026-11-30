@@ -1,40 +1,40 @@
 <div class="panel-box">
-    <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:8px;">
+    <div class="ui-flex ui-justify-between ui-gap-10" style="margin-bottom:8px">
         <span data-perchance-status style="font-size:12px;opacity:.8;">Checking launcher…</span>
         <span data-perchance-output-dir style="font-size:11px;opacity:.65;overflow-wrap:anywhere;"></span>
         <a data-perchance-release hidden target="_blank" rel="noopener" style="font-size:11px;"></a>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;align-items:end;">
+    <div class="ui-grid ui-gap-8" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));align-items:end">
         <div style="font-size:12px;grid-column:1 / -1;">
             <label for="perchance-generator-gallery-preset">Saved gallery preset</label>
-            <span style="display:flex;gap:6px;align-items:stretch;">
-                <select id="perchance-generator-gallery-preset" style="display:block;min-width:0;flex:1 1 auto;width:100%;">
+            <span class="ui-flex ui-gap-6" style="align-items:stretch">
+                <select class="ui-block" id="perchance-generator-gallery-preset" style="min-width:0;flex:1 1 auto;width:100%">
                     <option value="">Custom settings</option>
                 </select>
                 <button id="perchance-generator-gallery-delete-preset-button" type="button" class="tertiaryButton" title="Select a saved preset to enable deletion" disabled>Delete preset</button>
             </span>
         </div>
         <label style="font-size:12px;">Preset name
-            <input id="perchance-generator-gallery-preset-name" type="text" maxlength="80" spellcheck="false" style="display:block;width:100%;" placeholder="Name this ID + channel">
+            <input class="ui-block" id="perchance-generator-gallery-preset-name" type="text" maxlength="80" spellcheck="false" style="width:100%" placeholder="Name this ID + channel">
         </label>
         <label style="font-size:12px;">Gallery image ID or URL
-            <input id="perchance-generator-gallery-id" type="text" spellcheck="false" style="display:block;width:100%;" placeholder="Image ID or supported URL">
+            <input class="ui-block" id="perchance-generator-gallery-id" type="text" spellcheck="false" style="width:100%" placeholder="Image ID or supported URL">
         </label>
         <label style="font-size:12px;">Generator channel / URL ID
-            <input id="perchance-generator-gallery-channel" type="text" spellcheck="false" style="display:block;width:100%;" value="ai-text-to-image-generator">
+            <input class="ui-block" id="perchance-generator-gallery-channel" type="text" spellcheck="false" style="width:100%" value="ai-text-to-image-generator">
         </label>
         <label style="font-size:12px;">Limit
-            <input id="perchance-generator-gallery-limit" type="number" min="1" max="100" step="1" value="20" style="display:block;width:100%;">
+            <input class="ui-block" id="perchance-generator-gallery-limit" type="number" min="1" max="100" step="1" value="20" style="width:100%">
         </label>
         <label style="font-size:12px;">Sort
-            <select id="perchance-generator-gallery-sort" style="display:block;width:100%;">
+            <select class="ui-block" id="perchance-generator-gallery-sort" style="width:100%">
                 <option value="recent">recent</option>
                 <option value="top">top</option>
                 <option value="trending">trending</option>
             </select>
         </label>
         <label style="font-size:12px;">Time range
-            <select id="perchance-generator-gallery-time-range" style="display:block;width:100%;">
+            <select class="ui-block" id="perchance-generator-gallery-time-range" style="width:100%">
                 <option value="">AppImage default</option>
                 <option value="1-day">Past 24 hours</option>
                 <option value="3-day">Past 3 days</option>
@@ -45,14 +45,14 @@
             </select>
         </label>
     </div>
-    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12px;">
+    <div class="ui-flex ui-wrap" style="gap:12px;margin-top:8px;font-size:12px">
         <label><input id="perchance-generator-gallery-download" type="checkbox"> Save images into Easy Diffusion outputs</label>
         <label><input id="perchance-generator-gallery-visible" type="checkbox"> Show browser</label>
     </div>
-    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;">
+    <div class="ui-flex ui-gap-8 ui-wrap" style="justify-content:center;margin-top:10px">
         <button id="perchance-generator-gallery-save-button" type="button" class="secondaryButton">Save Preset</button>
         <button id="perchance-generator-gallery-list-button" class="primaryButton" data-perchance-action>List Gallery</button>
         <button id="perchance-generator-gallery-get-button" class="primaryButton" data-perchance-action>Get Image</button>
     </div>
 </div>
-<div id="perchance-generator-gallery-results" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:12px;"></div>
+<div class="ui-grid ui-gap-10" id="perchance-generator-gallery-results" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr));margin-top:12px"></div>
