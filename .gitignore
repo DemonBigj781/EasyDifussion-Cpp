@@ -50,3 +50,5 @@
 /models
 
 /outputs/
+
+/data/civitai-enums.local.json

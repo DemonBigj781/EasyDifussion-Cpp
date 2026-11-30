@@ -293,6 +293,8 @@ def launch_uvicorn():
 
 def main():
     update_modules()
+    from refresh_civitai_enums import refresh
+    refresh()
 
     if len(sys.argv) > 1 and sys.argv[1] == "--launch-uvicorn":
         launch_uvicorn()

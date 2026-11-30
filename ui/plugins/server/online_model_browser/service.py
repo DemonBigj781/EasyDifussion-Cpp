@@ -1149,16 +1149,22 @@ def _creators_civitai(
 
 
 def _enums_civitai() -> Dict[str, Any]:
-    data = _request_with_retries(
-        "GET",
-        "https://civitai.com/api/v1/enums",
-        api_key=None,
-    )
-    if not isinstance(data, dict):
-        raise ValueError("Unexpected enums response")
+    import json
+    data = None
+    for name in ("civitai-enums.local.json", "civitai-enums.json"):
+        try:
+            candidate = json.loads((ROOT / "data" / name).read_text())
+            if all(isinstance(candidate.get(k), list) and candidate[k] for k in ("ModelType", "BaseModel", "ActiveBaseModel", "BaseModelType", "ModelFileType")):
+                data = candidate
+                break
+        except (OSError, ValueError, TypeError):
+            continue
+    if data is None:
+        raise ValueError("No valid Civitai enum catalog")
     return {
         "ok": True,
         "modelTypes": data.get("ModelType") or [],
+        "modelFileTypes": data.get("ModelFileType") or [],
         "baseModels": data.get("BaseModel") or [],
         "activeBaseModels": data.get("ActiveBaseModel") or [],
         "baseModelTypes": data.get("BaseModelType") or [],
