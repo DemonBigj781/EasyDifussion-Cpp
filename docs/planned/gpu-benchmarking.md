@@ -14,7 +14,7 @@ Identify devices by vendor/device/subsystem IDs where available, architecture an
 Record memory capacity/type/bandwidth, precision and matrix acceleration, supported APIs and driver constraints. Unknown values remain null. Track source, revision, retrieval date and evidence for each capability. Distinguish advertised specifications, runtime probes and benchmark observations. Attention compatibility depends on backend implementation and driver, not hardware alone.
 
 ## Future updater
-Use a standalone scripts/refresh_gpu_enums.py to normalize approved sources into ui/media/data/gpu-enums.json. Validate schema, reject malformed or empty updates, write atomically, preserve last-known-good snapshot, and record source revisions. Proposed refresh interval: seven days, with Developer/Admin-only manual refresh similar to Civitai enums. No network calls at startup until explicitly integrated.
+Use a standalone scripts/refresh_gpu_enums.py to normalize approved sources into data/gpu-catalog/gpu-enums.json. Validate schema, reject malformed or empty updates, write atomically, preserve last-known-good snapshot, and record source revisions. Proposed refresh interval: seven days, with Developer/Admin-only manual refresh similar to Civitai enums. No network calls at startup until explicitly integrated.
 
 ## Future benchmark design
 Keep measurements separate from reference specifications. Record device identity, backend/build, driver, model hash, quantization, resolution, batch, steps, attention, warm/cold timings, peak memory and errors. Benchmark sampling, text encoding and VAE independently. User-side results stay local unless explicit sharing is implemented and opted into.
@@ -26,4 +26,4 @@ Keep measurements separate from reference specifications. Record device identity
 4. Add read-only Device Manager integration and privileged refresh.
 5. Add opt-in benchmarks and recommendations; never override detected capabilities or user routing solely from catalog data.
 
-No external data is bundled yet. No inference, authentication, UI or startup behavior is changed by this planning document.
+Retrieval utility implemented using Open GPU DB; downloaded data remains local and untracked. Upstream source-level redistribution terms still require review before bundling. No inference, authentication, UI or startup behavior is changed by this planning document.
