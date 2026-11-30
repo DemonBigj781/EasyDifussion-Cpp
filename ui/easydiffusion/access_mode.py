@@ -117,6 +117,7 @@ def _login_page(status=200):
 <input id="key" type="password" autocomplete="off" placeholder="Enter your bearer token" required>
 <button class="primaryButton ui-action-button" type="submit">Login</button>
 <button class="button ui-action-button" id="anonymous" type="button">Anonymous Login</button>
+<button class="demo-link" id="demo" type="button">View Demo</button>
 <small>Anonymous sessions cannot access persistent galleries or history.</small>
 <p id="error" role="alert"></p></form></main>
 <script nonce="NONCE">
@@ -135,6 +136,7 @@ form.addEventListener("submit", event => {
   const token = key.value.trim(); key.value = "";
   enter("/auth/login", {Authorization:"Bearer " + token});
 });
+document.getElementById("demo").addEventListener("click", () => enter("/auth/demo", {}));
 document.getElementById("anonymous").addEventListener("click", () => enter("/auth/anonymous", {}));
 </script></body></html>""".replace("NONCE", nonce)
     return HTMLResponse(body, status_code=status, headers={**NO_STORE,
@@ -146,6 +148,7 @@ def _reject(status, detail, authenticated=False):
 
 
 anonymous_sessions = set()
+demo_sessions = set()
 revoked_sessions = {}
 task_owners = {}
 
@@ -177,11 +180,14 @@ def install(app):
             return _reject(401, "Invalid bearer key.", authenticated=True)
         if bearer and request.url.scheme != "https" and not local:
             return _reject(403, "Use HTTPS for bearer authentication.")
-        if path == "/auth/anonymous" and request.method == "POST":
+        if path in ("/auth/anonymous", "/auth/demo") and request.method == "POST":
             if not _same_origin(request):
                 return _reject(403, "Login requires the website origin.")
             anonymous_id = secrets.token_hex(32)
+            demo_sessions.discard(request.cookies.get("ed-anonymous", ""))
             anonymous_sessions.add(anonymous_id)
+            if path == "/auth/demo":
+                demo_sessions.add(anonymous_id)
             response = JSONResponse({"anonymous": True}, headers=NO_STORE)
             response.set_cookie("ed-anonymous", anonymous_id, httponly=True, samesite="strict", secure=request.url.scheme == "https")
             response.delete_cookie(_session_cookie(request), path="/")
@@ -198,6 +204,7 @@ def install(app):
             response.set_cookie(_session_cookie(request), payload,
                                 httponly=True, secure=request.url.scheme == "https",
                                 samesite="strict", max_age=SESSION_SECONDS, path="/")
+            demo_sessions.discard(request.cookies.get("ed-anonymous", ""))
             anonymous_sessions.discard(request.cookies.get("ed-anonymous", ""))
             response.delete_cookie("ed-anonymous", path="/")
             return response
@@ -212,10 +219,12 @@ def install(app):
         request.state.user = user
         if path == "/auth/status" and request.method == "GET":
             return JSONResponse({"authenticated": bool(user), "user": user, "access_level": user["access_level"] if user else -1,
+                                 "demo": not user and request.cookies.get("ed-anonymous") in demo_sessions,
                                  "anonymous": request.cookies.get("ed-anonymous") in anonymous_sessions}, headers=NO_STORE)
         if path == "/auth/logout" and request.method == "POST":
             if not _same_origin(request):
                 return _reject(403, "Logout requires the website origin.")
+            demo_sessions.discard(request.cookies.get("ed-anonymous", ""))
             anonymous_sessions.discard(request.cookies.get("ed-anonymous", ""))
             user_store.revoke_session(ROOT_DIR, request.cookies.get(_session_cookie(request), ""))
             response = JSONResponse({"signed_out": True}, headers=NO_STORE)

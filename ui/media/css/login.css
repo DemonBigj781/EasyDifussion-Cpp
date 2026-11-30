@@ -5,3 +5,5 @@
 .login-panel button { width: 100%; }
 .login-panel small { text-align: center; }
 .login-panel #error { color: #ff8888; margin: 0; }
+
+.demo-link { background: none; border: 0; color: inherit; opacity: .75; font-size: .85em; text-decoration: underline; cursor: pointer; align-self: center; }
