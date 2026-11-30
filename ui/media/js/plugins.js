@@ -63,7 +63,9 @@ PLUGINS.OUTPUTS_FORMATS.register = function (...args) {
 
 const loadedScriptPromises = new Map()
 
-function loadScript(url) {
+let onlineModelBrowserAllowed = false
+async function loadScript(url) {
+    if (url.includes("/online-model-browser.plugin.js") && !onlineModelBrowserAllowed) return
     if (loadedScriptPromises.has(url)) {
         return loadedScriptPromises.get(url)
     }
@@ -282,7 +284,7 @@ function createLocalPluginManagerTab() {
 
 function expectedFirstLoadTabIds() {
     const expected = FIRST_LOAD_TAB_ORDER.filter((id) => (
-        id !== "perchance-gallery" || enabledOptionalUIPluginIds.has("perchance-gallery")
+        (id !== "civitai" || onlineModelBrowserAllowed) && (id !== "perchance-gallery" || enabledOptionalUIPluginIds.has("perchance-gallery"))
     ))
     if (enabledOptionalUIPluginIds.has("storyteller")) expected.push("storyteller")
     return expected
@@ -345,6 +347,11 @@ function revealFirstLoadTabs() {
 
 async function loadFirstLoadUITabs() {
     try {
+        try {
+            const response = await fetch("/auth/status", {cache:"no-store"})
+            const session = response.ok ? await response.json() : {}
+            onlineModelBrowserAllowed = !!session.authenticated && [1, 2].includes(session.user?.access_level)
+        } catch (_) { onlineModelBrowserAllowed = false }
         for (const plugin of REQUIRED_UI_PLUGINS) {
             if (FIRST_LOAD_TAB_PLUGINS.has(plugin)) {
                 await loadScript(plugin)

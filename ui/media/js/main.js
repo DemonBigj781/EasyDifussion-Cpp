@@ -648,6 +648,7 @@ function showImages(reqBody, res, outputContainer, livePreview) {
         imageElem.setAttribute("data-guidance", imageGuidanceScale)
 
         if (!livePreview) {
+            window.AnonymousGallery?.capture(imageData, imagePrompt, imageSeed)
             const galleryPath = typeof result?.gallery_path === "string" ? result.gallery_path : ""
             imageItemElem.dataset.galleryPath = galleryPath
             if (galleryPath) {

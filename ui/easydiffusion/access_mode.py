@@ -211,7 +211,7 @@ def install(app):
         user = bearer or session
         request.state.user = user
         if path == "/auth/status" and request.method == "GET":
-            return JSONResponse({"authenticated": bool(user), "user": user,
+            return JSONResponse({"authenticated": bool(user), "user": user, "access_level": user["access_level"] if user else -1,
                                  "anonymous": request.cookies.get("ed-anonymous") in anonymous_sessions}, headers=NO_STORE)
         if path == "/auth/logout" and request.method == "POST":
             if not _same_origin(request):
@@ -249,6 +249,8 @@ def install(app):
                 owned = False
             if not owned:
                 return _reject(404, "Task not found.")
+        if path.startswith(("/civitai-api", "/huggingface-api")) and (not user or user["access_level"] not in (1, 2)):
+            return _reject(403, "Developer or admin access required.")
         if path == "/clear-vram" and (not user or user["access_level"] not in (1, 2)):
             return _reject(403, "Developer or admin access required.")
         if path == "/server/reset" and (not user or user["access_level"] != 1):

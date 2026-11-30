@@ -65,7 +65,7 @@ NOCACHE_HEADERS = {
     "Pragma": "no-cache",
     "Expires": "0",
 }
-PROTECTED_CONFIG_KEYS = ("block_nsfw", "kiosk_mode", "gallery", "gallery_directory", "force_save_path", "folder_format", "filename_format", "net", "listen_to_network", "listen_port", "backend_config", "COMMANDLINE_ARGS")  # kiosk changes use the dedicated, validated endpoint
+PROTECTED_CONFIG_KEYS = ("block_nsfw", "kiosk_mode", "gallery", "gallery_directory", "force_save_path", "folder_format", "filename_format", "net", "listen_to_network", "listen_port", "backend_config", "COMMANDLINE_ARGS", "civitai_api_key", "civitai-key", "huggingface_token", "HF_TOKEN", "HUGGINGFACE_TOKEN", "CIVITAI_SEARCH_KEY")  # kiosk changes use the dedicated, validated endpoint
 
 
 class NoCacheStaticFiles(StaticFiles):
@@ -212,8 +212,8 @@ def init():
     def render(req: dict, request: Request):
         from easydiffusion.gallery_storage import directory
         user = getattr(request.state, "user", None)
-        req["temporary_output"] = False
-        req["save_to_disk_path"] = str(directory(app.ROOT_DIR, user["id"] if user else None))
+        req["temporary_output"] = user is None
+        req["save_to_disk_path"] = str(directory(app.ROOT_DIR, user["id"])) if user else None
         req["session_id"] = __import__("uuid").uuid4().hex
         req["output_format"] = req.get("output_format", "png")
         if req["output_format"] not in ("png", "jpeg", "webp"):
@@ -237,8 +237,8 @@ def init():
     def render(req: dict, request: Request):
         from easydiffusion.gallery_storage import directory
         user = getattr(request.state, "user", None)
-        req["temporary_output"] = False
-        req["save_to_disk_path"] = str(directory(app.ROOT_DIR, user["id"] if user else None))
+        req["temporary_output"] = user is None
+        req["save_to_disk_path"] = str(directory(app.ROOT_DIR, user["id"])) if user else None
         req["session_id"] = __import__("uuid").uuid4().hex
         req["output_format"] = req.get("output_format", "png")
         if req["output_format"] not in ("png", "jpeg", "webp"):

@@ -308,22 +308,6 @@ def _safe_slug(text: str, fallback: str = "model") -> str:
     return slug or fallback
 
 
-def _load_config_key() -> Optional[str]:
-    global _CONFIG_KEY
-    env_key = _env_key()
-    if env_key:
-        return env_key
-    if _CONFIG_KEY is not None:
-        return _CONFIG_KEY
-
-    from settings_store import load
-    cfg = load(ROOT)
-    key = cfg.get("civitai_api_key") or cfg.get("civitai-key")
-
-    _CONFIG_KEY = key
-    return key
-
-
 def _ensure_dir(path: Path) -> None:
     path.mkdir(parents=True, exist_ok=True)
 

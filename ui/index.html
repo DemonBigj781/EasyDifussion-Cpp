@@ -543,8 +543,10 @@
 <script src="media/js/image-editor.js"></script>
 <script src="media/js/image-modal.js"></script>
 <script src="/media/js/account.js"></script>
+<script src="/media/js/local-gallery.js"></script>
 <script>
 async function init() {
+    await window.AnonymousGallery.init()
     await initSettings()
     await loadFirstLoadUITabs()
     await getModels(false)

@@ -264,10 +264,6 @@ def _huggingface_download_worker(
 
 
 def _resolve_key(request: Request, body: Optional[Dict[str, Any]] = None) -> Optional[str]:
-    key = civ._env_key() or civ._load_config_key()
-    if key:
-        return key
-
     hdr = request.headers.get("x-civitai-key")
     if hdr:
         return hdr
@@ -282,16 +278,13 @@ def _resolve_key(request: Request, body: Optional[Dict[str, Any]] = None) -> Opt
 
 def _resolve_search_key(request: Request) -> Optional[str]:
     return (
-        os.environ.get("CIVITAI_SEARCH_KEY")
-        or request.headers.get("x-civitai-search-key")
+        request.headers.get("x-civitai-search-key")
     )
 
 
 def _resolve_huggingface_token(request: Request, body: Optional[Dict[str, Any]] = None) -> Optional[str]:
     token = (
-        os.environ.get("HF_TOKEN")
-        or os.environ.get("HUGGINGFACE_TOKEN")
-        or request.headers.get("x-huggingface-token")
+        request.headers.get("x-huggingface-token")
     )
     if token:
         return token
