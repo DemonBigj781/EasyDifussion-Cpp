@@ -208,6 +208,31 @@ def init():
 
     from fastapi import Request
 
+    @server_api.get("/device-profiles")
+    def get_device_profile(request: Request, scope: str, model: str):
+        from easydiffusion.device_profiles import profile
+        user = getattr(request.state, "user", None)
+        if not user or user.get("access_level") not in (1, 2):
+            raise HTTPException(403, "Developer or admin access required.")
+        try:
+            return profile(app.ROOT_DIR, scope, model)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc))
+
+    @server_api.post("/device-profiles")
+    def set_device_profile(request: Request, req: dict):
+        from easydiffusion.device_profiles import profile
+        user = getattr(request.state, "user", None)
+        if not user or user.get("access_level") not in (1, 2):
+            raise HTTPException(403, "Developer or admin access required.")
+        try:
+            updates = req.get("assignments")
+            if not isinstance(updates, dict):
+                raise ValueError("Invalid assignments")
+            return profile(app.ROOT_DIR, req.get("scope"), req.get("model"), updates)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc))
+
     @server_api.post("/render")
     def render(req: dict, request: Request):
         from easydiffusion.gallery_storage import directory
@@ -218,6 +243,8 @@ def init():
         req["output_format"] = req.get("output_format", "png")
         if req["output_format"] not in ("png", "jpeg", "webp"):
             raise HTTPException(400, "Unsupported output format")
+        from easydiffusion.device_profiles import apply
+        apply(app.ROOT_DIR, "image", req)
         response = render_internal(req)
         import json
         access_mode.task_owners[json.loads(response.body)["task"]] = request.state.render_identity
@@ -228,6 +255,8 @@ def init():
     @server_api.post("/video")
     def video(req: dict, request: Request):
         req["temporary_output"] = True
+        from easydiffusion.device_profiles import apply
+        apply(app.ROOT_DIR, "video", req)
         response = video_internal(req, request.headers.get("Authorization"))
         import json
         access_mode.task_owners[json.loads(response.body)["task"]] = request.state.render_identity

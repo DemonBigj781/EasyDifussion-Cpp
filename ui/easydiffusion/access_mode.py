@@ -251,6 +251,8 @@ def install(app):
                 return _reject(404, "Task not found.")
         if path.startswith(("/civitai-api", "/huggingface-api")) and (not user or user["access_level"] not in (1, 2)):
             return _reject(403, "Developer or admin access required.")
+        if path == "/device-profiles" and (not user or user["access_level"] not in (1, 2)):
+            return _reject(403, "Developer or admin access required.")
         if path == "/clear-vram" and (not user or user["access_level"] not in (1, 2)):
             return _reject(403, "Developer or admin access required.")
         if path == "/server/reset" and (not user or user["access_level"] != 1):

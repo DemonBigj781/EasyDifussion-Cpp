@@ -1,9 +1,11 @@
 // Per-module native backend routing. Controls live in System Settings.
 
-;(function () {
+;(async function () {
     "use strict"
     if (window.NativeDeviceRouting) return
 
+    const auth = await fetch("/auth/status", {cache:"no-store"}).then(r => r.ok ? r.json() : {}).catch(()=>({}))
+    if (!auth.authenticated || ![1,2].includes(auth.user?.access_level)) return
     const STATE_KEY = "easy-diffusion-native-device-routing-v1"
     const SETTINGS_ID = "native-device-routing-settings"
     const mountedGroups = new Set()
@@ -37,17 +39,49 @@
         ["latent_interposer_decode", "Decode latent interposer"],
     ]
 
-    function readState() {
-        try { return JSON.parse(localStorage.getItem(STATE_KEY) || "{}") }
-        catch (_) { return {} }
+    const state = {image:{},video:{}}
+    let loadedModel = "", loadVersion = 0, loading = true
+    function selectedModel() {
+        const model = document.getElementById("device-profile-model")?.value || "*"
+        const type = document.getElementById("device-profile-type")?.value || "*"
+        return model !== "*" ? model : type !== "*" ? "type:"+type : "*"
     }
-
-    const state = readState()
-    state.image = state.image && typeof state.image === "object" ? state.image : {}
-    state.video = state.video && typeof state.video === "object" ? state.video : {}
-
-    function saveState() {
-        localStorage.setItem(STATE_KEY, JSON.stringify(state))
+    function category() { return document.getElementById("device-profile-category").value }
+    function catalog() {
+        const source = ["video","video_edit"].includes(category()) ? "video" : "stable-diffusion"
+        return Object.entries(modelsDB?.[source] || {}).map(([name,m]) => ({name,type:(m.tags||[]).find(t=>!["stable-diffusion","video"].includes(t))||"unknown"}))
+    }
+    function populateModels(resetType=false) {
+        const type = document.getElementById("device-profile-type"), model = document.getElementById("device-profile-model")
+        const oldType = resetType ? "*" : type.value, oldModel = resetType ? "*" : model.value
+        const items = catalog()
+        type.replaceChildren(new Option("All model types","*"), ...[...new Set(items.map(m=>m.type))].sort().map(t=>new Option(t,t)))
+        type.value = [...type.options].some(o=>o.value===oldType) ? oldType : "*"
+        model.replaceChildren(new Option("All models","*"), ...items.filter(m=>type.value==="*"||m.type===type.value).map(m=>new Option(m.name,m.name)))
+        model.value = [...model.options].some(o=>o.value===oldModel) ? oldModel : "*"
+        document.getElementById("device-profile-notice").textContent = category()==="animation_edit" ? "Unused — reserved for future animation editing." : "Assignments inherit from model type, then category defaults."
+    }
+    async function loadProfiles() {
+        const model = selectedModel(), version = ++loadVersion, scope = category()
+        loading = true
+        for (const selects of selectSets.values()) for (const select of selects) select.disabled = true
+        try {
+            if (!model) return
+            const values = await Promise.all([scope].map(async scope => {
+                const r = await fetch("/device-profiles?" + new URLSearchParams({scope,model}), {cache:"no-store"})
+                if (!r.ok) throw Error("Device profile load failed")
+                return r.json()
+            }))
+            if (version !== loadVersion) return
+            loadedModel = model
+            state.image = values[0]
+            for (const selects of selectSets.values()) for (const select of selects) {
+                select.dataset.savedValue = state[select.dataset.scope]?.[select.dataset.module] || ""
+                select.value = select.dataset.savedValue
+                populateSelect(select)
+            }
+        } catch(e) { console.warn(e); loadedModel = "" }
+        finally { if(version === loadVersion) { loading = false; for(const selects of selectSets.values()) for(const select of selects) select.disabled = !loadedModel || !devices.length } }
     }
 
     function humanBytes(bytes) {
@@ -69,7 +103,7 @@
 
     function populateSelect(select) {
         const current = select.value || select.dataset.savedValue || ""
-        select.replaceChildren(new Option("Automatic", ""))
+        select.replaceChildren(new Option("Inherit default", ""), new Option("Automatic", "automatic"))
         for (const device of devices) {
             if (!device?.selector) continue
             select.appendChild(new Option(deviceLabel(device), String(device.selector)))
@@ -81,19 +115,26 @@
             select.appendChild(missing)
         }
         select.value = current
-        select.disabled = devices.length === 0
+        select.disabled = loading || devices.length === 0
         select.title = devices.length
             ? "Select the native compute device for this inference module."
             : "No native backend devices are currently available."
     }
 
-    function synchronize(scope, module, value, source) {
-        state[scope] = state[scope] || {}
-        state[scope][module] = value
-        for (const select of selectSets.get(selectKey(scope, module)) || []) {
+    async function synchronize(scope, module, value, source) {
+        if (loading || loadedModel !== selectedModel()) return
+        const model = loadedModel
+        scope = category()
+        try {
+            const r = await fetch("/device-profiles", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({scope,model,assignments:{[module]:value}})})
+            if (!r.ok) throw Error("Device profile save failed")
+            if (model !== selectedModel()) return
+        } catch(e) { console.warn(e); await loadProfiles(); return }
+        state.image[module] = value
+        for (const select of selectSets.get(selectKey("image", module)) || []) {
             if (select !== source) select.value = value
         }
-        saveState()
+
     }
 
     function createSelect(scope, module, label) {
@@ -192,51 +233,21 @@
         document.head.appendChild(style)
     }
 
-    function mountSettings() {
-        const settingsTable = document.getElementById("system-settings-table")
-        if (!settingsTable || document.getElementById(SETTINGS_ID)) return Boolean(settingsTable)
-
-        const row = document.createElement("div")
-        row.id = SETTINGS_ID
-        row.dataset.settingId = "native_device_routing"
-        row.innerHTML = `
-            <div><i class="fa fa-microchip"></i></div>
-            <div>
-                <label>Native compute devices</label>
-                <small>Choose a backend device for each native image or video module. Automatic follows the backend defaults.</small>
-            </div>`
-
-        const controls = document.createElement("div")
-        controls.className = "native-device-routing-settings"
-        const imageControls = document.createElement("div")
-        imageControls.id = "native-device-routing-image-settings"
-        const videoControls = document.createElement("div")
-        videoControls.id = "native-device-routing-video-settings"
-        controls.append(imageControls, videoControls)
-        row.appendChild(controls)
-        settingsTable.appendChild(row)
-
-        mountGroup(
-            imageControls,
-            "image",
-            IMAGE_MODULES.map(([module, label]) => ({ module, label })),
-            "Image pipeline"
-        )
-        mountGroup(
-            videoControls,
-            "video",
-            VIDEO_MODULES.map(([module, label]) => ({ module, label })),
-            "Video pipeline"
-        )
-        return true
-    }
-
-    mountSettings()
-
-    PLUGINS.TASK_BUILD.push(function (event) {
-        event.reqBody.backend_assignment = assignmentFor("image")
-    })
-
-    refresh()
-    document.addEventListener("refreshModels", refresh)
+    const page = document.createElement("div")
+    page.className = "panel-box"
+    page.innerHTML = `<h2>Device Manager</h2>
+      <label for="device-profile-category">Model Category</label>
+      <select id="device-profile-category"><option value="image">Image</option><option value="image_edit">Image Edit</option><option value="animation">Animation</option><option value="animation_edit">Animation Edit — Unused</option><option value="video">Video</option><option value="video_edit">Video Edit</option></select>
+      <label for="device-profile-type">Model Type</label><select id="device-profile-type"></select>
+      <label for="device-profile-model">Model</label><select id="device-profile-model"></select>
+      <p id="device-profile-notice"></p><div id="device-profile-controls"></div>`
+    createTab({id:"device-manager",label:"Device Manager",icon:"microchip",content:page})
+    mountGroup(page.querySelector("#device-profile-controls"),"image",IMAGE_MODULES.map(([module,label])=>({module,label})), "Module device assignments")
+    page.querySelector("#device-profile-category").addEventListener("change",()=>{populateModels(true);loadProfiles()})
+    page.querySelector("#device-profile-type").addEventListener("change",()=>{populateModels();loadProfiles()})
+    page.querySelector("#device-profile-model").addEventListener("change",loadProfiles)
+    populateModels(true)
+    await refresh()
+    await loadProfiles()
+    document.addEventListener("refreshModels",()=>{populateModels();refresh();loadProfiles()})
 })()
