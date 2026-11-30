@@ -318,24 +318,6 @@ var PARAMETERS = [
         saveInAppConfig: true,
     },
     {
-        id: "vram_usage_level",
-        type: ParameterType.select,
-        label: "GPU Memory Usage",
-        note:
-            "Faster performance requires more GPU memory (VRAM)<br/><br/>" +
-            "<b>Balanced:</b> nearly as fast as High, much lower VRAM usage<br/>" +
-            "<b>High:</b> fastest, maximum GPU memory usage</br>" +
-            "<b>Low:</b> slowest, recommended for GPUs with 3 to 4 GB memory",
-        icon: "fa-forward",
-        default: "balanced",
-        saveInAppConfig: true,
-        options: [
-            { value: "balanced", label: "Balanced" },
-            { value: "high", label: "High" },
-            { value: "low", label: "Low" },
-        ],
-    },
-    {
         id: "auto_save_settings",
         type: ParameterType.checkbox,
         label: "Auto-Save Settings",
@@ -351,17 +333,6 @@ var PARAMETERS = [
             "Actions that might lead to data loss must either be clicked with the shift key pressed, or confirmed in an 'Are you sure?' dialog",
         icon: "fa-check-double",
         default: true,
-    },
-    {
-        id: "profileName",
-        type: ParameterType.custom,
-        label: "Profile Name",
-        note:
-            "Name of the profile for model manager settings, e.g. thumbnails for embeddings. Use this to have different settings for different users.",
-        render: (parameter) => {
-            return `<input id="${parameter.id}" name="${parameter.id}" value="default" size="12">`
-        },
-        icon: "fa-user-gear",
     },
     {
         id: "backend_platform",
@@ -689,7 +660,7 @@ PARAMETERS.addEventListener("push", (...items) => {
     }
 })
 
-let vramUsageLevelField = document.querySelector("#vram_usage_level")
+
 let saveToDiskField = document.querySelector("#save_to_disk")
 let diskPathField = document.querySelector("#diskPath")
 let metadataOutputFormatField = document.querySelector("#metadata_output_format")
@@ -699,7 +670,6 @@ let uiOpenBrowserOnStartField = document.querySelector("#ui_open_browser_on_star
 let confirmDangerousActionsField = document.querySelector("#confirm_dangerous_actions")
 let testDiffusers = document.querySelector("#test_diffusers")
 let backendPlatformField = document.querySelector("#backend_platform")
-let profileNameField = document.querySelector("#profileName")
 let modelsDirField = document.querySelector("#models_dir")
 
 let saveSettingsBtn = document.querySelector("#save-system-settings-btn")

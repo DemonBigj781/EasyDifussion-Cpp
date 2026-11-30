@@ -1015,7 +1015,7 @@
                         }
                     }
                 })
-            Bucket.getImageAsDataURL(`${profileNameField.value}/lora/${LoraUI.modelField.value}.png`)
+            Bucket.getImageAsDataURL(`default/lora/${LoraUI.modelField.value}.png`)
                 .then((data) => {
                     LoraUI.image.src = data
                     LoraUI.image.classList.remove("displayNone")

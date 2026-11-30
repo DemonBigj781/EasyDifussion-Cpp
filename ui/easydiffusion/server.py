@@ -4,17 +4,13 @@ Notes:
 """
 
 import datetime
-import functools
-import glob
 import mimetypes
 import os
 import shlex
 import subprocess
-import time
 import traceback
-from collections import deque
-from threading import Lock
-from typing import List, Union
+from typing import List, Union, Optional
+from fastapi import Request
 
 from easydiffusion import app, task_manager, kiosk
 from easydiffusion.backend_args import parse_backend_commandline_args
@@ -65,7 +61,7 @@ NOCACHE_HEADERS = {
     "Pragma": "no-cache",
     "Expires": "0",
 }
-PROTECTED_CONFIG_KEYS = ("block_nsfw", "kiosk_mode", "gallery", "gallery_directory", "force_save_path", "folder_format", "filename_format", "net", "listen_to_network", "listen_port", "backend_config", "COMMANDLINE_ARGS", "civitai_api_key", "civitai-key", "huggingface_token", "HF_TOKEN", "HUGGINGFACE_TOKEN", "CIVITAI_SEARCH_KEY")  # kiosk changes use the dedicated, validated endpoint
+PROTECTED_CONFIG_KEYS = ("vram_usage_level", "block_nsfw", "kiosk_mode", "gallery", "gallery_directory", "force_save_path", "folder_format", "filename_format", "net", "listen_to_network", "listen_port", "backend_config", "COMMANDLINE_ARGS", "civitai_api_key", "civitai-key", "huggingface_token", "HF_TOKEN", "HUGGINGFACE_TOKEN", "CIVITAI_SEARCH_KEY")  # kiosk changes use the dedicated, validated endpoint
 
 
 class NoCacheStaticFiles(StaticFiles):
@@ -102,7 +98,6 @@ class SetAppConfigRequest(BaseModel, extra=Extra.allow):
     backend_platform: str = "auto"
     models_dir: str = None
     directories: dict = None
-    vram_usage_level: str = "balanced"
     backend_commandline_args: Union[List[str], str] = None
     reload_backend: bool = False
 
@@ -191,7 +186,8 @@ def init():
         )
 
     @server_api.post("/app_config")
-    async def set_app_config(req: SetAppConfigRequest):
+    async def set_app_config(req: SetAppConfigRequest, request: Request):
+        user = getattr(request.state, "user", None)
         return set_app_config_internal(req)
 
     @server_api.post("/clear-vram")
@@ -206,7 +202,6 @@ def init():
     def ping(session_id: str = None):
         return ping_internal(session_id)
 
-    from fastapi import Request
 
     @server_api.get("/device-profiles")
     def get_device_profile(request: Request, scope: str, model: str):
@@ -250,7 +245,6 @@ def init():
         access_mode.task_owners[json.loads(response.body)["task"]] = request.state.render_identity
         return response
 
-    from fastapi import Request
 
     @server_api.post("/video")
     def video(req: dict, request: Request):
@@ -597,7 +591,7 @@ def set_app_config_internal(req: SetAppConfigRequest):
 
     if req.models_dir is not None or req.directories is not None:
         raise HTTPException(403, "Model locations are server-controlled.")
-    config["vram_usage_level"] = req.vram_usage_level
+    config.pop("vram_usage_level", None)
 
     config["backend_config"] = config.get("backend_config") or {}
     if backend_commandline_args is not None:
@@ -829,7 +823,6 @@ def render_internal(req: dict):
             models_data.model_paths.get("stable-diffusion"),
             models_data.model_paths.get("vae"),
             models_data.model_paths.get("hypernetwork"),
-            task_data.vram_usage_level,
         )
 
         # enqueue the task

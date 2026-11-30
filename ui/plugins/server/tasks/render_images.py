@@ -81,7 +81,7 @@ class RenderTask(Task):
         prepare_request(self.render_request, self.models_data, self.task_data)
 
         models_to_force_reload = []
-        if runtime.set_vram_optimizations(context) or self.has_param_changed(context, "clip_skip"):
+        if self.has_param_changed(context, "clip_skip"):
             models_to_force_reload.append("stable-diffusion")
 
         model_manager.reload_models_if_necessary(context, self.models_data, models_to_force_reload)

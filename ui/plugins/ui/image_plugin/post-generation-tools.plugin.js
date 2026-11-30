@@ -931,11 +931,7 @@
             popup_promptStrengthSlider.value = ('prompt_strength' in defaults ? defaults.prompt_strength * 100 : 50);
             popup_promptStrengthField.value = defaults.prompt_strength || 0.5;
 
-            if (typeof vramUsageLevelField !== "undefined" && typeof vramUsageLevelField.value === "string") {
-                popup_vram_level.value = vramUsageLevelField.value;
-            } else {
-                popup_vram_level.value = defaults.vram_usage_level;
-            }
+
 
             switch (mode) {
                 case MODE_REDO:
@@ -976,7 +972,7 @@
                     }
 
                     resolution_container.style.display = 'block';
-                    popup_vram_level_container.style.display = 'block';
+                    popup_vram_level_container.style.display = 'none';
                     break;
                 case MODE_WARP:
                     compoundChanges_container.style.display = 'none';
@@ -1004,7 +1000,7 @@
                     // to the warp canvas below so image and mask pixels cannot
                     // diverge and leave a resampled border.
                     resolution_container.style.display = 'block';
-                    popup_vram_level_container.style.display = 'block';
+                    popup_vram_level_container.style.display = 'none';
                     break;
             }
             popup_num_inference_steps.value = Math.max(25, popup_num_inference_steps.value);
@@ -1197,7 +1193,6 @@
                             , sampler_name: popup_sampler_name.value
                             , scheduler_name: popup_scheduler_name.value
 
-                            , vram_usage_level: popup_vram_level.value
                             , compoundChanges: compoundChanges.checked
                         };
                         if (mode === MODE_WARP) {
@@ -1325,9 +1320,7 @@
         if ('prompt' in options) {
             newTaskRequest.reqBody.prompt = options.prompt;
         }
-        if ('vram_usage_level' in options) {
-            newTaskRequest.reqBody.vram_usage_level = options.vram_usage_level;
-        }
+
         if (options.diffusion_model) {
             newTaskRequest.reqBody.use_stable_diffusion_model = options.diffusion_model;
         }

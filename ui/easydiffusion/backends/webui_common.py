@@ -1291,14 +1291,11 @@ def create_context():
     context.torch_device = get_device(0)
     context.device = f"{context.torch_device.type}:{context.torch_device.index}"
     context.half_precision = True
-    context.vram_usage_level = None
 
     context.models = {}
     context.model_paths = {}
     context.model_configs = {}
     context.device_name = None
-    context.vram_optimizations = set()
-    context.vram_usage_level = "balanced"
     context.test_diffusers = False
     context.enable_codeformer = False
 

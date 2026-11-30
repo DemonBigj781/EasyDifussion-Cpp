@@ -129,25 +129,6 @@ def needs_to_force_full_precision(device_name):
     return has_half_precision_bug(device_name.lower())
 
 
-def get_max_vram_usage_level(device):
-    "Expects a torch.device as the argument"
-
-    if is_cpu_device(device):
-        return "high"
-
-    _, mem_total = mem_get_info(device)
-
-    if mem_total < 0.001:  # probably a torch platform without a mem_get_info() implementation
-        return "high"
-
-    mem_total /= float(10**9)
-    if mem_total < 4.5:
-        return "low"
-    elif mem_total < 6.5:
-        return "balanced"
-
-    return "high"
-
 
 def get_processor_name():
     try:

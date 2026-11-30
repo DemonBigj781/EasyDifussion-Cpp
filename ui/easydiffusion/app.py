@@ -149,7 +149,7 @@ def setConfig(config):
     save(ROOT_DIR, config)
 
 
-def save_to_config(ckpt_model_name, vae_model_name, hypernetwork_model_name, vram_usage_level):
+def save_to_config(ckpt_model_name, vae_model_name, hypernetwork_model_name):
     config = getConfig()
     if "model" not in config:
         config["model"] = {}
@@ -163,7 +163,7 @@ def save_to_config(ckpt_model_name, vae_model_name, hypernetwork_model_name, vra
     if hypernetwork_model_name is None or hypernetwork_model_name == "":
         del config["model"]["hypernetwork"]
 
-    config["vram_usage_level"] = vram_usage_level
+    config.pop("vram_usage_level", None)
 
     setConfig(config)
 

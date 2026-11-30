@@ -30,16 +30,3 @@ def init(device):
     context.enable_codeformer = True
 
     device_manager.device_init(context, device)
-
-
-def set_vram_optimizations(context):
-    from easydiffusion.app import getConfig
-
-    config = getConfig()
-    vram_usage_level = config.get("vram_usage_level", "balanced")
-
-    if hasattr(context, "vram_usage_level") and vram_usage_level != context.vram_usage_level:
-        context.vram_usage_level = vram_usage_level
-        return True
-
-    return False

@@ -47,9 +47,7 @@ const SETTINGS_IDS_LIST = [
     "modifier-card-size-slider",
     "theme",
     "sound_toggle",
-    "vram_usage_level",
     "confirm_dangerous_actions",
-    "profileName",
     "auto_save_settings",
     "apply_color_correction",
     "process_order_toggle",
@@ -157,7 +155,7 @@ function setSetting(element, value) {
 }
 
 const MODEL_PROFILES_KEY = "model_generation_profiles_v1"
-const GLOBAL_SETTINGS = new Set(["auto_save_settings", "stable_diffusion_model", "theme", "sound_toggle", "confirm_dangerous_actions", "profileName", "thumbnail_size", "auto_scroll", "zip_toggle", "tree_toggle", "json_toggle", "modifier-card-size-slider", "embedding-card-size-selector", "process_order_toggle"])
+const GLOBAL_SETTINGS = new Set(["auto_save_settings", "stable_diffusion_model", "theme", "sound_toggle", "confirm_dangerous_actions", "thumbnail_size", "auto_scroll", "zip_toggle", "tree_toggle", "json_toggle", "modifier-card-size-slider", "embedding-card-size-selector", "process_order_toggle"])
 let activeModelProfile = ""
 var CURRENTLY_LOADING_SETTINGS = false
 function readLocalJSON(key, fallback) {

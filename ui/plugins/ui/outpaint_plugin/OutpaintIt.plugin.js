@@ -243,7 +243,6 @@ function outpaintGetTaskRequest(origRequest, image, widen, all=false) {
   //If you have a lower-end graphics card, the below will automatically disable turbo mode for larger images.
   //Each person needs to test with different resolutions to find the limit of their card when using Balanced or modes other than 'low'.
   if (newTaskRequest.reqBody.width * newTaskRequest.reqBody.height >outpaintMaxTurboResolution) {  //put max normal resolution here
-    newTaskRequest.reqBody.vram_usage_level = 'low';
   }
   delete newTaskRequest.reqBody.use_controlnet_model; //We're adding to the picture, and controlnet will try to make us conform to the old image.
   delete newTaskRequest.reqBody.control_filter_to_apply;

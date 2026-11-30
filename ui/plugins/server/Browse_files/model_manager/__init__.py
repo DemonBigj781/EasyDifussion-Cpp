@@ -177,7 +177,6 @@ def load_default_models(context: Context):
     from easydiffusion import runtime
     from easydiffusion.backend_manager import backend
 
-    runtime.set_vram_optimizations(context)
     configured_models = app.getConfig().get("model", {})
 
     # init default model paths

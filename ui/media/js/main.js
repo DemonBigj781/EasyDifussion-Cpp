@@ -1070,7 +1070,7 @@ useAsThumbSaveBtn.addEventListener("click", (e) => {
     let crop = onUseAsThumbnailClick.croppr.getValue()
 
     let len = Math.max(crop.width * scale, 384)
-    let profileName = profileNameField.value
+    const profileName = "default"
 
     cropImageDataUrl(onUseAsThumbnailClick.img.src, crop.x * scale, crop.y * scale, len, len)
         .then((thumb) => fetch(thumb))
@@ -1573,7 +1573,6 @@ function getCurrentUserRequest() {
             width: width,
             height: height,
             // allow_nsfw: allowNSFWField.checked,
-            vram_usage_level: vramUsageLevelField.value,
             sampler_name: samplerField.value,
             //render_device: undefined, // Set device affinity. Prefer this device, but wont activate.
             use_stable_diffusion_model: stableDiffusionModelField.value,
@@ -3186,7 +3185,7 @@ function updateEmbeddingsList(filter = "") {
         let toplevel = document.createElement("div")
         let folders = document.createElement("div")
 
-        let profileName = profileNameField.value
+        const profileName = "default"
         model?.forEach((m) => {
             if (typeof m == "string") {
                 let token = m.toLowerCase()
@@ -3268,7 +3267,7 @@ function updateEmbeddingsList(filter = "") {
     `
 
     let loraTokens = []
-    let profileName = profileNameField.value
+    const profileName = "default"
     let iconMap = {}
 
     Bucket.getList(`${profileName}/embeddings/`)
