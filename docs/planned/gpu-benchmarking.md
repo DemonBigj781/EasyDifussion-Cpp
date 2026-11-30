@@ -1,5 +1,5 @@
-# GPU Capability Catalog (incubation)
-Status: deferred integration; no runtime dependency or automatic routing.
+# Integrated GPU Benchmarking and Capability Catalog
+Status: planned native EasyDiffusion C++ feature; implementation deferred. The catalog is a supporting component of the integrated benchmarking tool, not an independent project.
 
 Goal: periodically refresh a normalized GPU reference catalog for future device recommendations and reproducible user-side benchmarks.
 
@@ -26,4 +26,4 @@ Keep measurements separate from reference specifications. Record device identity
 4. Add read-only Device Manager integration and privileged refresh.
 5. Add opt-in benchmarks and recommendations; never override detected capabilities or user routing solely from catalog data.
 
-No external data is bundled yet. No inference, authentication, UI or startup behavior is changed by this incubation project.
+No external data is bundled yet. No inference, authentication, UI or startup behavior is changed by this planning document.
