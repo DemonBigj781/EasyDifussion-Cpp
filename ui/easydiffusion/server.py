@@ -65,7 +65,7 @@ NOCACHE_HEADERS = {
     "Pragma": "no-cache",
     "Expires": "0",
 }
-PROTECTED_CONFIG_KEYS = ("block_nsfw", "kiosk_mode", "gallery", "gallery_directory", "force_save_path", "folder_format", "filename_format")  # kiosk changes use the dedicated, validated endpoint
+PROTECTED_CONFIG_KEYS = ("block_nsfw", "kiosk_mode", "gallery", "gallery_directory", "force_save_path", "folder_format", "filename_format", "net", "listen_to_network", "listen_port", "backend_config", "COMMANDLINE_ARGS")  # kiosk changes use the dedicated, validated endpoint
 
 
 class NoCacheStaticFiles(StaticFiles):
@@ -542,6 +542,8 @@ def init():
 # API implementations
 def set_app_config_internal(req: SetAppConfigRequest):
     config = app.getConfig()
+    if req.backend_commandline_args is not None or req.reload_backend:
+        raise HTTPException(403, "Startup argument editing is retired.")
     backend_commandline_args = None
     if req.backend_commandline_args is not None:
         try:
@@ -561,21 +563,11 @@ def set_app_config_internal(req: SetAppConfigRequest):
         if "ui" not in config:
             config["ui"] = {}
         config["ui"]["open_browser_on_start"] = req.ui_open_browser_on_start
-    if req.listen_to_network is not None:
-        if "net" not in config:
-            config["net"] = {}
-        config["net"]["listen_to_network"] = bool(req.listen_to_network)
-    if req.listen_port is not None:
-        if "net" not in config:
-            config["net"] = {}
-        config["net"]["listen_port"] = int(req.listen_port)
+    if req.listen_to_network is not None or req.listen_port is not None:
+        raise HTTPException(403, "Network settings are reserved for future admin access.")
 
-    config["models_dir"] = req.models_dir
-    if req.directories is not None:
-        try:
-            config["directories"] = model_manager.normalize_directory_config(req.directories)
-        except ValueError as error:
-            raise HTTPException(status_code=400, detail=str(error)) from error
+    if req.models_dir is not None or req.directories is not None:
+        raise HTTPException(403, "Model locations are server-controlled.")
     config["vram_usage_level"] = req.vram_usage_level
 
     config["backend_config"] = config.get("backend_config") or {}

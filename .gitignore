@@ -45,3 +45,6 @@
 /users.db-*
 
 /user-*.token
+
+/model-layout.json
+/models

@@ -276,26 +276,6 @@ var PARAMETERS = [
         ],
     },
     {
-        id: "models_dir",
-        type: ParameterType.custom,
-        icon: "fa-folder-tree",
-        label: "Models Folder",
-        note: "Path to the 'models' folder. Please save and restart Easy Diffusion after changing this.",
-        saveInAppConfig: true,
-        render: (parameter) => {
-            return `<input id="${parameter.id}" name="${parameter.id}" size="30">`
-        },
-    },
-    {
-        id: "directories",
-        type: ParameterType.custom,
-        icon: "fa-folder-open",
-        label: "Model Directories",
-        note: "Per-family paths. Browser-saved values take priority; config.yaml supplies values that this browser has not defined.",
-        saveInAppConfig: true,
-        render: renderModelDirectoriesEditor,
-    },
-    {
         id: "block_nsfw",
         type: ParameterType.checkbox,
         label: "Block NSFW images",
@@ -405,29 +385,6 @@ var PARAMETERS = [
         icon: "fa-user-gear",
     },
     {
-        id: "listen_to_network",
-        type: ParameterType.checkbox,
-        label: "Make Stable Diffusion available on your network",
-        note: "Other devices on your network can access this web page. Please restart the program after changing this.",
-        icon: "fa-network-wired",
-        default: true,
-        saveInAppConfig: true,
-        table: networkParametersTable,
-    },
-    {
-        id: "listen_port",
-        type: ParameterType.custom,
-        label: "Network port",
-        note:
-            "Port that this server listens to. The '10000' part in 'http://localhost:10000'. Please restart the program after changing this.",
-        icon: "fa-anchor",
-        render: (parameter) => {
-            return `<input id="${parameter.id}" name="${parameter.id}" size="6" value="10000" onkeypress="preventNonNumericalInput(event)">`
-        },
-        saveInAppConfig: true,
-        table: networkParametersTable,
-    },
-    {
         id: "backend_platform",
         type: ParameterType.select,
         label: "Backend platform",
@@ -445,25 +402,6 @@ var PARAMETERS = [
             { value: "sycl", label: "Intel oneAPI / SYCL (local build)" },
             { value: "vulkan", label: "Vulkan (experimental)" },
         ],
-    },
-    {
-        id: "backend_commandline_args",
-        type: ParameterType.custom,
-        label: "Native backend arguments (deprecated)",
-        note:
-            "Legacy startup options retained temporarily. Per-generation runtime settings will replace them. Saving with Reload enabled applies them while the queue is idle.",
-        icon: "fa-terminal",
-        saveInAppConfig: true,
-        render: renderNativeBackendArgumentsEditor,
-    },
-    {
-        id: "reload_backend",
-        type: ParameterType.checkbox,
-        label: "Reload native backend when saving",
-        note: "Applies native backend arguments immediately. This is allowed only while generation is idle and the queue is empty.",
-        icon: "fa-rotate",
-        default: false,
-        saveInAppConfig: true,
     },
     {
         id: "nvidia_tensorrt",
@@ -842,13 +780,13 @@ async function getAppConfig() {
         if (config.ui && config.ui.open_browser_on_start === false) {
             uiOpenBrowserOnStartField.checked = false
         }
-        if (config.net && config.net.listen_to_network === false) {
+        if (listenToNetworkField && config.net && config.net.listen_to_network === false) {
             listenToNetworkField.checked = false
         }
-        if (config.net && config.net.listen_port !== undefined) {
+        if (listenPortField && config.net && config.net.listen_port !== undefined) {
             listenPortField.value = config.net.listen_port
         }
-        modelsDirField.value = config.models_dir
+        if (modelsDirField) modelsDirField.value = config.models_dir
 
         testDiffusers.checked = true
         document.querySelector("#test_diffusers").checked = testDiffusers.checked
@@ -1040,7 +978,7 @@ function setDeviceInfo(devices) {
 }
 
 function setHostInfo(hosts) {
-    let port = listenPortField.value
+    let port = location.port || (location.protocol === "https:" ? "443" : "80")
     hosts = hosts.map((addr) => `http://${addr}:${port}/`).map((url) => `<div><a href="${url}">${url}</a></div>`)
     document.querySelector("#system-info-server-hosts").innerHTML = hosts.join("")
 }
@@ -1129,14 +1067,6 @@ saveSettingsBtn.addEventListener("click", function () {
         invalidBackendArgument.reportValidity()
         return
     }
-    if (listenPortField.value == "") {
-        alert("The network port field must not be empty.")
-        return
-    }
-    if (listenPortField.value < 1 || listenPortField.value > 65535) {
-        alert("The network port must be a number from 1 to 65535")
-        return
-    }
     const updateAppConfigRequest = {
         render_devices: getCurrentRenderDeviceSelection(),
     }
@@ -1193,19 +1123,5 @@ saveSettingsBtn.addEventListener("click", function () {
     saveSettingsBtn.classList.add("active")
     Promise.allSettled([savePromise, asyncDelay(300)]).then(() => saveSettingsBtn.classList.remove("active"))
 })
-
-listenToNetworkField.addEventListener(
-    "change",
-    debounce(() => {
-        saveSettingsBtn.click()
-    }, 1000)
-)
-
-listenPortField.addEventListener(
-    "change",
-    debounce(() => {
-        saveSettingsBtn.click()
-    }, 1000)
-)
 
 document.addEventListener("system_info_update", (e) => setDeviceInfo(e.detail))

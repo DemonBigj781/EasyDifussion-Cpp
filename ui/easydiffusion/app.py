@@ -111,9 +111,7 @@ def init():
     warnings.filterwarnings("ignore", category=UserWarning, message="TypedStorage is deprecated")
 
     config = getConfig()
-    config_models_dir = config.get("models_dir", None)
-    if config_models_dir is not None and config_models_dir != "":
-        MODELS_DIR = config_models_dir
+    os.makedirs(MODELS_DIR, exist_ok=True)
 
     backend_manager.start_backend()
 
@@ -132,15 +130,23 @@ def getConfig(default_val=APP_CONFIG_DEFAULTS):
             "listen_port": int(os.getenv("SD_UI_BIND_PORT", "9000")),
             "listen_to_network": os.getenv("SD_UI_BIND_IP", "0.0.0.0") == "0.0.0.0",
         }
+    config["models_dir"] = MODELS_DIR
+    import json
+    layout = os.path.join(ROOT_DIR, "model-layout.json")
+    config["directories"] = {}
+    if os.path.isfile(layout):
+        with open(layout) as stream:
+            config["directories"] = json.load(stream)
     return config
 
 
 def setConfig(config):
     global MODELS_DIR
     from settings_store import save
+    config = dict(config)
+    config.pop("models_dir", None)
+    config.pop("directories", None)
     save(ROOT_DIR, config)
-    if config.get("models_dir"):
-        MODELS_DIR = config["models_dir"]
 
 
 def save_to_config(ckpt_model_name, vae_model_name, hypernetwork_model_name, vram_usage_level):
