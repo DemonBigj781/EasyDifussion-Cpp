@@ -156,52 +156,84 @@ function setSetting(element, value) {
     element.dispatchEvent(new Event("change"))
 }
 
+const MODEL_PROFILES_KEY = "model_generation_profiles_v1"
+const GLOBAL_SETTINGS = new Set(["auto_save_settings", "stable_diffusion_model", "theme", "sound_toggle", "confirm_dangerous_actions", "profileName", "thumbnail_size", "auto_scroll", "zip_toggle", "tree_toggle", "json_toggle", "modifier-card-size-slider", "embedding-card-size-selector", "process_order_toggle"])
+let activeModelProfile = ""
+var CURRENTLY_LOADING_SETTINGS = false
+function readLocalJSON(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key)) || fallback } catch (_) { return fallback }
+}
+function modelProfileKey(model = stableDiffusionModelField.value) {
+    const tags = (typeof modelsDB !== "undefined" && modelsDB?.["stable-diffusion"]?.[model]?.tags) || []
+    for (const tag of tags) {
+        if (/^sd_v1_|^sd15$|^sd1\.5$|^instruct_pix2pix$/.test(tag)) return "sd15"
+        if (/^sd_v2_/.test(tag)) return "sd2"
+        if (/^sd_xl_|^sdxl$/.test(tag)) return "sdxl"
+        if (/^sd3/.test(tag)) return "sd3"
+        if (/^flux/.test(tag)) return "flux"
+        if (/^(chroma|anima|qwen|wan|mochi|ltx|svd)/.test(tag)) return tag
+    }
+    return "model:" + model
+}
+function snapshot(global) {
+    return Object.values(SETTINGS).filter(s => GLOBAL_SETTINGS.has(s.key) === global)
+        .map(s => ({key:s.key, value:getSetting(s.element), ignore:false}))
+}
 function saveSettings() {
-    const enabled = document.getElementById("auto_save_settings").checked
-    if (!enabled) {
+    if (CURRENTLY_LOADING_SETTINGS) return
+    if (!document.getElementById("auto_save_settings").checked) {
         localStorage.setItem(SETTINGS_KEY, JSON.stringify([{key:"auto_save_settings",value:false,ignore:false}]))
+        localStorage.removeItem(MODEL_PROFILES_KEY)
         return
     }
-    var saved_settings = Object.values(SETTINGS).map((setting) => {
-        return {
-            key: setting.key,
-            value: setting.value,
-            ignore: false,
-        }
-    })
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(saved_settings))
+    const profiles = readLocalJSON(MODEL_PROFILES_KEY, {})
+    profiles[activeModelProfile || modelProfileKey()] = snapshot(false)
+    localStorage.setItem(MODEL_PROFILES_KEY, JSON.stringify(profiles))
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(snapshot(true)))
 }
-
-var CURRENTLY_LOADING_SETTINGS = false
+function applySaved(entries) {
+    for (const entry of entries || []) {
+        if (SETTINGS[entry.key] && "value" in entry) setSetting(SETTINGS[entry.key].element, entry.value)
+    }
+}
+function restoreModelProfile() {
+    if (CURRENTLY_LOADING_SETTINGS || !document.getElementById("auto_save_settings").checked) return
+    const key = modelProfileKey()
+    if (key === activeModelProfile) return
+    activeModelProfile = key
+    const profiles = readLocalJSON(MODEL_PROFILES_KEY, {})
+    CURRENTLY_LOADING_SETTINGS = true
+    try {
+        applySaved(snapshot(false).map(s => ({key:s.key,value:SETTINGS[s.key].default})))
+        applySaved(profiles[key])
+    } finally { CURRENTLY_LOADING_SETTINGS = false }
+    saveSettings()
+}
 function loadSettings() {
-    var saved_settings_text = localStorage.getItem(SETTINGS_KEY)
-    if (saved_settings_text) {
-        var saved_settings = JSON.parse(saved_settings_text)
-        if (saved_settings.find((s) => s.key == "auto_save_settings")?.value == false) {
+    const old = readLocalJSON(SETTINGS_KEY, [])
+    CURRENTLY_LOADING_SETTINGS = true
+    try {
+        if (old.some(s => s.key === "auto_save_settings" && s.value === false)) {
             setSetting("auto_save_settings", false)
             return
         }
-        CURRENTLY_LOADING_SETTINGS = true
-        saved_settings.forEach((saved_setting) => {
-            var setting = SETTINGS[saved_setting.key]
-            if (!setting) {
-                console.warn(`Attempted to load setting ${saved_setting.key}, but no setting found`)
-                return null
-            }
-            setting.ignore = false
-            if ("value" in saved_setting) {
-                setting.value = saved_setting.value
-                setSetting(setting.element, setting.value)
-            }
-        })
-        CURRENTLY_LOADING_SETTINGS = false
-    } else {
-        CURRENTLY_LOADING_SETTINGS = true
-        tryLoadOldSettings()
-        CURRENTLY_LOADING_SETTINGS = false
-        saveSettings()
-    }
+        applySaved(old.filter(s => GLOBAL_SETTINGS.has(s.key)))
+        activeModelProfile = modelProfileKey()
+        const profiles = readLocalJSON(MODEL_PROFILES_KEY, {})
+        const history = readLocalJSON("modelNegativePromptHistory", {})
+        const mapping = {negativePrompt:"negative_prompt",steps:"num_inference_steps",guidance:"guidance_scale",use_vae_model:"vae_model",use_text_encoder_model:"text_encoder_model"}
+        for (const [model, entry] of Object.entries(history).sort((a,b)=>(b[1].timestamp||0)-(a[1].timestamp||0))) {
+            const key = modelProfileKey(model)
+            if (!profiles[key]) profiles[key] = Object.entries(mapping).filter(([k]) => entry[k] != null).map(([k,v])=>({key:v,value:entry[k]}))
+        }
+        if (!profiles[activeModelProfile]) profiles[activeModelProfile] = old.filter(s => !GLOBAL_SETTINGS.has(s.key))
+        localStorage.setItem(MODEL_PROFILES_KEY, JSON.stringify(profiles))
+        applySaved(profiles[activeModelProfile])
+    } finally { CURRENTLY_LOADING_SETTINGS = false }
+    saveSettings()
 }
+document.addEventListener("refreshModels", restoreModelProfile)
+document.getElementById("stable_diffusion_model")?.addEventListener("change", restoreModelProfile)
 
 function loadDefaultSettingsSection(section_id) {
     CURRENTLY_LOADING_SETTINGS = true
@@ -218,6 +250,7 @@ function loadDefaultSettingsSection(section_id) {
 function settingChangeHandler(event) {
     if (!CURRENTLY_LOADING_SETTINGS) {
         var element = event.target
+        if (element.id === "stable_diffusion_model") { restoreModelProfile(); saveSettings(); return }
         var value = getSetting(element)
         if (value != SETTINGS[element.id].value) {
             SETTINGS[element.id].value = value

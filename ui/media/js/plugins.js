@@ -109,7 +109,6 @@ const REQUIRED_UI_PLUGINS = [
     "/plugins/core/image_plugin/post-generation-tools.plugin.js",
     "/plugins/core/outpaint_plugin/OutpaintIt.plugin.js",
     "/plugins/core/outpaint_plugin/outpaint-editor.plugin.js",
-    "/plugins/core/prompt_plugin/negative-history.plugin.js",
     "/plugins/core/files_plugin/online-model-browser.plugin.js",
     "/plugins/core/draw_plugin/editor-page.plugin.js",
     "/plugins/core/ui_plugin/Autoscroll.plugin.js",
