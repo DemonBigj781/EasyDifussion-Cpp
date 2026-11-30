@@ -42,14 +42,3 @@ def save(root, config):
         initialize(db, root, None)
         db.execute("DELETE FROM settings")
         db.executemany("INSERT INTO settings VALUES (?, ?)", [(k,json.dumps(v)) for k,v in config.items()])
-
-def get_catalog(root, key):
-    with connection(root) as db:
-        db.execute("CREATE TABLE IF NOT EXISTS catalogs (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
-        row = db.execute("SELECT value FROM catalogs WHERE key=?", (key,)).fetchone()
-        return json.loads(row[0]) if row else None
-
-def set_catalog(root, key, value):
-    with connection(root) as db:
-        db.execute("CREATE TABLE IF NOT EXISTS catalogs (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
-        db.execute("INSERT INTO catalogs VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (key, json.dumps(value)))
