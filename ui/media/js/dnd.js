@@ -516,15 +516,6 @@ const TASK_MAPPING = {
         parse: (val) => val,
     },
 
-    use_cpu: {
-        name: "Use CPU",
-        setUI: (use_cpu) => {
-            useCPUField.checked = use_cpu
-        },
-        readUI: () => useCPUField.checked,
-        parse: (val) => val,
-    },
-
     stream_image_progress: {
         name: "Stream Image Progress",
         setUI: (stream_image_progress) => {

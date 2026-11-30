@@ -855,7 +855,6 @@ function modifyCurrentRequest(...reqDiff) {
     const newTaskRequest = getCurrentUserRequest()
 
     newTaskRequest.reqBody = Object.assign(newTaskRequest.reqBody, ...reqDiff, {
-        use_cpu: useCPUField.checked,
     })
     newTaskRequest.seed = newTaskRequest.reqBody.seed
 
