@@ -91,7 +91,7 @@ class FilterTask(Task):
         # images.
         if self.save_data.save_to_disk_path is not None and not self.task_data.temporary_output:
             app_config = app.getConfig()
-            folder_format = app_config.get("folder_format", "$id")
+            folder_format = "$id"
 
             dummy_req = GenerateImageRequest()
             img_id = base_repr(int(time.time() * 10000), 36)[-7:]  # Base 36 conversion, 0-9, A-Z

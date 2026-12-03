@@ -58,7 +58,7 @@ window.AnonymousGallery = (() => {
             const r = await fetch("/auth/status", {cache:"no-store"})
             if (!r.ok) return
             const s = await r.json()
-            enabled = s.anonymous && !s.authenticated
+            enabled = s.anonymous && !s.authenticated && !s.demo
             if (!enabled) return
             createTab({id:"local-gallery", label:"Gallery", icon:"fa-images", content:'<div class="tab-content-inner"><h2>Local Gallery</h2><p>Images are stored only in this browser. Download important images before clearing browser data.</p><button id="local-gallery-refresh">Refresh</button><div id="local-gallery-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px"></div></div>'})
             document.getElementById("local-gallery-refresh")?.addEventListener("click", refresh)

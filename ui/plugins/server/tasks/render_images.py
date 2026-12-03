@@ -222,7 +222,7 @@ def make_images_internal(
         filtered_images = filter_nsfw(filtered_images)
 
     saved_gallery_paths = [None] * len(filtered_images)
-    if save_data.save_to_disk_path is not None:
+    if save_data.save_to_disk_path is not None and not task_data.temporary_output:
         # Import lazily: gallery reads app.BUCKET_DIR during module import,
         # while app imports task_manager (and this module) before that runtime
         # path has been initialized.
@@ -239,7 +239,7 @@ def make_images_internal(
             output_format,
             save_data,
         )
-        saved_gallery_paths = [gallery.relative_gallery_path(path) for path in saved_paths]
+        saved_gallery_paths = [gallery.relative_gallery_path(save_data.gallery_owner_id, path) for path in saved_paths]
 
     seeds = [*range(req.seed, req.seed + len(images))]
     if task_data.show_only_filtered_image or filtered_images is images:

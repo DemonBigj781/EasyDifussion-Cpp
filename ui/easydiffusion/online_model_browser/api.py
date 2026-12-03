@@ -321,26 +321,19 @@ def health():
     return {"status": "ok", "mode": "built-in", "standalone_port": False}
 
 
-def _resolve_imported_gallery_file(relative_path: str) -> Path:
-    root = gallery.configured_directory()
-    candidate = (root / relative_path).resolve()
-    try:
-        candidate.relative_to(root)
-    except ValueError as error:
-        raise HTTPException(status_code=403, detail="Path is outside the gallery directory") from error
-    if (
-        not candidate.is_file()
-        or candidate.is_symlink()
-        or candidate.suffix.lower() not in gallery.IMAGE_EXTENSIONS
-    ):
-        raise HTTPException(status_code=404, detail="Imported image not found")
-    return candidate
+def _gallery_owner(request: Request):
+    from easydiffusion import kiosk
+    user = getattr(request.state, "user", None)
+    if not user or kiosk.enabled():
+        raise HTTPException(403, "Gallery account required.")
+    return user["id"]
 
 
 @APP.get("/civitai/imported/{relative_path:path}")
-async def civitai_imported_image(relative_path: str):
-    path = _resolve_imported_gallery_file(relative_path)
-    return FileResponse(path, media_type=gallery.file_media_type(path))
+async def civitai_imported_image(relative_path: str, request: Request):
+    path = gallery.resolve_gallery_file(_gallery_owner(request), relative_path, require_ready=False)
+    return FileResponse(path, media_type=gallery.file_media_type(path),
+                        headers={"Cache-Control": "private, no-store"})
 
 
 @APP.post("/civitai/import-image")
@@ -361,7 +354,7 @@ async def civitai_import_image(request: Request):
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
 
-    root = gallery.configured_directory()
+    root = gallery.configured_directory(_gallery_owner(request))
     root.mkdir(parents=True, exist_ok=True)
     image_id = str(image.get("id") or uuid4().hex)
     safe_id = "".join(character for character in image_id if character.isalnum() or character in "-_")[:80]

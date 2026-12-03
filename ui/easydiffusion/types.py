@@ -133,6 +133,7 @@ class OutputFormatData(BaseModel):
 
 
 class SaveToDiskData(BaseModel):
+    gallery_owner_id: Optional[int] = None
     save_to_disk_path: Optional[str] = None
     metadata_output_format: str = "txt"  # or "json"
 

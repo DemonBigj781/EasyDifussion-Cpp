@@ -166,13 +166,20 @@ def install(app):
         if path.startswith("/tunnel/cloudflare/"):
             return _reject(403, "Cloudflare tunnel management is reserved for future admin access.")
         local = _local(request)
+        # Shared history and Perchance storage remain closed until separately scoped.
+        if path.startswith(("/run-history", "/v1/runs", "/perchance/gallery", "/perchance/file",
+                            "/perchance/generated", "/perchance/image",
+                            "/perchance-plugin/file", "/perchance-plugin/image")):
+            return _reject(403, "Ownership is not yet available.")
+        gallery_route = path.startswith(("/gallery/", "/gallery-plugin/"))
         if dev_mode():
             if not local:
                 return _reject(403, "Developer mode only accepts direct loopback requests.")
             if (request.headers.get("Origin") is not None or request.headers.get("Sec-Fetch-Site") is not None) and not _same_origin(request):
                 return _reject(403, "Developer mode does not accept cross-origin browser requests.")
-            request.state.render_identity = "developer"
-            return await call_next(request)
+            if not gallery_route and not path.startswith(("/auth/", "/civitai-api/civitai/import")):
+                request.state.render_identity = "developer"
+                return await call_next(request)
 
         scheme, _, token = request.headers.get("Authorization", "").partition(" ")
         bearer = user_store.authenticate(ROOT_DIR, token) if scheme.lower() == "bearer" and TOKEN.fullmatch(token.encode()) else None
@@ -235,10 +242,8 @@ def install(app):
             return response
         if browser_entry and not bearer and not session and request.cookies.get("ed-anonymous") not in anonymous_sessions:
             return _login_page()
-        # Transitional anonymous mode: persistent galleries stay locked for everyone
-        # until ownership is implemented. Never expose arbitrary existing task IDs.
-        if path.startswith(("/gallery", "/run-history", "/v1/runs", "/perchance/gallery", "/perchance/file", "/perchance/generated", "/perchance/images")):
-            return _reject(403, "Gallery ownership is not yet available.")
+        if gallery_route and not user:
+            return _reject(403, "Gallery account required.")
         if request.headers.get("Origin") is not None and not _same_origin(request):
             return _reject(403, "Cross-origin requests are not allowed.")
         anonymous_id = request.cookies.get("ed-anonymous", "")

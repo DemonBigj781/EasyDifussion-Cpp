@@ -11,7 +11,7 @@ import threading
 import time
 
 from easydiffusion import app
-from easydiffusion import run_history
+from easydiffusion import run_history, gallery_storage
 from fastapi import HTTPException
 
 try:
@@ -33,89 +33,31 @@ CONFIG_LOCK = threading.Lock()
 THUMBNAIL_LOCK = threading.Lock()
 
 
-def _default_directory() -> Path:
-    configured = app.getConfig().get("force_save_path")
-    if configured:
-        return Path(str(configured)).expanduser().resolve()
-    return (Path(app.ROOT_DIR) / "outputs").resolve()
+def configured_directory(user_id: int) -> Path:
+    if type(user_id) is not int or user_id < 1:
+        raise HTTPException(403, "Gallery account required.")
+    return gallery_storage.directory(app.ROOT_DIR, user_id)
 
 
-def _legacy_directory() -> str:
-    for config_path in (LEGACY_CONFIG_PATH, LEGACY_CONFIG_BACKUP_PATH):
-        try:
-            data = json.loads(config_path.read_text(encoding="utf-8"))
-        except (FileNotFoundError, json.JSONDecodeError, OSError):
-            continue
-        if isinstance(data, dict):
-            directory = str(data.get("gallery_directory", "")).strip()
-            if directory:
-                return directory
-    return ""
-
-
-def _configured_value(config: dict) -> str:
-    gallery_config = config.get("gallery", {})
-    if isinstance(gallery_config, dict):
-        value = str(gallery_config.get("directory", "")).strip()
-        if value:
-            return value
-    value = str(config.get("gallery_directory", "")).strip()
-    return value or _legacy_directory()
-
-
-def configured_directory() -> Path:
-    raw = _configured_value(app.getConfig())
-    if not raw:
-        return _default_directory()
-    path = Path(raw).expanduser()
-    if not path.is_absolute():
-        path = Path(app.ROOT_DIR) / path
-    return path.resolve()
-
-
-def _write_config(directory: Path) -> None:
-    with CONFIG_LOCK:
-        config = app.getConfig()
-        gallery_config = config.get("gallery")
-        if not isinstance(gallery_config, dict):
-            gallery_config = {}
-        gallery_config["directory"] = str(directory)
-        config["gallery"] = gallery_config
-        config.pop("gallery_directory", None)
-        app.setConfig(config)
-
-
-def migrate_legacy_settings() -> None:
-    """Move the old plugin setting into config.yaml on the first core start."""
-
-    config = app.getConfig()
-    gallery_config = config.get("gallery", {})
-    if isinstance(gallery_config, dict) and str(gallery_config.get("directory", "")).strip():
-        return
-    legacy = _legacy_directory()
-    if legacy:
-        path = Path(legacy).expanduser()
-        if not path.is_absolute():
-            path = Path(app.ROOT_DIR) / path
-        _write_config(path.resolve())
-
-
-def get_settings() -> dict:
-    directory = configured_directory()
-    return {
-        "gallery_directory": str(directory),
-        "exists": directory.is_dir(),
-        "default_directory": str(_default_directory()),
-    }
+def get_settings(user_id: int) -> dict:
+    root = configured_directory(user_id)
+    return {"gallery_directory": "", "default_directory": "", "exists": root.is_dir()}
 
 
 def save_settings(payload: dict) -> dict:
     raise HTTPException(status_code=403, detail="Gallery root is server-controlled.")
 
 
-def _resolve_gallery_path(relative_path: str, require_ready: bool) -> Path:
-    root = configured_directory()
-    unresolved = root / relative_path
+def _resolve_gallery_path(user_id: int, relative_path: str, require_ready: bool) -> Path:
+    root = configured_directory(user_id)
+    parts = relative_path.split("/")
+    if any(part in ("", ".", "..") or "\\" in part or "\x00" in part or ":" in part for part in parts):
+        raise HTTPException(404, "Gallery image not found.")
+    unresolved = root
+    for part in parts:
+        unresolved = unresolved / part
+        if unresolved.is_symlink():
+            raise HTTPException(404, "Gallery image not found.")
     if unresolved.is_symlink():
         raise HTTPException(status_code=404, detail="Gallery image not found.")
     candidate = unresolved.resolve()
@@ -124,8 +66,8 @@ def _resolve_gallery_path(relative_path: str, require_ready: bool) -> Path:
     try:
         candidate.relative_to(root)
     except ValueError as error:
-        raise HTTPException(status_code=403, detail="Path is outside the gallery directory.") from error
-    if not candidate.is_file() or candidate.suffix.lower() not in IMAGE_EXTENSIONS:
+        raise HTTPException(status_code=404, detail="Gallery image not found.") from error
+    if not candidate.is_file() or candidate.stat().st_nlink != 1 or candidate.suffix.lower() not in IMAGE_EXTENSIONS:
         raise HTTPException(status_code=404, detail="Gallery image not found.")
     try:
         stat = candidate.stat()
@@ -136,12 +78,14 @@ def _resolve_gallery_path(relative_path: str, require_ready: bool) -> Path:
     return candidate
 
 
-def resolve_gallery_file(relative_path: str) -> Path:
-    return _resolve_gallery_path(relative_path, require_ready=True)
+def resolve_gallery_file(user_id: int, relative_path: str, *, require_ready: bool = True) -> Path:
+    return _resolve_gallery_path(user_id, relative_path, require_ready=require_ready)
 
 
-def relative_gallery_path(path) -> Optional[str]:
-    root = configured_directory()
+def relative_gallery_path(user_id: int, path) -> Optional[str]:
+    if user_id is None:
+        return None
+    root = configured_directory(user_id)
     candidate = Path(path).expanduser().resolve()
     if run_history.is_private_path(candidate):
         return None
@@ -194,13 +138,13 @@ def create_thumbnail(source: Path) -> Path:
             return source
 
 
-def list_images(page: int = 1, page_size: int = DEFAULT_PAGE_SIZE) -> dict:
+def list_images(user_id: int, page: int = 1, page_size: int = DEFAULT_PAGE_SIZE) -> dict:
     page = max(int(page), 1)
     page_size = min(max(int(page_size), 1), MAX_PAGE_SIZE)
-    root = configured_directory()
+    root = configured_directory(user_id)
     if not root.is_dir() or run_history.is_private_path(root):
         return {
-            "directory": str(root), "exists": False, "images": [], "total": 0,
+            "directory": "", "exists": False, "images": [], "total": 0,
             "page": 1, "page_size": page_size, "total_pages": 1,
             "has_previous": False, "has_next": False,
         }
@@ -219,7 +163,7 @@ def list_images(page: int = 1, page_size: int = DEFAULT_PAGE_SIZE) -> dict:
                 relative = path.relative_to(root).as_posix()
             except (OSError, ValueError):
                 continue
-            if stat.st_size == 0 or time.time_ns() - stat.st_mtime_ns < MINIMUM_FILE_AGE_NS:
+            if stat.st_nlink != 1 or stat.st_size == 0 or time.time_ns() - stat.st_mtime_ns < MINIMUM_FILE_AGE_NS:
                 continue
             files.append((stat.st_mtime_ns, stat.st_size, relative))
 
@@ -242,17 +186,17 @@ def list_images(page: int = 1, page_size: int = DEFAULT_PAGE_SIZE) -> dict:
         for mtime_ns, size, relative in page_files
     ]
     return {
-        "directory": str(root), "exists": True, "images": images, "total": total,
+        "directory": "", "exists": True, "images": images, "total": total,
         "page": page, "page_size": page_size, "total_pages": total_pages,
         "has_previous": page > 1, "has_next": page < total_pages,
         "start_index": start + 1 if total else 0, "end_index": start + len(images),
     }
 
 
-def delete_file(relative_path: str) -> dict:
+def delete_file(user_id: int, relative_path: str) -> dict:
     # A generated result is only returned after its save has completed, so a
     # DELETE does not need the two-second read stabilization delay used by GET.
-    path = _resolve_gallery_path(relative_path, require_ready=False)
+    path = _resolve_gallery_path(user_id, relative_path, require_ready=False)
     try:
         thumbnail = thumbnail_path(path)
     except OSError:
@@ -260,7 +204,7 @@ def delete_file(relative_path: str) -> dict:
     try:
         path.unlink()
     except OSError as error:
-        raise HTTPException(status_code=500, detail=str(error)) from error
+        raise HTTPException(status_code=500, detail="Gallery deletion failed.") from error
     if thumbnail:
         try:
             thumbnail.unlink(missing_ok=True)

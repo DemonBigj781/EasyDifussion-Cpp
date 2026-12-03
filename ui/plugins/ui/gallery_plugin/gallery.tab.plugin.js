@@ -1,6 +1,13 @@
-(function () {
+(async function () {
 
     "use strict"
+
+    try {
+        const response = await fetch("/auth/status", {cache: "no-store", credentials: "same-origin"})
+        if (!response.ok || !(await response.json()).authenticated) return
+        const kiosk = await fetch("/kiosk", {cache: "no-store"})
+        if (!kiosk.ok || (await kiosk.json()).enabled) return
+    } catch (_) { return }
 
     // Check if the plugin is already running. Older builds used the wrong ID
     // here, so reloading plugins could append an unbounded number of tabs.

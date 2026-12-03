@@ -76,7 +76,8 @@ class NoCacheStaticFiles(StaticFiles):
         from easydiffusion import run_history
 
         actual, info = super().lookup_path(path)
-        return ("", None) if info is not None and run_history.is_private_path(actual) else (actual, info)
+        from easydiffusion.gallery_storage import is_gallery_path
+        return ("", None) if info is not None and (run_history.is_private_path(actual) or is_gallery_path(app.ROOT_DIR, actual)) else (actual, info)
 
     def is_not_modified(self, response_headers, request_headers) -> bool:
         if "content-type" in response_headers and any(
@@ -230,11 +231,9 @@ def init():
 
     @server_api.post("/render")
     def render(req: dict, request: Request):
-        from easydiffusion.gallery_storage import directory
+        from easydiffusion.gallery_storage import assign_output
         user = getattr(request.state, "user", None)
-        req["temporary_output"] = user is None
-        req["save_to_disk_path"] = str(directory(app.ROOT_DIR, user["id"])) if user else None
-        req["session_id"] = __import__("uuid").uuid4().hex
+        assign_output(app.ROOT_DIR, user, req, kiosk.enabled())
         req["output_format"] = req.get("output_format", "png")
         if req["output_format"] not in ("png", "jpeg", "webp"):
             raise HTTPException(400, "Unsupported output format")
@@ -258,11 +257,9 @@ def init():
 
     @server_api.post("/filter")
     def render(req: dict, request: Request):
-        from easydiffusion.gallery_storage import directory
+        from easydiffusion.gallery_storage import assign_output
         user = getattr(request.state, "user", None)
-        req["temporary_output"] = user is None
-        req["save_to_disk_path"] = str(directory(app.ROOT_DIR, user["id"])) if user else None
-        req["session_id"] = __import__("uuid").uuid4().hex
+        assign_output(app.ROOT_DIR, user, req, kiosk.enabled())
         req["output_format"] = req.get("output_format", "png")
         if req["output_format"] not in ("png", "jpeg", "webp"):
             raise HTTPException(400, "Unsupported output format")
@@ -367,7 +364,8 @@ def init():
     server_api.include_router(gallery.router)
 
     def non_history_path(path):
-        if run_history.is_private_path(path):
+        from easydiffusion.gallery_storage import is_gallery_path
+        if run_history.is_private_path(path) or is_gallery_path(app.ROOT_DIR, path):
             raise HTTPException(404, "File not found", headers=NOCACHE_HEADERS)
         return path
 
@@ -819,11 +817,7 @@ def render_internal(req: dict):
 
         render_req.init_image_mask = req.get("mask")  # hack: will rename this in the HTTP API in a future revision
 
-        app.save_to_config(
-            models_data.model_paths.get("stable-diffusion"),
-            models_data.model_paths.get("vae"),
-            models_data.model_paths.get("hypernetwork"),
-        )
+        # Model selection is request-local; do not persist demo or anonymous choices.
 
         # enqueue the task
         task = RenderTask(render_req, task_data, models_data, output_format, save_data)
