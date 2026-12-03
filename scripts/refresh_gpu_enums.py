@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 import tempfile
 import time
@@ -13,14 +14,14 @@ DEFAULT = Path(__file__).resolve().parents[1] / "data" / "gpu-catalog" / "gpu-en
 LIMIT = 32 * 1024 * 1024
 
 def validate(data):
-    if not isinstance(data, dict) or str(data.get("schema_version", "")).split(".")[0] != "1":
+    if not isinstance(data, dict) or not re.fullmatch(r"1(?:\.[0-9]+)*", str(data.get("schema_version", ""))):
         raise ValueError("Unsupported GPU catalog schema")
     records = data.get("gpus")
     if not isinstance(records, list) or not records or not isinstance(data.get("sources"), list):
         raise ValueError("Missing GPU records or provenance")
     ids = set()
     for record in records:
-        if not isinstance(record, dict) or not all(isinstance(record.get(k), str) and record[k] for k in ("id", "name", "vendor")):
+        if not isinstance(record, dict) or not all(isinstance(record.get(k), str) and record[k].strip() for k in ("id", "name", "vendor")):
             raise ValueError("Invalid GPU record")
         if record["id"] in ids:
             raise ValueError("Duplicate GPU identifier")
@@ -28,7 +29,7 @@ def validate(data):
     return len(records)
 
 def refresh(path, max_age=7*86400, force=False):
-    if not force and path.exists() and time.time()-path.stat().st_mtime < max_age:
+    if not force and path.exists() and 0 <= time.time()-path.stat().st_mtime < max_age:
         try:
             return validate(json.loads(path.read_bytes())), "cached"
         except (ValueError, OSError):
