@@ -4,6 +4,7 @@
 #include "core/ggml_extend.hpp"
 #include "core/util.h"
 #include "ggml-backend.h"
+#include "runtime/token-merge.hpp"
 
 class DownSampleBlock : public GGMLBlock {
 protected:
