@@ -725,11 +725,15 @@ public:
         }
         if (!tiny_unet) {
             h = resblock_forward("middle_block.0", ctx, h, emb, num_video_frames);  // [N, 4*model_channels, h/8, w/8]
-            if (version != VERSION_SDXL_SSD1B && version != VERSION_SDXL_VEGA) {
-                h = attention_layer_forward("middle_block.1", ctx, h, context, num_video_frames);  // [N, 4*model_channels, h/8, w/8]
-                h = resblock_forward("middle_block.2", ctx, h, emb, num_video_frames);             // [N, 4*model_channels, h/8, w/8]
+            const bool has_full_middle_block = version != VERSION_SDXL_SSD1B && version != VERSION_SDXL_VEGA;
+            if (has_full_middle_block) {
+                h = attention_layer_forward("middle_block.1", ctx, h, context, num_video_frames);
             }
+            // AnimateDiff v2 orders its middle temporal module before the final ResNet.
             h = apply_motion_mid(h);
+            if (has_full_middle_block) {
+                h = resblock_forward("middle_block.2", ctx, h, emb, num_video_frames);
+            }
         }
         sd::ggml_graph_cut::mark_graph_cut(h, "unet.middle_block", "h");
         if (!lite_controls && controls.size() > 0) {
