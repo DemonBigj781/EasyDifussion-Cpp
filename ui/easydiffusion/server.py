@@ -865,6 +865,19 @@ def clear_vram_internal():
 def render_internal(req: dict, anonymous_capture=None):
     try:
         kiosk.validate_render(req)
+        from easydiffusion.model_manager import resolve_model_to_use_single
+        from easydiffusion.model_manager.split_template import model_id, sd15_components, split_template
+        selected = req.get("use_stable_diffusion_model")
+
+        def installed(name, kind):
+            value = resolve_model_to_use_single(name, kind, fail_if_not_found=False)
+            return value if value and os.path.isfile(value) else None
+        if not kiosk.enabled() and model_id(selected) and split_template(installed(selected, "stable-diffusion")):
+            try:
+                components = sd15_components(req.get("use_vae_model"), req.get("use_text_encoder_model"), installed)
+            except ValueError as exc:
+                raise HTTPException(422, str(exc)) from exc
+            req = {**req, "use_vae_model": components["vae"], "use_text_encoder_model": components["text-encoder"]}
         req = convert_legacy_render_req_to_new(req)
 
         # separate out the request data into rendering and task-specific data

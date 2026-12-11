@@ -85,7 +85,11 @@ window.EncryptedRender = (() => {
                 ...(wrappedKey ? {"X-Render-Wrapped-Key": wrappedKey} : {})},
             body: JSON.stringify(params),
         })
-        if (r.status !== 202) throw new Error("Encrypted generation could not be submitted (HTTP " + r.status + ").")
+        if (r.status !== 202) {
+            const error = await r.json().catch(()=>null)
+            if (r.status===422 && typeof error?.detail==="string") throw new Error(error.detail)
+            throw new Error("Encrypted generation could not be submitted (HTTP " + r.status + ").")
+        }
         const result = await r.json()
         if (result.result !== path(result.generation)) throw new Error("Unexpected encrypted result URL.")
         return result.generation
@@ -102,6 +106,7 @@ window.EncryptedRender = (() => {
                 continue
             }
             if (r.status === 404) throw new Error("The encrypted image expired or is no longer available.")
+            if (r.status === 409) throw new Error("Generation stopped before producing an image. Check the selected model and its components, or check the server log.")
             if (r.status !== 200 || r.headers.get("Content-Type") !== "application/octet-stream")
                 throw new Error("Encrypted image retrieval failed (HTTP " + r.status + ").")
             return r.arrayBuffer()

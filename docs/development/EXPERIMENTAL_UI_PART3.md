@@ -124,3 +124,20 @@ end to end: a real encrypted SD1 PNG and a real AnimateDiff GIF both appeared
 on the Floor. The fixture used the recovered test crypto dependency because
 the old Xavier virtual environment did not include the already-declared
 cryptography package. No packages were installed into the original environment.
+
+### Split SD 1.5 GGUF image template
+
+A standalone Diffusers-layout SD 1.5 UNet is identified by its tensor layout,
+not merely by the GGUF extension. Full checkpoints continue to use their
+embedded components. In the experimental Image generation Model section,
+**Unspecified** selects the installed SD 1.5 VAE
+(`vae-ft-mse-840000-ema-pruned`) or CLIP-L (`clip_l`) independently.
+An explicit choice is validated against the matching component type; it
+never silently falls back to another model. Missing defaults are reported
+before queueing and are not downloaded automatically. Kiosk policy, video
+routing, and AnimateDiff are unchanged; other split architectures need
+their own verified templates.
+
+Validation on Xavier: real split Q4 UNet with explicit components and,
+separately, with both components omitted, delivered valid encrypted PNGs.
+An explicitly missing companion was rejected with HTTP 422.

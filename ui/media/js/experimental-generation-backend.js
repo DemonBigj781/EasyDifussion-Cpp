@@ -22,6 +22,15 @@
         Array.isArray(x.tags) && x.tags.length && !x.malicious)
     const base = n => n.split(/[/\\]/).pop()
     const allowedImage = new Set(["sd_v1_base","sd_v1_inpainting","sd_xl_base","sd_xl_inpainting"])
+    const unspecified = "Unspecified"
+    function componentField(records, id, tag, label, preferred) {
+        const options = records.filter(record=>record.tags.includes(tag))
+            .map(record=>({value:record.model,label:record.name || record.model}))
+        if (!options.length) return null
+        const hasDefault = options.some(option=>option.value===preferred)
+        if (hasDefault) options.unshift({value:unspecified,label:unspecified})
+        return {id,label,section:"Model",type:"select",options,default:hasDefault ? unspecified : undefined,required:true}
+    }
     function capabilities(mode, entries, sampling = {}) {
         const records = validModels(entries)
         const controls = records.filter(x => x.tags[0] === "controlnet" && /^control_v11p_sd15_canny$/i.test(base(x.model)))
@@ -31,14 +40,22 @@
         for (const catalog of records) {
             const {model, tags} = catalog
             const type = tags[1]
-            const common = {id:model,label:catalog.name || model,description:type,slots:[prompt,negative],fields:[]}
+            const split = tags.includes("sd15_unet_gguf")
+            const common = {id:model,label:catalog.name || model,
+                description:split ? "Split SD 1.5 GGUF · requires VAE and CLIP-L" : type,slots:[prompt,negative],fields:[]}
+            if (split && mode !== "image") continue
             if (mode === "image" && tags[0] === "stable-diffusion" && allowedImage.has(type)) {
                 const size = type.startsWith("sd_xl") ? 1024 : 512
                 const isInpaint = type.endsWith("_inpainting")
                 const controlModels = type === "sd_v1_base" ? controls.map(x=>x.model) : []
-                models.set(model,{...common,type,engine:"render",inpaint:isInpaint,controlModels,
+                const components = split ? [
+                    componentField(records,"vae","sd15_external_vae","VAE","vae-ft-mse-840000-ema-pruned"),
+                    componentField(records,"encoder","sd15_clip_l","CLIP-L","clip_l"),
+                ] : []
+                if (components.some(field=>!field)) continue
+                models.set(model,{...common,type,engine:"render",inpaint:isInpaint,controlModels,split,
                     slots:[...common.slots,loaded,draw,...(isInpaint ? [mask] : []),...(controlModels.length ? [control] : [])],
-                    fields:[fields.width(size,8),fields.height(size,8),fields.steps,fields.cfg,fields.seed,fields.strength,fields.format,
+                    fields:[...components,fields.width(size,8),fields.height(size,8),fields.steps,fields.cfg,fields.seed,fields.strength,fields.format,
                         ...(controlModels.length ? [{id:"controlModel", label:"Canny ControlNet weights",type:"select",section:"Parameters",
                             default:controlModels[0],options:controlModels.map(value=>({label:value,value}))},fields.weight] : [])]})
             } else if (mode === "animation" && tags[0] === "stable-diffusion" && type === "sd_v1_base" && motion.length) {
@@ -157,6 +174,10 @@
             stream_image_progress:false, ...validateOptimizations(mode,model,p,optimizations),
         }
         if (mode==="image") {
+            if (model.split) {
+                if (p.vae !== unspecified) result.use_vae_model = p.vae
+                if (p.encoder !== unspecified) result.use_text_encoder_model = [p.encoder]
+            }
             const source = input("source") || input("draw")
             if (source) { result.init_image = await encode(source.blob || source.image); result.prompt_strength = p.strength }
             if (input("mask")) result.mask = await encode(input("mask").blob || input("mask").mask)

@@ -10,6 +10,9 @@ from easydiffusion.utils.model_identifier import (
     identify_controlnet_lllite_compatibility,
 )
 
+from .split_template import component_matches, split_template
+
+
 PREFILLED_MODELS = {
     "vae": [
         {"model": "ae", "name": "ae (Flux VAE fp16)", "tags": ["vae", "vae_fx"]},
@@ -149,7 +152,14 @@ def set_model_metadata(model_type, models, exts):
                 # log.info(f"Could not identify model type for {m['abs_path']}: {e}")
             if sd_model_class:
                 m["tags"].append(sd_model_class)
+            if model_type == "stable-diffusion" and split_template(m["abs_path"]):
+                m["tags"].append("sd15_unet_gguf")
+        elif model_type == "text-encoder":
+            if component_matches(m["abs_path"], model_type):
+                m["tags"].append("sd15_clip_l")
         elif model_type == "vae":
+            if component_matches(m["abs_path"], model_type):
+                m["tags"].append("sd15_external_vae")
             try:
                 vae_family = identify_vae_latent_family(m["abs_path"])
             except Exception:
