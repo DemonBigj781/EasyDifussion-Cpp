@@ -97,6 +97,21 @@ harness.JS = r"""
  set(ref("positive"),id);
  set(ref("controlnet"),"c-1");
  check(!submit().disabled&&holder.textContent.includes("Originating preprocessor: canny"),"one control reference and metadata exposed");
+ if (innerWidth <= 540) {
+   const shelf=$("tab-content-experimental-generate");
+   const tapTargetVisible=()=>{
+     const rect=submit().getBoundingClientRect();
+     const x=rect.left+rect.width/2, y=rect.top+rect.height/2;
+     return rect.width>0 && rect.height>=44 && rect.top>=0 && rect.bottom<=innerHeight &&
+       submit().contains(document.elementFromPoint(x,y));
+   };
+   shelf.scrollTop=0;
+   check(shelf.scrollHeight>shelf.clientHeight,"mobile drawer has scrollable configuration");
+   check(tapTargetVisible(),"Generate is tappable at the top of a long mobile drawer");
+   shelf.scrollTop=shelf.scrollHeight;
+   check(tapTargetVisible(),"Generate stays tappable after scrolling the mobile drawer");
+   shelf.scrollTop=0;
+ }
  second.querySelector("[aria-label='Move entry up']")?.click();
  check(ref("positive").value===id,"reordered text keeps reference identity");
  set(model(),"img-b");
