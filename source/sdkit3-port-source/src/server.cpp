@@ -320,6 +320,15 @@ void Server::setupRoutes() {
     // Ping endpoint
     CROW_ROUTE(app_, "/v1/internal/ping").methods("GET"_method)([this]() { return handlePing(); });
 
+    // An older or non-native binary must not advertise controls merely from a Python wrapper version.
+    CROW_ROUTE(app_, "/v1/internal/sampling-optimizations").methods("GET"_method)([]() {
+        crow::json::wvalue result;
+        result["schema"] = 1;
+        result["tome_ratio"] = true;
+        result["negative_guidance_min_sigma"] = true;
+        return crow::response(result);
+    });
+
     CROW_ROUTE(app_, "/v1/sdapi/v1/backend-devices").methods("GET"_method)([this]() {
         return handleBackendDevices();
     });
@@ -1302,7 +1311,29 @@ crow::response Server::handleControlNetDetect(const crow::request& req) {
                 module = json_body["controlnet_module"].s();
             }
 
-            // Use ImageFilters to apply ControlNet preprocessing
+            if (json_body.has("ed_controlnet_strict") && json_body["ed_controlnet_strict"].b()) {
+                if (module != "canny" || base64_images.size() != 1) {
+                    return admission_error(400, "Only a single Canny image is supported in strict mode");
+                }
+                ImageFilters::ControlNetSettings settings;
+                if (json_body.has("ed_canny_high")) settings.high = json_body["ed_canny_high"].d();
+                if (json_body.has("ed_canny_low")) settings.low = json_body["ed_canny_low"].d();
+                if (json_body.has("ed_canny_invert")) settings.invert = json_body["ed_canny_invert"].b();
+                if (!std::isfinite(settings.high) || !std::isfinite(settings.low) ||
+                    settings.low < 0.0f || settings.high > 1.0f || settings.low > settings.high) {
+                    return admission_error(400, "Canny thresholds must satisfy 0 <= low <= high <= 1");
+                }
+                result_images = image_filters_->applyControlNetFilterBatch(base64_images, module, &settings);
+                if (result_images.size() != 1 || result_images[0].empty()) {
+                    return admission_error(500, "Canny returned no image");
+                }
+                crow::json::wvalue processed;
+                processed["images"] = result_images;
+                // Allows the Python bridge to reject older renderers that
+                // ignore the opt-in and silently return their legacy output.
+                processed["ed_preprocessor"] = "canny";
+                return crow::response(200, processed);
+            }
             result_images = image_filters_->applyControlNetFilterBatch(base64_images, module);
         }
 

@@ -20,9 +20,20 @@ class ImageFilters {
     sd_image_t upscaleImage(const sd_image_t& input_image, int upscale_factor = 4);
 
     // ControlNet preprocessing
+    // Strict options are used by the experimental Image drawer only.
+    struct ControlNetSettings {
+        float high = 0.08f;
+        float low = 0.08f;
+        bool invert = false;
+    };
     std::vector<std::string> applyControlNetFilterBatch(const std::vector<std::string>& base64_images,
                                                         const std::string& module = "canny");
+    std::vector<std::string> applyControlNetFilterBatch(const std::vector<std::string>& base64_images,
+                                                        const std::string& module,
+                                                        const ControlNetSettings* strict);
     sd_image_t applyControlNetFilter(const sd_image_t& input_image, const std::string& module = "canny");
+    sd_image_t applyControlNetFilter(const sd_image_t& input_image, const std::string& module,
+                                     const ControlNetSettings* strict);
 
     // Future: Add GFPGAN and other filters
     // std::vector<std::string> restoreFacesBatch(const std::vector<std::string>& base64_images);

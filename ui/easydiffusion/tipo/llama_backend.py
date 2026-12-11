@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import os
+import secrets
+import tempfile
+from functools import lru_cache
 import socket
 import subprocess
 import threading
@@ -61,6 +64,36 @@ def backend_readiness() -> Dict[str, Any]:
     }
 
 
+_PRIVATE_FLAGS = ("--log-disable", "--cache-ram", "--no-slots", "--api-key-file", "--parallel")
+
+
+def _private_env():
+    # Operator's general llama environment must not turn on logging, caching,
+    # or slot-save paths for a private editing session.
+    return {key: val for key, val in os.environ.items()
+            if not key.startswith(("LLAMA_ARG_", "LLAMA_LOG_"))}
+
+
+@lru_cache(maxsize=8)
+def _has_private_flags(executable, mtime_ns):
+    try:
+        info = subprocess.run([str(executable), "--help"], cwd=str(executable.parent), env=_private_env(),
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=4, check=False)
+        return info.returncode == 0 and all(flag.encode() in info.stdout for flag in _PRIVATE_FLAGS)
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def private_server_executable():
+    executable = server_executable()
+    try:
+        if executable and _has_private_flags(executable, executable.stat().st_mtime_ns):
+            return executable
+    except OSError:
+        pass
+    return None
+
+
 def _free_port() -> int:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
         sock.bind(("127.0.0.1", 0))
@@ -68,8 +101,8 @@ def _free_port() -> int:
 
 
 class LlamaServer:
-    def __init__(self, model_path: Path, context_length: int, gpu_layers: int):
-        executable = server_executable()
+    def __init__(self, model_path: Path, context_length: int, gpu_layers: int, *, private=False):
+        executable = private_server_executable() if private else server_executable()
         if executable is None:
             raise RuntimeError("llama-server is not built; run ./install.sh --llama-build")
         self.model_path = model_path
@@ -78,30 +111,38 @@ class LlamaServer:
         self.port = _free_port()
         self.base_url = f"http://127.0.0.1:{self.port}"
         self.log_lines = deque(maxlen=200)
-        self.process = subprocess.Popen(
-            [
-                str(executable),
-                "--model",
-                str(model_path),
-                "--host",
-                "127.0.0.1",
-                "--port",
-                str(self.port),
-                "--ctx-size",
-                str(self.context_length),
-                "--gpu-layers",
-                str(self.gpu_layers),
-                "--no-webui",
-            ],
-            cwd=str(executable.parent),
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-            bufsize=1,
-        )
-        self._log_thread = threading.Thread(target=self._drain_log, daemon=True)
-        self._log_thread.start()
-        self._wait_until_ready()
+        self.auth_headers = {}
+        argv = [str(executable), "--model", str(model_path), "--host", "127.0.0.1", "--port", str(self.port),
+                "--ctx-size", str(self.context_length), "--gpu-layers", str(self.gpu_layers), "--no-webui"]
+        if private:
+            self._http = requests.Session()
+            self._http.trust_env = False
+            secret = secrets.token_urlsafe(32)
+            self.auth_headers = {"Authorization": f"Bearer {secret}"}
+            # The child reads the per-request key before health becomes ready.
+            # No key appears in argv, logs, configuration, or generation payloads.
+            try:
+                with tempfile.TemporaryDirectory(prefix="ed-llama-private-") as scratch:
+                    key_file = Path(scratch) / "key"
+                    key_file.write_text(secret + "\n", encoding="ascii")
+                    key_file.chmod(0o600)
+                    self.process = subprocess.Popen(
+                        argv + ["--log-disable", "--cache-ram", "0", "--no-slots", "--parallel", "1",
+                                "--api-key-file", str(key_file)],
+                        cwd=scratch, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                        env=_private_env(),
+                    )
+                    self._wait_until_ready()
+            except Exception:
+                self._http.close()
+                raise
+        else:
+            self._http = None
+            self.process = subprocess.Popen(argv, cwd=str(executable.parent), stdout=subprocess.PIPE,
+                                            stderr=subprocess.STDOUT, text=True, bufsize=1)
+            self._log_thread = threading.Thread(target=self._drain_log, daemon=True)
+            self._log_thread.start()
+            self._wait_until_ready()
 
     def _drain_log(self) -> None:
         if not self.process.stdout:
@@ -123,7 +164,8 @@ class LlamaServer:
             if return_code is not None:
                 raise RuntimeError(f"llama-server failed to start: {self._failure_detail()}")
             try:
-                response = requests.get(f"{self.base_url}/health", timeout=2)
+                client = self._http or requests
+                response = client.get(f"{self.base_url}/health", timeout=2, allow_redirects=self._http is None)
                 if response.status_code == 200:
                     _logger.info(
                         f"TIPO llama.cpp server ready: {self.model_path.name} "
@@ -165,6 +207,8 @@ class LlamaServer:
         return {"choices": [{"text": content}], "llama_server": result}
 
     def close(self) -> None:
+        if self._http is not None:
+            self._http.close()
         if self.process.poll() is not None:
             return
         self.process.terminate()

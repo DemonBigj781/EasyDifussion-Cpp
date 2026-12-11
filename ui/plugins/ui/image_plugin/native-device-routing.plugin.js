@@ -6,6 +6,7 @@
 
     const auth = await fetch("/auth/status", {cache:"no-store"}).then(r => r.ok ? r.json() : {}).catch(()=>({}))
     if (!auth.authenticated || ![1,2].includes(auth.user?.access_level)) return
+    if (window.EDSettingsPolicy && !(await window.EDSettingsPolicy.ready).canWriteServer) return
     const STATE_KEY = "easy-diffusion-native-device-routing-v1"
     const SETTINGS_ID = "native-device-routing-settings"
     const mountedGroups = new Set()

@@ -423,6 +423,16 @@
             return this.#exception
         }
         async abort(exception) {
+            if (this._encryptedController && this.isPending) {
+                this._encryptedController.abort()
+                try {
+                    if (this._encryptedGeneration) await window.EncryptedRender.cancel(this._encryptedGeneration)
+                } finally {
+                    task_queue.delete(this)
+                    if (this.isPending) this._setStatus(exception ? TaskStatus.failed : TaskStatus.stopped)
+                }
+                return
+            }
             if (this.isCompleted || this.isStopped || this.hasFailed) {
                 return
             }
@@ -841,8 +851,9 @@
     const MAX_SEED_VALUE = 4294967295
 
     class RenderTask extends Task {
-        constructor(options = {}) {
+        constructor(options = {}, delivery = {}) {
             super(options)
+            this._experimentalFloorOnly = delivery.experimentalFloorOnly === true
             if (typeof this._reqBody.seed === "undefined") {
                 this._reqBody.seed = Math.floor(Math.random() * (MAX_SEED_VALUE + 1))
             }
@@ -958,6 +969,47 @@
             return jsonResponse
         }
 
+        _useEncryptedImageTransport() { return this._experimentalFloorOnly }
+
+        async _startEncrypted(progressCallback, mode) {
+            this._encryptedController = new AbortController()
+            const signal = this._encryptedController.signal
+            const result = []
+            try {
+                this._setStatus(TaskStatus.waiting)
+                await progressCallback?.call(this, {})
+                const count = Math.max(1, Number(this._reqBody.num_outputs) || 1)
+                for (let i = 0; i < count; i++) {
+                    signal.throwIfAborted()
+                    const seed = (Number(this._reqBody.seed) + i) % 2 ** 32
+                    const requestKey = window.EncryptedRender.key()
+                    const params = {...this._reqBody, seed, num_outputs: 1, stream_image_progress: false}
+                    const generation = await window.EncryptedRender.submit(params, requestKey, signal)
+                    this._encryptedGeneration = generation
+                    this._setStatus(TaskStatus.processing)
+                    await progressCallback?.call(this, {})
+                    const sealed = await window.EncryptedRender.poll(generation, signal)
+                    signal.throwIfAborted()
+                    const blob = await window.EncryptedRender.decrypt(generation, requestKey, sealed)
+                    try {
+                        await window.EncryptedRender.received(generation)
+                    } catch (_) {
+                        // The local result is usable; the server fallback still expires.
+                    }
+                    result.push({data:await window.EncryptedRender.asDataURL(blob), seed, encrypted_local: true})
+                    this._encryptedGeneration = undefined
+                }
+                this.result = {status: "succeeded", output: result}
+                this._setStatus(TaskStatus.completed)
+                return this.result
+            } catch (error) {
+                if (signal.aborted) return false
+                if (this.isPending) this._setStatus(TaskStatus.failed)
+                await progressCallback?.call(this, {detail: error.message})
+                throw error
+            }
+        }
+
         enqueue(progressCallback) {
             return Task.enqueueNew(this, RenderTask, progressCallback)
         }
@@ -972,6 +1024,11 @@
             this._setStatus(TaskStatus.pending)
             progressCallback?.call(this, { reqBody: this._reqBody })
             Object.freeze(this._reqBody)
+
+            const encryptedMode = this._useEncryptedImageTransport() ? yield window.EncryptedRender.enabled() : false
+            if (encryptedMode) {
+                return yield this._startEncrypted(progressCallback, encryptedMode)
+            }
 
             // Post task request to backend
             let renderRequest = undefined
@@ -1087,6 +1144,10 @@
         }
     }
     class VideoTask extends RenderTask {
+        // /render's encrypted one-image mode cannot carry /video frames or GIFs.
+        // Experimental video uses the existing owner-checked, transient video route.
+        _useEncryptedImageTransport() { return false }
+
         async post(timeout = -1) {
             let jsonResponse = await Task.prototype.post.call(this, "/video", timeout)
             if (typeof jsonResponse?.task !== "number") {

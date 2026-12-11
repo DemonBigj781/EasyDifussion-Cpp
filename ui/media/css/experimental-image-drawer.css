@@ -1,0 +1,20 @@
+.experimental-image-workspace { display: grid; gap: .75rem; }
+.experimental-image-workspace figure { margin: 0; display: grid; gap: .4rem; justify-items: start; }
+.experimental-image-workspace img { display: block; max-inline-size: 100%; max-block-size: min(65vh, 38rem); object-fit: contain; }
+.experimental-image-workspace button { justify-self: start; }
+.experimental-image-file { display: none; }
+.experimental-image-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.experimental-image-settings { display: grid; gap: .6rem; max-inline-size: 32rem; }
+.experimental-image-setting { display: grid; grid-template-columns: minmax(9rem, 1fr) minmax(7rem, 1fr); align-items: center; gap: .5rem; }
+.experimental-image-setting :is(select, input:not([type=checkbox]), textarea) { inline-size: 100%; min-inline-size: 0; box-sizing: border-box; }
+.experimental-image-status:empty { display: none; }
+.experimental-image-inventory { max-inline-size: min(90vw, 36rem); max-block-size: 85vh; overflow: auto; color: var(--text-color, inherit); background: var(--background-color1, Canvas); }
+.experimental-image-inventory::backdrop { background: rgb(0 0 0 / .65); }
+.experimental-controlnet-folders { display: grid; gap: .55rem; margin-block: .75rem; }
+.experimental-controlnet-folders summary { cursor: pointer; }
+.experimental-controlnet-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: .6rem; margin-block: .5rem; }
+.experimental-controlnet-tiles button { display: flex; flex-direction: column; min-inline-size: 0; text-align: left; overflow-wrap: anywhere; }
+.experimental-controlnet-tiles img { inline-size: 100%; max-block-size: 7rem; object-fit: contain; }
+@media (max-width: 540px) {
+  .experimental-image-setting { grid-template-columns: 1fr; }
+}

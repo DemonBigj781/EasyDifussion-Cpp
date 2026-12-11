@@ -1,0 +1,42 @@
+/* Experimental floor presents only a small virtual window around the current result. */
+#container.experimental-sidebar-enabled #latest-generation-stage {padding: 0; overflow: hidden}
+#latest-generation-history {width: 100%; height: 100%; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y proximity; overflow-anchor: none; touch-action: pan-y}
+#latest-generation-history[hidden],
+#latest-generation-focus [hidden] {display: none !important}
+.experimental-floor-card {width: 100%; box-sizing: border-box; padding: 6px; display: grid; place-items: center; scroll-snap-align: start}
+.experimental-floor-player {position: relative; display: grid; place-items: center; width: 100%; height: 100%; min-width: 0; min-height: 0}
+.experimental-floor-player > img, .experimental-floor-player > video {position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none}
+.experimental-floor-player[role="button"] {cursor: zoom-in}
+.experimental-floor-play {position: absolute; bottom: 10px; right: 10px; z-index: 1}
+.experimental-floor-loading {position: absolute; margin: 0}
+#latest-generation-focus[open] {display: grid; place-items: center; overflow: clip}
+#latest-generation-focus #latest-focus-media {
+    inset: auto;
+    width: min(100vw, calc(100dvh * var(--floor-aspect, 1)));
+    height: min(100dvh, calc(100vw / var(--floor-aspect, 1)));
+    transform: translate(var(--floor-pan-x, 0), var(--floor-pan-y, 0));
+    touch-action: none;
+}
+#experimental-floor-reference, #latest-generation-focus #latest-focus-layer {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+}
+#latest-generation-focus[data-part2-layer="true"] #latest-focus-media {
+    background-color: #777;
+    background-image: conic-gradient(#aaa 25%, #777 0 50%, #aaa 0 75%, #777 0);
+    background-size: 24px 24px;
+}
+#latest-generation-focus[data-part2-layer="true"] #experimental-floor-reference {
+    opacity: .5;
+    filter: brightness(.5);
+}
+#latest-generation-focus #latest-generation-restore {opacity: .5; z-index: 1}
+#latest-generation-focus #latest-focus-toolbar {z-index: 1; animation: experimental-floor-tools-rise .17s ease-out}
+@keyframes experimental-floor-tools-rise {from {transform: translateY(120%)} to {transform: translateY(0)}}
+@media (prefers-reduced-motion: reduce) {
+    #latest-generation-focus #latest-focus-toolbar {animation: none}
+}

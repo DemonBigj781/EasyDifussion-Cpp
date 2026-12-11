@@ -1,0 +1,52 @@
+/* Settings is the last bookmark, even when optional bookmarks come and go. */
+.experimental-sidebar-enabled #experimental-nav-brand { order: -1; }
+.experimental-sidebar-enabled #experimental-nav-icon-strip {
+    display: flex;
+    flex-direction: column;
+}
+.experimental-sidebar-enabled #experimental-nav-icon-strip #tab-container {
+    flex: 1 0 auto;
+}
+.experimental-sidebar-enabled #experimental-nav-icon-strip #tab-settings {
+    margin-block-start: auto;
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 1;
+    background: var(--background-color2);
+}
+.experimental-sidebar-enabled #experimental-nav-icon-strip #tab-settings.active {
+    background: var(--input-border-color, var(--background-color2));
+}
+
+/* Do not unhide controls that were already disabled by the installed app. */
+#system-settings .settings-policy-hidden, #tab-device-manager.settings-policy-hidden,
+#system-settings .experimental-settings[hidden], #system-settings .experimental-settings [hidden] {
+    display: none !important;
+}
+.experimental-sidebar-enabled #system-settings > #system-settings-table,
+.experimental-sidebar-enabled #system-settings > br {
+    display: none;
+}
+.experimental-settings-drawer {
+    border: 1px solid var(--input-border-color, currentColor);
+    border-radius: .5rem;
+    margin-block-end: .6rem;
+}
+.experimental-settings-handle {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    cursor: pointer;
+    padding: .85rem;
+    font-weight: 600;
+}
+.experimental-settings-handle::after {
+    content: "+";
+    margin-inline-start: auto;
+}
+.experimental-settings-drawer[open] > .experimental-settings-handle::after { content: "−"; }
+.experimental-settings-contents { padding: 0 .85rem .85rem; min-inline-size: 0; }
+.experimental-settings-note { font-size: .9rem; }
+.experimental-settings[hidden] + br { display: none; }
+.experimental-settings-contents .device-manager-panel { overflow: auto; }
+.experimental-device-resources li { margin-block: .25rem; }

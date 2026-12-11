@@ -109,6 +109,12 @@ sd_image_t ImageFilters::upscaleImage(const sd_image_t& input_image, int upscale
 
 std::vector<std::string> ImageFilters::applyControlNetFilterBatch(const std::vector<std::string>& base64_images,
                                                                   const std::string& module) {
+    return applyControlNetFilterBatch(base64_images, module, nullptr);
+}
+
+std::vector<std::string> ImageFilters::applyControlNetFilterBatch(const std::vector<std::string>& base64_images,
+                                                                  const std::string& module,
+                                                                  const ControlNetSettings* strict) {
     std::vector<std::string> result_images;
 
     for (size_t i = 0; i < base64_images.size(); i++) {
@@ -121,7 +127,7 @@ std::vector<std::string> ImageFilters::applyControlNetFilterBatch(const std::vec
         }
 
         // Apply ControlNet preprocessing using the single-image function
-        sd_image_t processed_image = applyControlNetFilter(input_image, module);
+        sd_image_t processed_image = applyControlNetFilter(input_image, module, strict);
 
         // Free input image
         freeImage(input_image);
@@ -144,6 +150,11 @@ std::vector<std::string> ImageFilters::applyControlNetFilterBatch(const std::vec
 }
 
 sd_image_t ImageFilters::applyControlNetFilter(const sd_image_t& input_image, const std::string& module) {
+    return applyControlNetFilter(input_image, module, nullptr);
+}
+
+sd_image_t ImageFilters::applyControlNetFilter(const sd_image_t& input_image, const std::string& module,
+                                                     const ControlNetSettings* strict) {
     sd_image_t result_image = {0, 0, 0, nullptr};
 
     if (!input_image.data) {
@@ -163,9 +174,16 @@ sd_image_t ImageFilters::applyControlNetFilter(const sd_image_t& input_image, co
     }
     memcpy(result_image.data, input_image.data, data_size);
 
-    // Apply ControlNet preprocessing (for now, always use canny)
-    bool preprocess_result = preprocess_canny(result_image, 0.08f, 0.08f, 0.8f, 1.0f, false);
+    // Legacy clients retain the original fixed-setting behavior. Strict callers
+    // only receive a result from a successful, parameterized Canny pass.
+    const auto high = strict ? strict->high : 0.08f;
+    const auto low = strict ? strict->low : 0.08f;
+    bool preprocess_result = preprocess_canny(result_image, high, low, 0.8f, 1.0f, strict && strict->invert);
     if (!preprocess_result) {
+        if (strict) {
+            freeImage(result_image);
+            return {0, 0, 0, nullptr};
+        }
         LOG_WARNING("Failed to apply ControlNet preprocessing (%s), using original", module.c_str());
     } else {
         LOG_INFO("Applied ControlNet preprocessing (%s)", module.c_str());

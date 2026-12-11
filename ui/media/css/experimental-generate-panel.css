@@ -1,0 +1,13 @@
+.experimental-generate-form { display: grid; gap: .82rem; inline-size: min(100%, 54rem); }
+.experimental-generate-form h2, .experimental-generate-form h3 { margin-block: 0 .5rem; }
+.experimental-generate-section { min-inline-size: 0; padding: .85rem; }
+.experimental-generate-section-body { display: grid; gap: .52rem; }
+.experimental-generate-section-body p { margin-block: .15rem; }
+.experimental-generate-section-body button { justify-self: start; }
+.experimental-generate-field { display: grid; grid-template-columns: minmax(8rem, 1fr) minmax(8rem, 2fr); gap: .38rem .75rem; align-items: center; }
+.experimental-generate-field :is(input:not([type=checkbox]),select) { min-inline-size: 0; inline-size: 100%; box-sizing: border-box; }
+.experimental-generate-field input[type=checkbox] { justify-self: start; }
+.experimental-generate-status:empty { display: none; }
+@media (max-width: 540px) {
+    .experimental-generate-field { grid-template-columns: 1fr; }
+}

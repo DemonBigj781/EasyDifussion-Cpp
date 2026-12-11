@@ -809,7 +809,8 @@ def filter_images(context: Context, images, filters, filter_params={}, input_typ
 
         if filter_name.startswith("controlnet_"):
             filter_name = convert_ED_controlnet_filter_name(filter_name)
-            controlnet_filters.append(filter_name)
+            raw_params = params or filter_params.get(filter_name, {})
+            controlnet_filters.append((filter_name, raw_params))
 
     print(f"filtering {len(images)} images with {args}. {controlnet_filters=}")
 
@@ -818,8 +819,10 @@ def filter_images(context: Context, images, filters, filter_params={}, input_typ
     else:
         filtered_images = images
 
-    for filter_name in controlnet_filters:
-        filtered_images = controlnet_filter(filtered_images, module=filter_name, input_type=input_type)
+    for filter_name, params in controlnet_filters:
+        strict = params if params.get("ed_controlnet_strict") is True else None
+        # Keep the existing endpoint and default settings for legacy callers.
+        filtered_images = controlnet_filter(filtered_images, module=filter_name, input_type=input_type, strict=strict)
 
     return filtered_images
 
@@ -924,7 +927,7 @@ def list_controlnet_filters():
     ]
 
 
-def controlnet_filter(images, module="none", processor_res=512, threshold_a=64, threshold_b=64, input_type="pil"):
+def controlnet_filter(images, module="none", processor_res=512, threshold_a=64, threshold_b=64, input_type="pil", strict=None):
     if input_type == "pil":
         images = [img_to_base64_str(x) for x in images]
 
@@ -935,9 +938,20 @@ def controlnet_filter(images, module="none", processor_res=512, threshold_a=64, 
         "controlnet_threshold_a": threshold_a,
         "controlnet_threshold_b": threshold_b,
     }
-    res = webui_post("/controlnet/detect", json=payload)
-    res = res.json()
-    filtered_images = res["images"]
+    if strict is not None:
+        payload.update({
+            "ed_controlnet_strict": True,
+            "ed_canny_high": strict.get("high", 0.08),
+            "ed_canny_low": strict.get("low", 0.08),
+            "ed_canny_invert": strict.get("invert", False),
+        })
+    response = webui_post("/controlnet/detect", json=payload)
+    result = response.json()
+    if strict is not None and (response.status_code != 200 or result.get("ed_preprocessor") != module):
+        raise RuntimeError("Strict ControlNet is unavailable or failed: " +
+                           str(result.get("message") or result.get("error") or result.get("detail") or
+                               "update the native renderer for parameterized Canny"))
+    filtered_images = result["images"]
 
     if input_type == "pil":
         filtered_images = [base64_str_to_img(img) for img in filtered_images]

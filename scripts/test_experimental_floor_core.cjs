@@ -1,0 +1,32 @@
+const {test}=require('node:test')
+const assert=require('node:assert/strict')
+const core=require('../ui/media/js/experimental-floor-core.js')
+const origin='https://example.invalid'
+const png=i=>({data:'data:image/png;base64,'+i})
+test('decode safe visual descriptors; reject arbitrary URLs and keep decrypted anonymous results memory-only',()=>{
+    assert.equal(core.descriptor(png(0),origin).kind,'image')
+    assert.equal(core.descriptor({data:'data:image/gif;base64,A'},origin).kind,'animation')
+    assert.equal(core.descriptor({data:'data:video/mp4;base64,A'},origin).kind,'video')
+    assert.equal(core.descriptor({path:'/image/tmp/5/9'},origin).url,origin+'/image/tmp/5/9')
+    assert.equal(core.descriptor({...png(1),encrypted_local:true},origin).memoryOnly,true)
+    for(const x of [{path:'https://other.invalid/image/tmp/5/9'},{path:'/api/profile'}, {data:'data:image/svg+xml;base64,A'}, {path:'/image/tmp/5/9',encrypted_local:true}])
+        assert.equal(core.descriptor(x,origin),null)
+})
+test('generation frame lists are ordered by backend sequence, not legacy thumbnail order',()=>{
+    const out=core.normalize({status:'succeeded',video:{fps:24},output:[{...png(1),frame_index:1,is_video_frame:true},{...png(0),frame_index:0,is_video_frame:true}]},origin)
+    assert.deepEqual(out.map(x=>[x.kind,x.fps]),[['frames',24]])
+    assert.deepEqual(out[0].assets.map(x=>x.data),[png(0).data,png(1).data])
+    assert.deepEqual(core.normalize({status:'running',output:[png(0)]},origin),[])
+})
+test('SAM black is clear, opaque white stays white, and source alpha is respected',()=>{
+    const pixels=Uint8ClampedArray.from([0,0,0,255,255,255,255,80,255,255,255,255])
+    assert.deepEqual([...core.alphaOnly(pixels,true)],[255,255,255,0,255,255,255,80,255,255,255,255])
+})
+test('workspace memory fallback never returns another workspace key',async()=>{
+    const cache=core.makeCache()
+    const a=new Blob(['a']), b=new Blob(['b'])
+    await cache.put('first:1',a); await cache.put('second:1',b)
+    await cache.removeScope('first:')
+    assert.equal(await cache.get('first:1'),undefined)
+    assert.equal(await (await cache.get('second:1')).text(),'b')
+})

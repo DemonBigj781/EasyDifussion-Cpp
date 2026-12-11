@@ -1,0 +1,40 @@
+#experimental-text-inventory {
+    background: var(--background-color1, #202128);
+    color: var(--text-color, #eee);
+    border: 1px solid var(--background-color3, #69727d);
+    border-radius: .65rem;
+    inline-size: min(42rem, calc(100vw - 2rem));
+    max-block-size: calc(100dvh - 2rem);
+    overflow: auto;
+    box-sizing: border-box;
+    padding: 1rem;
+}
+#experimental-text-inventory::backdrop { background: rgba(0, 0, 0, .73); }
+.exp-text-inventory-actions { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-block: .5rem; }
+.exp-text-inventory-list { display: grid; gap: .5rem; margin: .75rem 0; }
+.exp-text-inventory-item { display: grid; grid-template-columns: auto 1fr; gap: .4rem .6rem; padding: .5rem; border: 1px solid var(--background-color3, #69727d); }
+.exp-text-inventory-item ol { grid-column: 2; padding-inline-start: 1.4rem; margin: .2rem 0; }
+.exp-text-inventory-item li { white-space: pre-wrap; overflow-wrap: anywhere; }
+#experimental-text-inventory :is(input, select) { max-inline-size: 100%; }
+.exp-text-inventory-preview { white-space: pre-wrap; overflow-wrap: anywhere; max-block-size: 12rem; overflow: auto; }
+
+.experimental-text-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem;
+}
+.experimental-text-toolbar button { min-inline-size: 2.5rem; min-block-size: 2.5rem; margin: 0; }
+#experimental-text-optimizations[hidden] { display: none !important; }
+#experimental-text-optimizations { padding: 1rem; margin-block-end: .8rem; }
+#experimental-text-optimizations h2 { margin-block-start: 0; }
+.experimental-text-optimization-row {
+    display: grid;
+    align-items: start;
+    gap: .3rem .8rem;
+    grid-template-columns: minmax(0, 1fr) minmax(5.7rem, 8rem);
+    margin-block: .65rem;
+}
+.experimental-text-optimization-row input { min-inline-size: 0; inline-size: 100%; box-sizing: border-box; }
+.experimental-text-optimization-row :is(small, .experimental-text-optimization-status) { grid-column: 1 / -1; }
+.experimental-text-optimization-status:empty { display: none; }

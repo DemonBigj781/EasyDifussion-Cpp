@@ -17,13 +17,16 @@
         .catch(() => { status.textContent = "Session status unavailable" })
     logout.addEventListener("click", async () => {
         logout.disabled = true
+        document.dispatchEvent(new Event("ed:account-signout-start"))
         try {
             const r = await fetch("/auth/logout", {method:"POST", credentials:"same-origin"})
             if (!r.ok) throw Error("Logout failed")
+            document.dispatchEvent(new Event("ed:account-signout-complete"))
             location.replace("/")
         } catch (e) {
             error.textContent = e.message
             logout.disabled = false
+            document.dispatchEvent(new Event("ed:account-signout-failed"))
         }
     })
 })()

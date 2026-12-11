@@ -61,6 +61,9 @@ NOCACHE_HEADERS = {
     "Pragma": "no-cache",
     "Expires": "0",
 }
+PRIVATE_SETTINGS_KEYS = {"net", "models_dir", "directories", "force_save_path", "gallery_directory",
+                         "backend_config", "backend_commandline_args", "listen_to_network", "listen_port", "render_devices"}
+
 PROTECTED_CONFIG_KEYS = ("vram_usage_level", "block_nsfw", "kiosk_mode", "gallery", "gallery_directory", "force_save_path", "folder_format", "filename_format", "net", "listen_to_network", "listen_port", "backend_config", "COMMANDLINE_ARGS", "civitai_api_key", "civitai-key", "huggingface_token", "HF_TOKEN", "HUGGINGFACE_TOKEN", "CIVITAI_SEARCH_KEY")  # kiosk changes use the dedicated, validated endpoint
 
 
@@ -96,7 +99,7 @@ class SetAppConfigRequest(BaseModel, extra=Extra.allow):
     ui_open_browser_on_start: bool = None
     listen_to_network: bool = None
     listen_port: int = None
-    backend_platform: str = "auto"
+    backend_platform: str = None
     models_dir: str = None
     directories: dict = None
     backend_commandline_args: Union[List[str], str] = None
@@ -133,12 +136,34 @@ def init():
 
     access_mode.install(server_api)
 
+    from easydiffusion.experimental_inventory import create_inventory_router
+
+    server_api.include_router(create_inventory_router(lambda: app.ROOT_DIR, kiosk.enabled))
+
+    from easydiffusion.anonymous_result import AnonymousResults
+
+    anonymous_results = AnonymousResults(task_manager.get_cached_task, stop_internal)
+    server_api.include_router(anonymous_results.router)
+    server_api.add_event_handler("startup", anonymous_results.start)
+    server_api.add_event_handler("shutdown", anonymous_results.stop)
+
+    from easydiffusion.advanced_editor import router as advanced_editor_router
+
+    server_api.include_router(advanced_editor_router)
+
+    def has_server_settings_access(request):
+        # Explicit dev mode arrives here only after the loopback access check.
+        user = getattr(request.state, "user", None)
+        return access_mode.dev_mode() or bool(user and user.get("access_level") in (1, 2))
+
     @server_api.get("/kiosk")
     def kiosk_status():
         return JSONResponse(kiosk.status(), headers=NOCACHE_HEADERS)
 
     @server_api.post("/kiosk")
-    def kiosk_setting(payload: dict):
+    def kiosk_setting(payload: dict, request: Request):
+        if not has_server_settings_access(request):
+            raise HTTPException(403, "Developer or admin access required.")
         value = payload.get("enabled")
         if type(value) is not bool:
             raise HTTPException(status_code=400, detail="enabled must be a boolean.")
@@ -188,7 +213,8 @@ def init():
 
     @server_api.post("/app_config")
     async def set_app_config(req: SetAppConfigRequest, request: Request):
-        user = getattr(request.state, "user", None)
+        if not has_server_settings_access(request):
+            raise HTTPException(403, "Developer or admin access required.")
         return set_app_config_internal(req)
 
     @server_api.post("/clear-vram")
@@ -196,7 +222,18 @@ def init():
         return clear_vram_internal()
 
     @server_api.get("/get/{key:path}")
-    def read_web_data(key: str = None, scan_for_malicious: bool = True):
+    def read_web_data(request: Request, key: str = None, scan_for_malicious: bool = True,
+                      include_nested: bool = False):
+        if key == "ui_plugins" and include_nested:
+            from easydiffusion.plugin_inventory import add_nested_ui_plugins
+            user = getattr(request.state, "user", None)
+            # Do not expand the legacy public discovery of user-installed paths
+            # for visitors. Discovery does not grant permission to load any script.
+            entries = add_nested_ui_plugins(app.getUIPlugins(), app.UI_PLUGINS_SOURCES,
+                                            include_user=bool(user) and not kiosk.enabled())
+            return JSONResponse(entries, headers=NOCACHE_HEADERS)
+        if key == "app_config":
+            return read_web_data_internal(key, include_private_settings=has_server_settings_access(request) and not kiosk.enabled())
         return read_web_data_internal(key, scan_for_malicious=scan_for_malicious)
 
     @server_api.get("/ping")  # Get server and optionally session status.
@@ -233,12 +270,21 @@ def init():
     def render(req: dict, request: Request):
         from easydiffusion.gallery_storage import assign_output
         user = getattr(request.state, "user", None)
+        request_cipher = anonymous_results.cipher(anonymous_results.request_key(request))
+        if request_cipher is not None:
+            req["temporary_output"] = True
+            req["stream_image_progress"] = False
         assign_output(app.ROOT_DIR, user, req, kiosk.enabled())
         req["output_format"] = req.get("output_format", "png")
         if req["output_format"] not in ("png", "jpeg", "webp"):
             raise HTTPException(400, "Unsupported output format")
         from easydiffusion.device_profiles import apply
         apply(app.ROOT_DIR, "image", req)
+        if request_cipher is not None:
+            return anonymous_results.submit(
+                request_cipher, lambda capture: render_internal(req, anonymous_capture=capture),
+                request.state.render_identity,
+            )
         response = render_internal(req)
         import json
         access_mode.task_owners[json.loads(response.body)["task"]] = request.state.render_identity
@@ -529,7 +575,9 @@ def init():
         return stop_cloudflare_tunnel_internal(req)
 
     @server_api.post("/package/{package_name:str}")
-    def modify_package(package_name: str, req: dict):
+    def modify_package(package_name: str, req: dict, request: Request):
+        if not has_server_settings_access(request):
+            raise HTTPException(403, "Developer or admin access required.")
         return modify_package_internal(package_name, req)
 
     @server_api.get("/sha256/{obj_path:path}")
@@ -594,11 +642,13 @@ def set_app_config_internal(req: SetAppConfigRequest):
     config["backend_config"] = config.get("backend_config") or {}
     if backend_commandline_args is not None:
         config["backend_config"]["COMMANDLINE_ARGS"] = backend_commandline_args
-    config["backend_config"]["platform"] = None
-    if req.backend_platform == "auto":
-        del config["backend_config"]["platform"]
-    else:
-        config["backend_config"]["platform"] = req.backend_platform
+    if req.backend_platform is not None:
+        if req.backend_platform not in {"auto", "auto-cuda", "auto-vulkan", "cpu", "cuda", "cuda-vulkan", "metal", "rocm", "sycl", "vulkan"}:
+            raise HTTPException(400, "Unsupported backend platform.")
+        if req.backend_platform == "auto":
+            config["backend_config"].pop("platform", None)
+        else:
+            config["backend_config"]["platform"] = req.backend_platform
 
     for property, property_value in req.dict().items():
         if property_value is not None and property not in req.__fields__ and property not in PROTECTED_CONFIG_KEYS:
@@ -657,6 +707,10 @@ def read_web_data_internal(key: str = None, **kwargs):
         else:
             config["backend_commandline_args"] = str(commandline_args or "")
 
+        if not kwargs.get("include_private_settings", False):
+            for name in PRIVATE_SETTINGS_KEYS:
+                config.pop(name, None)
+            config.pop("gallery", None)
         for name in list(config):
             if any(word in name.lower() for word in ("key", "token", "password", "secret")):
                 config.pop(name)
@@ -734,6 +788,15 @@ def read_web_data_internal(key: str = None, **kwargs):
         return JSONResponse(app.get_image_modifiers(), headers=NOCACHE_HEADERS)
     elif key == "ui_plugins":
         return JSONResponse(app.getUIPlugins(), headers=NOCACHE_HEADERS)
+    elif key == "sampling_optimizations":
+        from easydiffusion.backend_manager import backend
+
+        try:
+            capability = getattr(backend, "get_sampling_optimizations", lambda: {})()
+        except (OSError, ValueError):
+            # An older binary, disconnected worker, or malformed response is unsupported.
+            capability = {}
+        return JSONResponse({"sampling_optimizations": capability}, headers=NOCACHE_HEADERS)
     elif key == "backend_devices":
         from easydiffusion.backend_manager import backend
 
@@ -799,7 +862,7 @@ def clear_vram_internal():
         raise HTTPException(status_code=500, detail=f"Could not clear VRAM: {exc}") from exc
 
 
-def render_internal(req: dict):
+def render_internal(req: dict, anonymous_capture=None):
     try:
         kiosk.validate_render(req)
         req = convert_legacy_render_req_to_new(req)
@@ -821,6 +884,7 @@ def render_internal(req: dict):
 
         # enqueue the task
         task = RenderTask(render_req, task_data, models_data, output_format, save_data)
+        task.anonymous_capture = anonymous_capture
         return enqueue_task(task)
     except HTTPException as e:
         raise e

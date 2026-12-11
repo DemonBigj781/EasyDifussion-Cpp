@@ -1,0 +1,21 @@
+#experimental-plugin-drawer {
+    display: grid;
+    gap: .7rem;
+}
+#experimental-plugin-drawer > [role="status"]:empty {
+    display: none;
+}
+#experimental-plugin-drawer [hidden] {
+    display: none !important;
+}
+#experimental-plugin-drawer .optional-ui-plugin-row {
+    grid-template-columns: auto minmax(0, 1fr) auto !important;
+}
+#experimental-plugin-drawer .experimental-plugin-conversion {
+    grid-column: 2 / -1;
+    opacity: .75;
+}
+#experimental-plugin-drawer li > small {
+    display: block;
+    opacity: .8;
+}

@@ -1195,7 +1195,10 @@ function modalDialogCloseOnBackdropClick(dialog) {
 }
 
 function makeDialogDraggable(element) {
-    element.querySelector(".dialog-header").addEventListener('mousedown', (function () {
+    // Native/fullscreen dialogs do not necessarily include a legacy drag handle.
+    const header = element?.querySelector(".dialog-header")
+    if (!header) return
+    header.addEventListener('mousedown', (function () {
         let deltaX = 0
         let deltaY = 0
         let dragStartX = 0

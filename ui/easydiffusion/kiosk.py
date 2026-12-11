@@ -92,7 +92,11 @@ def blocked_route(path, method):
     exact = {"/legacy", "/video", "/model/merge", "/perchance/image", "/perchance-plugin/image",
              "/perchance/images/save", "/get/model/metadata", "/get/lora/metadata"}
     return (path in exact or any(path == prefix[:-1] or path.startswith(prefix) for prefix in prefixes)
-            or (method != "GET" and path in {"/gallery/settings", "/gallery-plugin/settings"}))
+            or path == "/device-profiles"
+            or (method != "GET" and path in {"/gallery/settings", "/gallery-plugin/settings",
+                                             "/app_config", "/clear-vram", "/server/reset",
+                                             "/tunnel/cloudflare/start", "/tunnel/cloudflare/stop"})
+            or (method != "GET" and path.startswith("/package/")))
 
 
 def approve_perchance(filename):

@@ -124,7 +124,9 @@ def make_images(
     step_callback,
     task,
 ):
-    print_task_info(req, task_data, models_data, output_format, save_data)
+    capture = getattr(task, "anonymous_capture", None)
+    if capture is None:
+        print_task_info(req, task_data, models_data, output_format, save_data)
 
     images, seeds, gallery_paths = make_images_internal(
         context,
@@ -138,6 +140,10 @@ def make_images(
         step_callback,
         task,
     )
+    if capture is not None:
+        capture(images[-1] if images and task.error is None else None)
+        return {"status": "succeeded"}
+
     log_result_image_diagnostics(images, log, image_decoder=base64_str_to_img)
 
     res = GenerateImageResponse(

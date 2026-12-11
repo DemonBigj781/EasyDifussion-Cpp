@@ -199,6 +199,18 @@ def is_installed():
     return False
 
 
+def get_sampling_optimizations():
+    """Discover support from the running native binary, not its configured name."""
+    if not webui_common.USE_SDKIT3_API:
+        return {}
+    response = webui_common.webui_get("/internal/sampling-optimizations", timeout=2)
+    response.raise_for_status()
+    payload = response.json()
+    if not isinstance(payload, dict) or type(payload.get("schema")) is not int or payload["schema"] != 1:
+        return {}
+    return {field: payload.get(field) is True for field in ("tome_ratio", "negative_guidance_min_sigma")}
+
+
 def get_backend_devices():
     response = webui_common.webui_get("/sdapi/v1/backend-devices", timeout=5)
     response.raise_for_status()

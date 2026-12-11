@@ -681,6 +681,7 @@ let backendPlatformField = document.querySelector("#backend_platform")
 let modelsDirField = document.querySelector("#models_dir")
 
 let saveSettingsBtn = document.querySelector("#save-system-settings-btn")
+saveSettingsBtn.disabled = true // Do not save defaults before the existing server settings are loaded.
 
 async function changeAppConfig(configDelta) {
     try {
@@ -726,13 +727,14 @@ function getDefaultDisplay(element) {
 async function getAppConfig() {
     try {
         let res = await fetch("/get/app_config")
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
         const config = await res.json()
 
         applySettingsFromConfig(config)
 
         // custom overrides
-        if (config.ui && config.ui.open_browser_on_start === false) {
-            uiOpenBrowserOnStartField.checked = false
+        if (typeof config.ui?.open_browser_on_start === "boolean") {
+            uiOpenBrowserOnStartField.checked = config.ui.open_browser_on_start
         }
         if (listenToNetworkField && config.net && config.net.listen_to_network === false) {
             listenToNetworkField.checked = false
@@ -775,6 +777,7 @@ async function getAppConfig() {
             metadataOutputFormatField.value = config.force_save_metadata
         }
 
+        saveSettingsBtn.disabled = false
         console.log("get config status response", config)
 
         return config
@@ -786,7 +789,7 @@ async function getAppConfig() {
 }
 
 function applySettingsFromConfig(config) {
-    Array.from(parametersTable.children).forEach((parameterRow) => {
+    document.querySelectorAll("#system-settings [data-setting-id]").forEach((parameterRow) => {
         if (parameterRow.dataset.settingId in config && parameterRow.dataset.saveInAppConfig === "true") {
             const configValue = config[parameterRow.dataset.settingId]
             if (parameterRow.dataset.settingId === "directories") {
@@ -916,6 +919,7 @@ async function getSystemInfo() {
 }
 
 saveSettingsBtn.addEventListener("click", function () {
+    if (window.EDSettingsPolicy && !window.EDSettingsPolicy.current().canWriteServer) return
     validateNativeBackendArgumentEditor()
     const invalidBackendArgument = document.querySelector("#native-backend-arguments-editor :invalid")
     if (invalidBackendArgument) {
@@ -923,12 +927,13 @@ saveSettingsBtn.addEventListener("click", function () {
         return
     }
     const updateAppConfigRequest = {}
-    if (backendPlatformField) {
+    if (backendPlatformField?.value) {
         updateAppConfigRequest.backend_platform = backendPlatformField.value
     }
 
     document.querySelectorAll("#system-settings [data-setting-id]").forEach((parameterRow) => {
         if (parameterRow.dataset.saveInAppConfig === "true") {
+            if (parameterRow.dataset.settingId === "backend_platform") return // handled once above
             if (parameterRow.dataset.settingId === "directories") {
                 updateAppConfigRequest.directories = collectModelDirectories()
                 return
