@@ -31,6 +31,8 @@
     <script src="/media/js/marked.min.js"></script>
     <script src="/media/js/croppr.js"></script>
     <script src="/media/js/exif-reader.js"></script>
+    <link rel="stylesheet" href="/media/css/navigation-sidebar.css?v=part1">
+    <link rel="stylesheet" href="/media/css/output-gallery.css?v=part1">
 </head>
 <body>
 <div id="container">
@@ -51,8 +53,15 @@
             <span id="server-status-msg">Stable Diffusion is starting..</span>
         </div>
         <div id="tab-container" class="tab-container" style="visibility:hidden;">
+            <span id="tab-latest-generation" class="tab" hidden>Latest generation</span>
+            <span id="tab-text-processing" class="tab" hidden>
+                <span><i class="fa fa-keyboard icon" aria-hidden="true"></i> Text</span>
+            </span>
             <span id="tab-main" class="tab active">
-                <span><i class="fa fa-image icon"></i> Generate</span>
+                <span><i class="fa fa-image icon"></i> <span id="tab-main-label">Generate</span></span>
+            </span>
+            <span id="tab-output-gallery" class="tab" hidden>
+                <span><i class="fa fa-book icon" aria-hidden="true"></i> Gallery</span>
             </span>
             <span id="tab-settings" class="tab">
                 <span><i class="fa fa-gear icon"></i> Settings</span>
@@ -60,7 +69,66 @@
         </div>
     </div>
 
+    <div id="app-content-frame">
+    <nav id="experimental-left-sidebar" aria-label="App navigation" hidden>
+        <div id="experimental-nav-rail-column">
+            <div id="experimental-nav-icon-strip">
+                <div id="experimental-nav-toolbar">
+                    <button id="experimental-nav-toggle" type="button" class="secondaryButton"
+                            aria-controls="experimental-nav-subpage-list" aria-expanded="false"
+                            aria-label="Retract all drawers" title="Retract all drawers"><i class="fa fa-bars" aria-hidden="true"></i></button>
+                    <button id="experimental-workflow-mode" type="button"
+                            aria-haspopup="menu" aria-controls="experimental-workflow-menu" aria-expanded="false"
+                            aria-label="Desired output" title="Desired output">
+                        <i class="fa fa-sliders" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="experimental-nav-brand"></div>
+        </div>
+        <div id="experimental-nav-side-pane">
+            <div id="experimental-workflow-menu" role="menu" aria-label="Desired output" hidden></div>
+            <div id="experimental-nav-subpage-list" aria-label="Section subpages"></div>
+        </div>
+    </nav>
     <div id="tab-content-wrapper">
+        <div id="tab-content-latest-generation" class="tab-content">
+            <div id="latest-generation-stage">
+                <div id="latest-generation-empty">
+                    <p>No completed image in this session yet.</p>
+                    <button id="latest-generation-open-images" type="button" class="secondaryButton">Open Images</button>
+                </div>
+                <button id="latest-generation-preview" type="button" aria-label="Focus the latest generation" title="Double-tap to focus" hidden>
+                    <img id="latest-generation-image" alt="Latest generated image" draggable="false">
+                </button>
+            </div>
+        </div>
+        <div id="tab-content-text-processing" class="tab-content">
+            <div class="tab-content-inner">
+                <h1>Text</h1>
+                <p id="text-processing-workflow" role="status"></p>
+                <div id="text-processing-drawers"></div>
+            </div>
+        </div>
+        <div id="tab-content-output-gallery" class="tab-content">
+            <div class="tab-content-inner">
+                <h1>Gallery</h1>
+                <section id="output-gallery-chapter" class="panel-box" aria-labelledby="output-gallery-heading">
+                    <h2 id="output-gallery-heading">Image</h2>
+                    <p id="output-gallery-unavailable" hidden>Saved outputs aren’t connected to this drawer yet.</p>
+                    <div id="output-gallery-image-view">
+                        <div id="output-gallery-image-controls">
+                            <span id="output-gallery-count" role="status">0 images</span>
+                            <label>Thumbnail size
+                                <input type="range" id="output-gallery-zoom" min="25" max="200" value="100">
+                            </label>
+                        </div>
+                        <div id="output-gallery-grid"></div>
+                        <p id="output-gallery-empty">No completed images in this session yet.</p>
+                    </div>
+                </section>
+            </div>
+        </div>
         <div id="tab-content-main" class="tab-content active flex-container">
         <div id="editor">
             <div id="editor-inputs">
@@ -242,6 +310,9 @@
                     <p id="optional-plugins-error" role="status"></p>
                 </section>
                 <style>#tab-plugin[hidden], #tab-content-plugin[hidden], #optional-plugins-reload[hidden] { display: none !important; }</style>
+                <div class="experimental-sidebar-preference">
+                    <label for="experimental-sidebar-setting"><input type="checkbox" id="experimental-sidebar-setting"> Experimental left sidebar</label>
+                </div>
                 <div class="parameters-table" id="system-settings-table"></div>
                 <br/>
                 <button id="save-system-settings-btn" class="primaryButton">Save</button>
@@ -323,8 +394,9 @@
             </ul>
         </div>
     </div>
+    </div>
 
-    <dialog id="download-images-dialog">
+    <dialog id="download-images-dialog"
         <div class="dialog-header">
             <div class="dialog-header-left">
                 <h4>Download all images</h4>
@@ -363,6 +435,7 @@
             <table id="save-settings-config-table" class="form-table">
             </table>
         </div>
+    </div>
     </div>
 
     <div id="editor-modifiers">
@@ -518,6 +591,45 @@
         </div>
     </div>
 
+    <dialog id="output-gallery-lightbox" aria-label="Gallery image preview">
+        <img id="output-gallery-lightbox-image" alt="Full-size generated image">
+        <div id="output-gallery-lightbox-controls">
+            <button type="button" id="output-gallery-prev" aria-label="Previous image">←</button>
+            <span id="output-gallery-position" role="status"></span>
+            <button type="button" id="output-gallery-next" aria-label="Next image">→</button>
+            <button type="button" id="output-gallery-close" aria-label="Close preview">×</button>
+        </div>
+    </dialog>
+
+    <dialog id="latest-generation-focus" aria-label="Focused generation">
+        <div id="latest-focus-media">
+            <img id="latest-generation-focused-image" alt="Focused generation" draggable="false">
+            <canvas id="latest-focus-layer" aria-label="Current image editing layer" hidden></canvas>
+        </div>
+        <button id="latest-generation-restore" type="button" aria-label="Guide: return to standard view" title="Double-tap Guide to return to standard view">
+            <i class="fa fa-bars" aria-hidden="true"></i>
+        </button>
+        <div id="latest-focus-toolbar" aria-label="Focus and edit controls">
+            <div class="latest-focus-tools">
+                <button id="latest-focus-previous" type="button" aria-label="Previous mode">‹</button>
+                <span id="latest-focus-mode" role="status">View</span>
+                <button id="latest-focus-next" type="button" aria-label="Next mode">›</button>
+                <button id="latest-focus-edit" type="button">Edit</button>
+                <button id="latest-focus-older" type="button" aria-label="Older generation">↓</button>
+                <button id="latest-focus-newer" type="button" aria-label="Newer generation">↑</button>
+            </div>
+            <div id="latest-focus-edit-tools" class="latest-focus-tools" hidden>
+                <button type="button" data-focus-tool="pan">Pan</button>
+                <button type="button" data-focus-tool="brush">Brush</button>
+                <button type="button" data-focus-tool="erase">Erase</button>
+                <label>Size <input id="latest-focus-size" type="range" min="1" max="100" value="20"></label>
+                <label id="latest-focus-color-label">Color <input id="latest-focus-color" type="color" value="#f1c232"></label>
+                <button id="latest-focus-download" type="button">Download layer</button>
+            </div>
+            <small id="latest-focus-hint"></small>
+        </div>
+    </dialog>
+
     <div id="footer-spacer"></div>
     <div id="footer">
         <div class="line-separator">&nbsp;</div>
@@ -550,6 +662,12 @@
 <script src="media/js/prompt-groups.js?v=20260910-concept-groups1"></script>
 <script src="media/js/inline-lora.js?v=21"></script>
 <script src="media/js/main.js?v=20261130-wildcard"></script>
+<script src="/media/js/experimental-text-entries.js?v=part1"></script>
+<script src="/media/js/navigation-sidebar.js?v=part1"></script>
+<script src="/media/js/latest-generation.js?v=part1"></script>
+<script src="/media/js/text-processing.js?v=part1"></script>
+<script src="/media/js/workflow-mode.js?v=part1"></script>
+<script src="/media/js/output-gallery.js?v=part1"></script>
 <script src="media/js/advanced-controls.js?v=3"></script>
 <script src="media/js/lora-trigger-suggestions.js?v=5"></script>
 <script src="media/js/local-plugin-preferences.js?v=20261130-plugins-off"></script>

@@ -1,0 +1,41 @@
+const {test} = require('node:test')
+const a = require('node:assert/strict')
+const {createTextEntries} = require('../ui/media/js/experimental-text-entries.js')
+const setup = () => createTextEntries(() => 'fixture')
+test('all four drawers reuse entry operations without sharing text', () => {
+    const s = setup()
+    for (const role of ['positive','negative','neutral','edit']) {
+        const id = s.add(role)
+        a.equal(s.update(role,id,'draft '+role),true)
+        a.deepEqual(s.list(role),[{id,text:'draft '+role}])
+        a.equal(s.get(id).role,role)
+    }
+})
+test('drag reorder preserves text and references by ID', () => {
+    const s = setup()
+    const p = s.add('positive'), q = s.add('positive'), r = s.add('positive')
+    s.update('positive',q,'reference')
+    a.equal(s.move('positive',q,r,'after'),true)
+    a.deepEqual(s.list('positive').map(x=>x.id),[p,r,q])
+    a.deepEqual(s.get(q),{id:q,role:'positive',text:'reference'})
+    a.equal(s.move('positive',q,p,'before'),true)
+    a.deepEqual(s.list('positive').map(x=>x.id),[q,p,r])
+})
+test('delete is explicit; stale IDs are never recycled', () => {
+    const s = setup()
+    const one = s.add('neutral'), two = s.add('neutral')
+    a.equal(s.remove('neutral',one),true)
+    a.equal(s.get(one),null)
+    a.notEqual(s.add('neutral'),one)
+    a.equal(s.update('edit',two,'wrong drawer'),false)
+    a.equal(s.move('neutral',two,one,'before'),false)
+    a.equal(s.remove('neutral',two),true)
+    a.equal(s.remove('neutral',two),false)
+})
+test('snapshots cannot mutate store; array indices are not references', () => {
+    const s=setup(); const id=s.add('edit')
+    s.list('edit')[0].text='external'
+    a.equal(s.get(id).text,'')
+    a.equal(s.get(0),null)
+    a.throws(()=>s.add('unknown'),RangeError)
+})
