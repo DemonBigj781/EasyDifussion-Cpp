@@ -54,6 +54,21 @@ harness.JS = r"""
  const param=id=>holder.querySelector('[data-generate-parameter="'+id+'"]');
  const ref=id=>holder.querySelector('[data-generate-reference="'+id+'"]');
  const submit=()=>holder.querySelector("[data-generate-submit]");
+ const section=name=>holder.querySelector('[data-generate-section="'+name+'"]');
+ const toggle=async(name,open)=>{
+   const box=section(name), handle=box?.querySelector("summary");
+   if (!handle) throw Error(name+" has no expandable header");
+   if (box.open!==open) {
+      const turned=new Promise(resolve=>box.addEventListener("toggle",resolve,{once:true}));
+      handle.scrollIntoView({block:"center"});
+      const rect=handle.getBoundingClientRect();
+      if (!handle.contains(document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2)))
+        throw Error(name+" header is not reachable");
+      handle.click();
+      await turned;
+   }
+   if (box.open!==open) throw Error(name+" did not change its expansion state");
+ };
  const expectSections=names=>[...holder.querySelectorAll("[data-generate-section]")].map(x=>x.dataset.generateSection).join("|")===names.join("|");
  const set=(where,value,event="change")=>{
     where.value=value;where.dispatchEvent(new Event(event,{bubbles:true}));
@@ -97,6 +112,17 @@ harness.JS = r"""
  set(ref("positive"),id);
  set(ref("controlnet"),"c-1");
  check(!submit().disabled&&holder.textContent.includes("Originating preprocessor: canny"),"one control reference and metadata exposed");
+ for (const name of ["Model","Input References","Dimensions","Sampling","Parameters","Output"]) {
+   await toggle(name,false);
+   await toggle(name,true);
+ }
+ check(param("width").value==="640"&&ref("positive").value===id,"every image section toggles without losing current selections");
+ await toggle("Dimensions",false);
+ check(param("width").getClientRects().length===0,"collapsed settings are not visible");
+ await toggle("Output",false);
+ check(submit().getClientRects().length>0&&!submit().disabled,"Generate remains available when Output is contracted");
+ await toggle("Output",true);
+ await toggle("Dimensions",true);
  if (innerWidth <= 540) {
    const shelf=$("tab-content-experimental-generate");
    const tapTargetVisible=()=>{
@@ -114,13 +140,17 @@ harness.JS = r"""
  }
  second.querySelector("[aria-label='Move entry up']")?.click();
  check(ref("positive").value===id,"reordered text keeps reference identity");
+ await toggle("Dimensions",false);
  set(model(),"img-b");
+ check(!section("Dimensions").open,"model re-render preserves collapsed sections");
  check(param("width").value==="640"&&!param("cfg"),"switch carries only compatible model settings");
+ await toggle("Dimensions",true);
  set(param("width"),"768","input");
  set(model(),"img-c");
  check(param("width").value==="512"&&!ref("controlnet"),"out-of-range prior value and unsupported reference not applied");
  set(model(),"img-a");
  check(param("width").value==="640"&&ref("controlnet").value==="c-1","return restores model-specific setting and prior reference");
+ await toggle("Sampling",false);
  await switchMode("video","Video");
  check(expectSections(["Model","Input References","Dimensions","Temporal Parameters","Sampling","Output"]),"Video section order");
  set(model(),"vid");
@@ -135,6 +165,7 @@ harness.JS = r"""
  check(expectSections(["Model","Input References","Generation Parameters","Output"])&&submit().disabled,"Text layout honest without a supported backend");
  await switchMode("image","Image");
  check(model().value==="img-a"&&param("width").value==="640"&&ref("positive").value===id,"mode switch preserves references and selected config");
+ check(!section("Sampling").open,"returning to a mode restores its section state");
  set(param("width"),"641","input");
  check(submit().disabled&&holder.textContent.includes("Invalid setting"),"unsupported dimension rejected before transport");
  set(param("width"),"640","input");

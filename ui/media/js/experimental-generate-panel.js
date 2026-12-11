@@ -75,7 +75,7 @@
     if (!mount) return
     const wrapper = mount.closest(".tab-content")
     const shell = document.getElementById("container")
-    const states = new Map(Object.keys(layouts).map(mode => [mode,{modelId:"", settings:new Map()}]))
+    const states = new Map(Object.keys(layouts).map(mode => [mode,{modelId:"", settings:new Map(), collapsed:new Set()}]))
     let mode, models = [], catalogState = "idle", operation = "", lastError = "", pending = false
     let requestNumber = 0, workspaceVersion = 0, modelSelect, referenceZone, submit, feedback, parameterValues, renderedModel
     const boxes = new Map()
@@ -100,9 +100,15 @@
         where.append(row)
     }
     const choiceLabel = mode => mode[0].toUpperCase() + mode.slice(1)
-    function section(name) {
-        const node = el("section", "", {"data-generate-section":name, class:"experimental-generate-section panel-box"})
-        node.append(el("h3",name))
+    function section(name, record) {
+        const node = el("details", "", {"data-generate-section":name, class:"experimental-generate-section panel-box"})
+        node.open = !record.collapsed.has(name)
+        node.append(el("summary",name,{class:"experimental-generate-section-handle"}))
+        node.addEventListener("toggle",()=>{
+            if (!mount.contains(node)) return
+            if (node.open) record.collapsed.delete(name)
+            else record.collapsed.add(name)
+        })
         const body=el("div","",{class:"experimental-generate-section-body"})
         node.append(body)
         boxes.set(name,body)
@@ -118,7 +124,7 @@
         const model = renderedModel
         const form=el("form","",{class:"experimental-generate-form","aria-label":choiceLabel(mode)+" generation"})
         form.append(el("h2",choiceLabel(mode)+" generation"))
-        for (const name of layouts[mode]) form.append(section(name))
+        for (const name of layouts[mode]) form.append(section(name,record))
         mount.append(form)
 
         modelSelect = el("select","",{"data-generate-model":"","aria-label":"Compatible model"})
@@ -186,10 +192,14 @@
             if (!body.children.length) body.append(el("p",model ? "No settings exposed for this model." : "Choose a model to see its supported settings."))
         }
         referenceZone=boxes.get("Input References")
-        const footer=boxes.get("Output")
+        const output=boxes.get("Output")
+        if (!output.childElementCount) output.append(el("p","No additional output settings are available."))
+        // Keep the primary action reachable even when Output settings are folded away.
+        const footer=el("div","",{class:"experimental-generate-actions panel-box"})
         submit=el("button", "Generate "+choiceLabel(mode), {type:"submit","data-generate-submit":""})
         feedback=el("p", "", {role:"status","aria-live":"polite",class:"experimental-generate-status"})
         footer.append(submit,feedback)
+        form.append(footer)
         form.addEventListener("submit",send)
         renderReferences()
     }
@@ -327,7 +337,7 @@
     }
     document.addEventListener("ed:experimental-owner-changed",()=>{
         workspaceVersion++;requestNumber++;
-        for(const record of states.values()){record.modelId="";record.settings.clear()}
+        for(const record of states.values()){record.modelId="";record.settings.clear();record.collapsed.clear()}
         catalogState="idle";mode=undefined;renderedModel=null;models=[];operation="";lastError=""
         mount.replaceChildren();referenceZone=null;submit=null;feedback=null
         syncOptimizationControls()

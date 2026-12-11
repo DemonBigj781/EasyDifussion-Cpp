@@ -1,6 +1,19 @@
 .experimental-generate-form { display: grid; gap: .82rem; inline-size: min(100%, 54rem); }
-.experimental-generate-form h2, .experimental-generate-form h3 { margin-block: 0 .5rem; }
-.experimental-generate-section { min-inline-size: 0; padding: .85rem; }
+.experimental-generate-form h2 { margin-block: 0 .5rem; }
+.experimental-generate-section { min-inline-size: 0; padding: 0; }
+.experimental-generate-section-handle {
+    box-sizing: border-box;
+    min-block-size: 44px;
+    padding: .65rem .85rem;
+    cursor: pointer;
+    font-weight: 650;
+    text-align: start;
+}
+.experimental-generate-section-handle:focus-visible { outline-offset: -3px; }
+.experimental-generate-section[open] > .experimental-generate-section-body { padding: 0 .85rem .85rem; }
+.experimental-generate-section:not([open]) > .experimental-generate-section-body { display: none; }
+.experimental-generate-actions { display: grid; gap: .35rem; padding: .5rem .65rem; }
+.experimental-generate-actions p { margin: 0; overflow-wrap: anywhere; }
 .experimental-generate-section-body { display: grid; gap: .52rem; }
 .experimental-generate-section-body p { margin-block: .15rem; }
 .experimental-generate-section-body button { justify-self: start; }
@@ -10,21 +23,16 @@
 .experimental-generate-status:empty { display: none; }
 @media (max-width: 540px) {
     .experimental-generate-field { grid-template-columns: 1fr; }
-    /* Keep Output in form/tab order while making its action reachable on touch screens. */
-    .experimental-generate-form [data-generate-section="Output"] {
+    /* Always make the primary action reachable, including with all sections collapsed. */
+    .experimental-generate-actions {
         position: sticky;
         inset-block-end: env(safe-area-inset-bottom, 0px);
         z-index: 1;
         margin-block-end: 0;
-        padding: .5rem .65rem;
         background: var(--background-color2);
-    }
-    .experimental-generate-form [data-generate-section="Output"] h3 {
-        margin-block-end: .25rem;
     }
     .experimental-generate-form [data-generate-submit] {
         inline-size: 100%;
         min-block-size: 44px;
     }
-    .experimental-generate-status { overflow-wrap: anywhere; }
 }
