@@ -125,7 +125,7 @@ class NativeBackendSelectionTests(unittest.TestCase):
         self.assertIn("flex: 0 0 100%;", styles)
         self.assertRegex(styles, r"\.model-directories-editor\s*\{[^}]*min-width:\s*0;[^}]*width:\s*100%;")
 
-    def test_per_module_device_controls_are_in_system_settings(self):
+    def test_device_manager_and_advanced_switch_are_registered(self):
         routing = (self.root / "ui/plugins/ui/image_plugin/native-device-routing.plugin.js").read_text(
             encoding="utf-8"
         )
@@ -145,8 +145,9 @@ class NativeBackendSelectionTests(unittest.TestCase):
             "latent_interposer_decode",
         ):
             self.assertIn(f'["{module}",', routing)
-        self.assertIn('document.getElementById("system-settings-table")', routing)
-        self.assertIn('row.dataset.settingId = "native_device_routing"', routing)
+        self.assertIn('createTab({id:"device-manager"', routing)
+        self.assertIn('settings.querySelector("#system-settings-table").before(setting)', routing)
+        self.assertIn('id="advanced-device-configuration"', routing)
         self.assertNotIn('selector: "#editor-settings-entries"', routing)
         self.assertNotIn('selector: "#sdkit3-controlnet-panel', routing)
         self.assertNotIn('selector: "#sdkit3-native-video-panel', routing)
@@ -173,8 +174,8 @@ class NativeBackendSelectionTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("IP-Adapter/checkpoint shape mismatch", stable)
 
-    def test_pure_noise_plugin_is_required_and_palette_only(self):
-        plugins = (self.root / "ui/media/js/plugins.js").read_text(encoding="utf-8")
+    def test_pure_noise_plugin_is_optional_and_palette_only(self):
+        plugins = (self.root / "ui/media/js/local-plugin-preferences.js").read_text(encoding="utf-8")
         noise = (self.root / "ui/plugins/ui/image_plugin/pre-noised-image.plugin.js").read_text(encoding="utf-8")
         self.assertIn("pre-noised-image.plugin.js", plugins)
         self.assertIn("for (let index = 0; index < 8; index += 1)", noise)

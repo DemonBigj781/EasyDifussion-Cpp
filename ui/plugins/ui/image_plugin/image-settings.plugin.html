@@ -35,10 +35,16 @@
                             <a href="https://github.com/easydiffusion/easydiffusion/wiki/Clip-Skip" target="_blank"><i class="fa-solid fa-circle-question help-btn"><span class="simple-tooltip top-left">Click to learn more about Clip Skip</span></i></a>
                         </td>
                     </tr>
-                    <tr class="pl-5"><td><label for="vae_model">Custom VAE:</label></td><td>
+                    <tr class="pl-5"><td><label for="vae_model">Encode / Custom VAE:</label></td><td>
                         <input id="vae_model" type="text" spellcheck="false" autocomplete="off" class="model-filter" data-path="" />
                         <a href="https://github.com/easydiffusion/easydiffusion/wiki/VAE-Variational-Auto-Encoder" target="_blank"><i class="fa-solid fa-circle-question help-btn"><span class="simple-tooltip top-left">Click to learn more about VAEs</span></i></a>
                     </td></tr>
+                    <tr class="pl-5 gated-feature" data-feature-keys="backend_sdkit3">
+                        <td><label for="vae_decode_mode">Decode VAE:</label></td>
+                        <td><select id="vae_decode_mode"><option value="match">Match Encode (legacy)</option><option value="native">None — model default</option><option value="explicit">Select VAE</option></select>
+                        <input id="vae_decode_model" type="text" spellcheck="false" autocomplete="off" class="model-filter" data-path="" />
+                        <small>Independent decoding is a preview; unsupported combinations are blocked.</small></td>
+                    </tr>
                     <tr id="text_encoder_model_container" class="pl-5 gated-feature" data-feature-keys="backend_webui backend_sdkit3">
                         <td>
                             <label for="text_encoder_model">Text Encoder:</label>

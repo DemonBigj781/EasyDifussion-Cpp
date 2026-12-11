@@ -48,7 +48,7 @@ from ui.plugins.server.native_image_tools import (
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Extra
-from starlette.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
+from starlette.responses import FileResponse, JSONResponse, StreamingResponse
 from pycloudflared import try_cloudflare
 
 log.info(f"started in {app.SD_DIR}")
@@ -132,6 +132,19 @@ def init():
 
     access_mode.install(server_api)
 
+    from easydiffusion.anonymous_result import AnonymousResults
+
+    anonymous_results = AnonymousResults(task_manager.get_cached_task, stop_internal)
+    server_api.include_router(anonymous_results.router)
+    server_api.add_event_handler("startup", anonymous_results.start)
+    server_api.add_event_handler("shutdown", anonymous_results.stop)
+
+    from easydiffusion.encrypted_account_storage import EncryptedAccounts
+
+    encrypted_accounts = EncryptedAccounts(lambda: app.ROOT_DIR)
+    server_api.include_router(encrypted_accounts.router)
+    server_api.include_router(encrypted_accounts.admin_router)
+
     @server_api.get("/kiosk")
     def kiosk_status():
         return JSONResponse(kiosk.status(), headers=NOCACHE_HEADERS)
@@ -203,6 +216,43 @@ def init():
         return ping_internal(session_id)
 
 
+    @server_api.get("/developer/vae/models")
+    def testing_vae_models(request: Request):
+        user = getattr(request.state, "user", None)
+        if not user or user.get("access_level") not in (1, 2):
+            raise HTTPException(403, "Developer or admin access required.")
+        from pathlib import Path
+        from easydiffusion.vae_maintenance import EXTENSIONS, assigned_family, checked_file
+        from easydiffusion.model_manager import get_model_dirs
+        models = []
+        for index, root in enumerate(get_model_dirs("vae")):
+            for path in Path(root).rglob("*"):
+                if path.suffix.lower() not in EXTENSIONS:
+                    continue
+                relative = str(path.relative_to(root))
+                try:
+                    checked_file(root, relative)
+                except (ValueError, OSError):
+                    continue
+                models.append({"root": index, "path": relative, "family": assigned_family(relative)})
+        return {"models": models}
+
+    @server_api.post("/developer/vae/inspect")
+    def inspect_vae(request: Request, req: dict):
+        user = getattr(request.state, "user", None)
+        if not user or user.get("access_level") not in (1, 2):
+            raise HTTPException(403, "Developer or admin access required.")
+        from easydiffusion.vae_maintenance import inspect
+        from easydiffusion.model_manager import get_model_dirs
+        try:
+            roots = get_model_dirs("vae")
+            index = req.get("root", 0)
+            if type(index) is not int or not 0 <= index < len(roots):
+                raise ValueError("Invalid VAE directory index")
+            return inspect(roots[index], req["path"])
+        except (ValueError, OSError, KeyError, TypeError) as exc:
+            raise HTTPException(400, str(exc))
+
     @server_api.get("/device-profiles")
     def get_device_profile(request: Request, scope: str, model: str):
         from easydiffusion.device_profiles import profile
@@ -224,22 +274,38 @@ def init():
             updates = req.get("assignments")
             if not isinstance(updates, dict):
                 raise ValueError("Invalid assignments")
-            return profile(app.ROOT_DIR, req.get("scope"), req.get("model"), updates)
+            return profile(app.ROOT_DIR, req.get("scope"), req.get("model"), updates,
+                           co_locate=req.get("co_locate", False))
         except ValueError as exc:
             raise HTTPException(400, str(exc))
 
     @server_api.post("/render")
     def render(req: dict, request: Request):
-        from easydiffusion.gallery_storage import directory
+        from easydiffusion.vae_selection import validate_legacy_vae_execution
+        try:
+            validate_legacy_vae_execution(req)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
         user = getattr(request.state, "user", None)
-        req["temporary_output"] = user is None
-        req["save_to_disk_path"] = str(directory(app.ROOT_DIR, user["id"])) if user else None
+        request_key = anonymous_results.request_key(request)
+        request_cipher = anonymous_results.cipher(request_key)
+        account_target = encrypted_accounts.upload_target(request, user, request_key)
+        # The old downloader may still use the unkeyed stream, but never write
+        # a plaintext render to the account's gallery.
+        req["temporary_output"] = True
+        req["save_to_disk_path"] = None
         req["session_id"] = __import__("uuid").uuid4().hex
         req["output_format"] = req.get("output_format", "png")
         if req["output_format"] not in ("png", "jpeg", "webp"):
             raise HTTPException(400, "Unsupported output format")
         from easydiffusion.device_profiles import apply
         apply(app.ROOT_DIR, "image", req)
+        if request_cipher is not None:
+            req["stream_image_progress"] = False
+            return anonymous_results.submit(
+                request_cipher, lambda capture: render_internal(req, anonymous_capture=capture),
+                request.state.render_identity, account_target
+            )
         response = render_internal(req)
         import json
         access_mode.task_owners[json.loads(response.body)["task"]] = request.state.render_identity
@@ -801,7 +867,7 @@ def clear_vram_internal():
         raise HTTPException(status_code=500, detail=f"Could not clear VRAM: {exc}") from exc
 
 
-def render_internal(req: dict):
+def render_internal(req: dict, anonymous_capture=None):
     try:
         kiosk.validate_render(req)
         req = convert_legacy_render_req_to_new(req)
@@ -819,14 +885,16 @@ def render_internal(req: dict):
 
         render_req.init_image_mask = req.get("mask")  # hack: will rename this in the HTTP API in a future revision
 
-        app.save_to_config(
-            models_data.model_paths.get("stable-diffusion"),
-            models_data.model_paths.get("vae"),
-            models_data.model_paths.get("hypernetwork"),
-        )
+        if anonymous_capture is None:
+            app.save_to_config(
+                models_data.model_paths.get("stable-diffusion"),
+                models_data.model_paths.get("vae"),
+                models_data.model_paths.get("hypernetwork"),
+            )
 
         # enqueue the task
         task = RenderTask(render_req, task_data, models_data, output_format, save_data)
+        task.anonymous_capture = anonymous_capture
         return enqueue_task(task)
     except HTTPException as e:
         raise e

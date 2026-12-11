@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "features": [
+    {
+      "id": "extended_matmul",
+      "functions": [
+        "ggml_mul_mat_ext",
+        "ggml_mul_mat_id_ext"
+      ],
+      "types": [],
+      "kind": "public_api",
+      "plan": "Keep native extended/scaled matmul on the selected GGML; test direct and indexed variants."
+    },
+    {
+      "id": "attention_bias_and_sinks",
+      "functions": [
+        "ggml_flash_attn_ext_set_bias",
+        "ggml_flash_attn_ext_set_sinks"
+      ],
+      "types": [],
+      "kind": "public_api",
+      "plan": "Keep native attention metadata setters; test bias and sink behavior independently."
+    },
+    {
+      "id": "scaled_type_detection",
+      "functions": [
+        "ggml_needs_scale"
+      ],
+      "types": [],
+      "kind": "public_api",
+      "plan": "Forward to the selected GGML; don't replace it with type-name heuristics."
+    },
+    {
+      "id": "indexed_attention_bias",
+      "functions": [
+        "ggml_flash_attn_ext_add_indexed_bias",
+        "ggml_flash_attn_ext_has_indexed_bias"
+      ],
+      "types": [],
+      "kind": "public_api",
+      "plan": "Expose this separately from ordinary attention bias; validate indexed behavior."
+    },
+    {
+      "id": "gated_delta_net",
+      "functions": [
+        "ggml_gated_delta_net_ext"
+      ],
+      "types": [],
+      "kind": "public_api",
+      "plan": "Preserve as a backend capability, with a numerical check before enabling."
+    },
+    {
+      "id": "sigmoid_backward",
+      "functions": [
+        "ggml_sigmoid_back"
+      ],
+      "types": [],
+      "kind": "public_api",
+      "plan": "Use the native op when supported; compare gradients by backend."
+    },
+    {
+      "id": "sleep_operator",
+      "functions": [
+        "ggml_sleep"
+      ],
+      "types": [],
+      "kind": "diagnostics",
+      "plan": "Preserve as a diagnostics capability, not a generation operation."
+    },
+    {
+      "id": "graph_partial_schedule",
+      "functions": [
+        "ggml_backend_graph_compute_async_range",
+        "ggml_backend_sched_set_compute_callback"
+      ],
+      "types": [],
+      "kind": "engine_hook",
+      "plan": "Requires equivalent scheduling and callback semantics; do not substitute a differently scoped callback."
+    },
+    {
+      "id": "extension_registration",
+      "functions": [
+        "ggml_ext_dev_supports_native_op",
+        "ggml_ext_graph_delay",
+        "ggml_ext_op_attributes",
+        "ggml_ext_op_create",
+        "ggml_ext_op_get",
+        "ggml_ext_register_kernel",
+        "ggml_ext_register_kernel_ex",
+        "ggml_ext_register_op"
+      ],
+      "types": [],
+      "kind": "engine_hook",
+      "plan": "Requires a supported extension hook or equivalent external graph boundary. Do not add GGML internals or a second runtime."
+    },
+    {
+      "id": "graph_structure",
+      "functions": [
+        "ggml_graph_add_leaf",
+        "ggml_graph_cpy_mapped",
+        "ggml_graph_cpy_use_counts",
+        "ggml_graph_leaf",
+        "ggml_graph_n_leafs",
+        "ggml_graph_use_count"
+      ],
+      "types": [],
+      "kind": "engine_hook",
+      "plan": "Check Stable Diffusion.cpp compatibility helpers first; verify graph contents, mapping and liveness."
+    },
+    {
+      "id": "allocator_skipped_tensors",
+      "functions": [
+        "ggml_gallocr_set_skipped_tensors"
+      ],
+      "types": [],
+      "kind": "engine_hook",
+      "plan": "Requires equivalent allocator ownership and liveness semantics; no no-op shim."
+    },
+    {
+      "id": "fp8_e5m2",
+      "functions": [],
+      "types": [
+        "GGML_TYPE_F8_E5M2"
+      ],
+      "kind": "numeric_format",
+      "plan": "Distinguish native storage/compute from Stable Diffusion.cpp's documented load-time F16 conversion."
+    },
+    {
+      "id": "diffusion_int8_tensorwise_convrot",
+      "functions": [],
+      "types": [],
+      "kind": "engine_hook",
+      "plan": "Track the diffusion engine's fork-mode operations separately. The official upstream-GGML mode disables them; modern fork dispatch uses registered extension operations, not the old public names."
+    }
+  ],
+  "sources": {
+    "standalone": {
+      "repository": "https://github.com/ggml-org/ggml",
+      "revision": "bb877c0c51f38c52ee2d5e41d58e3d0c20f3fed4",
+      "subdir": "."
+    },
+    "llama": {
+      "repository": "https://github.com/ggml-org/llama.cpp",
+      "revision": "e1b9f46453a9145b8b932761af7451b52e0d0a08",
+      "subdir": "ggml",
+      "tree": "75185a4b1e47596188250dbed341f601783316c4"
+    },
+    "diffusion": {
+      "repository": "https://github.com/leejet/ggml",
+      "revision": "e9e6fe2c4c460eb7e6293c512acd6df777b4a7ac",
+      "subdir": ".",
+      "pinned_by": "leejet/stable-diffusion.cpp@a5b83a9be2c160807ed812b96329d028bfa8f4bc"
+    }
+  }
+}

@@ -86,59 +86,28 @@ async function loadScript(url) {
     return promiseSrc.promise
 }
 
-// This fork treats its core plugins as required application modules. Keep the
-// order explicit so every panel and hook exists before app configuration is
-// applied, instead of relying on optional directory discovery.
+// The application shell and its built-in settings, editor and device manager
+// are not optional plugins. Feature extensions load only after opt-in.
 const REQUIRED_UI_PLUGINS = [
     "/plugins/core/main_plugin/main.tab.plugin.js",
     "/plugins/core/ui_plugin/settings.tab.plugin.js",
-    "/plugins/core/loader_plugin/plugins.tab.plugin.js",
     "/plugins/core/image_plugin/native-device-routing.plugin.js",
-    "/plugins/core/ui_plugin/clear-vram.plugin.js",
-    "/plugins/core/controlnet_plugin/controlnet-architectures.plugin.js",
-    "/plugins/core/controlnet_plugin/controlnet-lllite.plugin.js",
-    "/plugins/core/controlnet_plugin/ip-adapter.plugin.js",
-    "/plugins/core/video_plugin/native-video.plugin.js",
-    "/plugins/core/video_plugin/gif.js",
-    "/plugins/core/video_plugin/mads-gifs-cpp.plugin.js",
-    "/plugins/core/image_plugin/native-image-tools.plugin.js",
-    "/plugins/core/image_plugin/sprite-gpt.plugin.js",
-    "/plugins/core/interpose_pugin/latent-interposer-encode.plugin.js",
-    "/plugins/core/interpose_pugin/latent-interposer-decode.plugin.js",
-    "/plugins/core/wdtagger_plugin/wd14-tagger.plugin.js",
-    "/plugins/core/image_plugin/post-generation-tools.plugin.js",
-    "/plugins/core/outpaint_plugin/OutpaintIt.plugin.js",
-    "/plugins/core/outpaint_plugin/outpaint-editor.plugin.js",
-    "/plugins/core/files_plugin/online-model-browser.plugin.js",
     "/plugins/core/draw_plugin/editor-page.plugin.js",
-    "/plugins/core/ui_plugin/Autoscroll.plugin.js",
-    "/plugins/core/lora_plugin/lora-prompt-parser.plugin.js",
-    "/plugins/core/files_plugin/model-tools.plugin.js",
-    "/plugins/core/training_plugin/training.tab.plugin.js",
-    "/plugins/core/files_plugin/fileparser.plugin.js",
-    "/plugins/core/perchance_plugin/perchance.plugin.js",
 ]
 
-// These modules own top-level navigation tabs and are safe to initialize
-// before the model inventory is available. Loading just this subset early
-// keeps every first-load tab visible while model-dependent plugins retain
-// their existing post-getModels() initialization order.
 const FIRST_LOAD_TAB_PLUGINS = new Set([
     "/plugins/core/main_plugin/main.tab.plugin.js",
     "/plugins/core/ui_plugin/settings.tab.plugin.js",
-    "/plugins/core/loader_plugin/plugins.tab.plugin.js",
-    "/plugins/core/files_plugin/online-model-browser.plugin.js",
     "/plugins/core/draw_plugin/editor-page.plugin.js",
-    "/plugins/core/files_plugin/model-tools.plugin.js",
-    "/plugins/core/training_plugin/training.tab.plugin.js",
-    "/plugins/core/perchance_plugin/perchance.plugin.js",
 ])
 
-const FIRST_LOAD_OPTIONAL_TAB_PLUGIN_IDS = new Set([
-    "perchance-image",
-    "perchance-text",
-    "storyteller",
-])
+const OPTIONAL_PLUGIN_DEPENDENCIES = {
+    "cpp-gifs": ["/plugins/core/video_plugin/gif.js"],
+    "perchance-image": ["/plugins/core/perchance_plugin/perchance.plugin.js"],
+    "perchance-text": ["/plugins/core/perchance_plugin/perchance.plugin.js"],
+    "perchance-gallery": ["/plugins/core/perchance_plugin/perchance.plugin.js"],
+}
+let optionalUIReady = false
 
 const FIRST_LOAD_TAB_ORDER = [
     "main",
@@ -154,7 +123,7 @@ const FIRST_LOAD_TAB_ORDER = [
 // Local legacy plugins are installed with the application but remain opt-in.
 // Most of them predate a plugin lifecycle API, so enabling is live while
 // disabling takes effect on the next page load.
-const OPTIONAL_UI_PLUGINS = window.LocalPluginPreferences.catalog.filter(plugin => plugin.id !== "perchance-gallery")
+const OPTIONAL_UI_PLUGINS = window.LocalPluginPreferences.catalog
 
 function getEnabledOptionalUIPluginIds() {
     return window.LocalPluginPreferences.getEnabled()
@@ -169,7 +138,8 @@ window.addEventListener("local-plugin-preferences-changed", () => {
 })
 
 async function loadOptionalUIPlugin(plugin) {
-    if (["image-modifiers", "perchance-gallery"].includes(plugin.id)) return
+    if (!plugin.path || !optionalUIReady || !enabledOptionalUIPluginIds.has(plugin.id)) return
+    if (plugin.id === "online-model-browser" && !onlineModelBrowserAllowed) return
     if (loadedOptionalUIPluginIds.has(plugin.id)) {
         updateOptionalUIPluginStatus(plugin.id, "loaded")
         return
@@ -181,15 +151,18 @@ async function loadOptionalUIPlugin(plugin) {
     const loadPromise = (async () => {
         updateOptionalUIPluginStatus(plugin.id, "loading…")
         try {
+            for (const dependency of OPTIONAL_PLUGIN_DEPENDENCIES[plugin.id] || []) await loadScript(dependency)
+            if (!enabledOptionalUIPluginIds.has(plugin.id)) return
             await loadScript(plugin.path)
             loadedOptionalUIPluginIds.add(plugin.id)
-            updateOptionalUIPluginStatus(plugin.id, "loaded")
+            updateOptionalUIPluginStatus(plugin.id, enabledOptionalUIPluginIds.has(plugin.id) ? "loaded" : "disabled after reload")
         } catch (error) {
             updateOptionalUIPluginStatus(plugin.id, "failed")
             console.error(`Optional plugin ${plugin.name} failed to load`, error)
             if (typeof showToast === "function") showToast(`${plugin.name} failed to load: ${error.message}`, 7000, true)
         } finally {
             optionalUIPluginLoadPromises.delete(plugin.id)
+            syncMasterPluginSetting()
         }
     })()
     optionalUIPluginLoadPromises.set(plugin.id, loadPromise)
@@ -237,6 +210,7 @@ function renderOptionalUIPluginSettings(options = {}) {
         ...options,
         onChange: setOptionalUIPluginEnabled,
         getStatus(plugin, enabled) {
+            if (plugin.id === "online-model-browser" && !onlineModelBrowserAllowed) return "developer or admin only"
             if (loadedOptionalUIPluginIds.has(plugin.id)) return enabled ? "loaded" : "disabled after reload"
             return enabled ? "enabled" : "disabled"
         },
@@ -281,12 +255,43 @@ function createLocalPluginManagerTab() {
     })
 }
 
+function syncMasterPluginSetting() {
+    const enabled = window.LocalPluginPreferences.isMasterEnabled()
+    const toggle = document.getElementById("enable-optional-ui-plugins")
+    if (toggle) toggle.checked = enabled
+    if (enabled) createLocalPluginManagerTab()
+    const tab = document.getElementById("tab-plugin")
+    const page = document.getElementById("tab-content-plugin")
+    if (!enabled && tab?.classList.contains("active")) selectTab("tab-settings")
+    if (tab) tab.hidden = !enabled
+    if (page) page.hidden = !enabled
+    const note = document.getElementById("optional-plugins-reload")
+    if (note) note.hidden = enabled || (loadedOptionalUIPluginIds.size === 0 && optionalUIPluginLoadPromises.size === 0)
+}
+
+function initPluginSettings() {
+    const toggle = document.getElementById("enable-optional-ui-plugins")
+    if (!toggle || toggle.dataset.bound) return
+    toggle.dataset.bound = "true"
+    toggle.addEventListener("change", () => {
+        const status = document.getElementById("optional-plugins-error")
+        status.textContent = ""
+        try { window.LocalPluginPreferences.setMasterEnabled(toggle.checked) }
+        catch {
+            syncMasterPluginSetting()
+            status.textContent = "Could not save the plugin setting in this browser."
+        }
+    })
+    window.addEventListener("local-plugin-preferences-changed", () => {
+        const before = document.getElementById("tab-plugin")?.hidden !== false
+        syncMasterPluginSetting()
+        if (before && window.LocalPluginPreferences.isMasterEnabled() && optionalUIReady) void loadEnabledOptionalUIPlugins()
+    })
+    syncMasterPluginSetting()
+}
+
 function expectedFirstLoadTabIds() {
-    const expected = FIRST_LOAD_TAB_ORDER.filter((id) => (
-        (id !== "civitai" || onlineModelBrowserAllowed) && (id !== "perchance-gallery" || enabledOptionalUIPluginIds.has("perchance-gallery"))
-    ))
-    if (enabledOptionalUIPluginIds.has("storyteller")) expected.push("storyteller")
-    return expected
+    return ["main", "settings", "image-editor-page"]
 }
 
 function stabilizeFirstLoadTabOrder() {
@@ -327,8 +332,7 @@ function waitForFirstLoadTabs(timeoutMs = 10_000) {
         }
         const check = () => {
             const ready = expected.every((id) => document.getElementById(`tab-${id}`))
-            const editorTab = document.getElementById("tab-image-editor-page")
-            if (ready && editorTab?.dataset.swappedWithGallery === "true") finish()
+            if (ready) finish()
         }
         observer = new MutationObserver(check)
         observer.observe(tabContainer, { childList: true })
@@ -356,11 +360,7 @@ async function loadFirstLoadUITabs() {
                 await loadScript(plugin)
             }
         }
-        for (const plugin of OPTIONAL_UI_PLUGINS) {
-            if (FIRST_LOAD_OPTIONAL_TAB_PLUGIN_IDS.has(plugin.id) && enabledOptionalUIPluginIds.has(plugin.id)) {
-                await loadOptionalUIPlugin(plugin)
-            }
-        }
+        initPluginSettings()
         await waitForFirstLoadTabs()
     } finally {
         revealFirstLoadTabs()
@@ -371,7 +371,9 @@ async function loadRequiredUIPlugins() {
     for (const plugin of REQUIRED_UI_PLUGINS) {
         await loadScript(plugin)
     }
+    optionalUIReady = true
     await loadEnabledOptionalUIPlugins()
+    syncMasterPluginSetting()
 }
 
 

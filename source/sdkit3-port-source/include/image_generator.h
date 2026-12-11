@@ -19,6 +19,7 @@ struct ServerParams;
 
 struct ImageGenerationParams {
     std::string backend;
+    std::string params_backend;
     std::string prompt;
     std::string negative_prompt;
     std::vector<std::string> lora_paths;
@@ -94,6 +95,7 @@ struct VideoGenerationParams {
     std::string audio_vae_path;
     std::string embeddings_connectors_path;
     std::string backend;
+    std::string params_backend;
     std::string prompt;
     std::string negative_prompt;
     std::vector<std::string> lora_paths;
@@ -205,6 +207,7 @@ class ImageGenerator {
                            sd_vae_format_t latent_interposer_vae_format = SD_VAE_FORMAT_AUTO,
                            bool native_video_request = false,
                            const std::string& request_compute_backend = "",
+                           const std::string& request_params_backend = "",
                            const std::string& audio_vae_path = "",
                            const std::string& embeddings_connectors_path = "",
                            const std::string& load_task_id = "",

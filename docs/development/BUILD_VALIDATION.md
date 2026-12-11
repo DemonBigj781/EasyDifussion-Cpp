@@ -1,0 +1,30 @@
+# Build and validation evidence
+The original upstream Stable Diffusion.cpp snapshot with its pinned GGML 0.19.0 built successfully on Xavier CPU. This was a diagnostic control, not the existing consolidated EasyDiffusion engine or the new unified middleware. Initial GGML-only constructor link failed on engine-private logging/backend/graph symbols. External CMake library build initially failed on ggml/src/ggml-impl.h; build-directory compatibility symlink fixed it. Original engine static library and vae_probe linked successfully; standalone constructor/destructor probe exited 0. That constructor-only test did not load weights or run encode/decode. A later, separate baseline probe loaded 248 SD1 VAE tensors from the existing safetensors file and encoded and decoded a 64×64 synthetic image on CPU. This does not validate the modern provider or generation pipeline.
+In the initial shared experiment, pristine standalone GGML 1.1.1 compiled, but the engine revisions used for that experiment failed on API differences. Do not substitute precision hints or quantization types without semantic validation. Compare API history, choose compatible pristine revision or adapter translation; no upstream patches. Ensure GGML_MAX_NAME and ABI settings match across all targets (original standalone GGML build and constructor flags need review).
+
+## Exact observed errors
+~~~
+/mnt/xavier-ssd/build/ed-migration/ed-engine-audit/stable-diffusion.cpp-6b3edaaf32cc19e5bb2d819c788bd557eddc8eba/src/core/ggml_extend.hpp:1024:13: error: ‘ggml_mul_mat_set_prec’ was not declared in this scope; did you mean ‘ggml_mul_mat_set_hint’?
+/mnt/xavier-ssd/build/ed-migration/ed-engine-audit/stable-diffusion.cpp-6b3edaaf32cc19e5bb2d819c788bd557eddc8eba/src/core/ggml_extend.hpp:1030:13: error: ‘ggml_mul_mat_set_prec’ was not declared in this scope; did you mean ‘ggml_mul_mat_set_hint’?
+/mnt/xavier-ssd/build/ed-migration/ed-engine-audit/stable-diffusion.cpp-6b3edaaf32cc19e5bb2d819c788bd557eddc8eba/src/core/ggml_extend.hpp:1059:23: error: ‘ggml_mul_mat_i8_tensorwise’ was not declared in this scope; did you mean ‘ggml_ext_linear_i8_tensorwise’?
+/mnt/xavier-ssd/build/ed-migration/ed-engine-audit/stable-diffusion.cpp-6b3edaaf32cc19e5bb2d819c788bd557eddc8eba/src/core/ggml_extend.hpp:1062:13: error: ‘ggml_mul_mat_i8_tensorwise’ was not declared in this scope; did you mean ‘ggml_ext_linear_i8_tensorwise’?
+/mnt/xavier-ssd/build/ed-migration/ed-engine-audit/stable-diffusion.cpp-6b3edaaf32cc19e5bb2d819c788bd557eddc8eba/src/core/ggml_extend.hpp:1201:9: error: ‘ggml_mul_mat_set_prec’ was not declared in this scope; did you mean ‘ggml_mul_mat_set_hint’?
+/mnt/xavier-ssd/build/ed-migration/ed-engine-audit/stable-diffusion.cpp-6b3edaaf32cc19e5bb2d819c788bd557eddc8eba/src/core/ggml_extend.hpp:1428:9: error: ‘ggml_flash_attn_ext_set_prec’ was not declared in this scope; did you mean ‘ggml_flash_attn_ext_get_prec’?
+/mnt/xavier-ssd/build/ed-migration/ed-engine-audit/stable-diffusion.cpp-6b3edaaf32cc19e5bb2d819c788bd557eddc8eba/src/core/ggml_extend.hpp:1468:9: error: ‘ggml_mul_mat_set_prec’ was not declared in this scope; did you mean ‘ggml_mul_mat_set_hint’?
+/mnt/xavier-ssd/build/ed-migration/ed-engine-audit/stable-diffusion.cpp-6b3edaaf32cc19e5bb2d819c788bd557eddc8eba/src/core/ggml_extend.hpp:3472:56: error: ‘GGML_TYPE_F8_E5M2’ was not declared in this scope; did you mean ‘GGML_TYPE_F8_E4M3’?
+/mnt/xavier-ssd/build/ed-migration/ed-engine-audit/stable-diffusion.cpp-6b3edaaf32cc19e5bb2d819c788bd557eddc8eba/src/core/ggml_extend.hpp:3477:21: error: ‘ggml_mul_mat_set_prec’ was not declared in this scope; did you mean ‘ggml_mul_mat_set_hint’?
+/mnt/xavier-ssd/build/ed-migration/ed-engine-audit/stable-diffusion.cpp-6b3edaaf32cc19e5bb2d819c788bd557eddc8eba/src/core/ggml_extend.hpp:3506:25: error: ‘ggml_quantize_i8_convrot’ was not declared in this scope; did you mean ‘ggml_quantize_init’?
+/home/USER/projects/EasyDifussion-Cpp/source/llama.cpp/src/llama-graph.cpp:1877:13: error: ‘ggml_mul_mat_set_prec’ was not declared in this scope; did you mean ‘ggml_mul_mat_set_hint’?
+/home/USER/projects/EasyDifussion-Cpp/source/llama.cpp/src/llama-graph.cpp:1975:13: error: ‘ggml_mul_mat_set_prec’ was not declared in this scope; did you mean ‘ggml_mul_mat_set_hint’?
+/home/USER/projects/EasyDifussion-Cpp/source/llama.cpp/src/llama-graph.cpp:2586:9: error: ‘ggml_flash_attn_ext_set_prec’ was not declared in this scope; did you mean ‘ggml_flash_attn_ext_get_prec’?
+/home/USER/projects/EasyDifussion-Cpp/source/llama.cpp/src/llama-graph.cpp:2612:9: error: ‘ggml_mul_mat_set_prec’ was not declared in this scope; did you mean ‘ggml_mul_mat_set_hint’?
+/home/USER/projects/EasyDifussion-Cpp/source/llama.cpp/src/llama-graph.cpp:2845:13: error: ‘ggml_mul_mat_set_prec’ was not declared in this scope; did you mean ‘ggml_mul_mat_set_hint’?
+/home/USER/projects/EasyDifussion-Cpp/source/llama.cpp/src/llama-graph.cpp:2932:13: error: ‘ggml_mul_mat_set_prec’ was not declared in this scope; did you mean ‘ggml_mul_mat_set_hint’?
+~~~
+
+## Reproduction
+Workspace /mnt/xavier-ssd/build/ed-migration/vae-probe. Inspect engine-status/shared-status and corresponding build logs. Original project/CMakeLists.txt and construct.cpp are in workspace; engine-build/vae_probe is the constructor executable. Shared build uses source/middleware/CMakeLists.txt and shared-build. CPU only, no production replacement.
+Adapter tests: cd /mnt/xavier-ssd/build/ed-migration/engine-test-project/build && ctest --output-on-failure (last 11/11).
+Provider tests: cd source/middleware && PYTHONDONTWRITEBYTECODE=1 python3 test_providers.py (8/8).
+Identity tests: cd source/sdkit3-port-source/native_extensions/engine/catalog && python3 test_vae_identity.py (9/9).
+VAE request contract 9 checks and offline relocation collision/traversal checks passed historically as inline Python tests; persist as regression files later. Node22 syntax and Python compilation passed for edited files; no browser, authenticated HTTP integration or end-to-end generation validation.

@@ -4,13 +4,12 @@
     if (window.LocalPluginPreferences) return
 
     const storageKey = "easy-diffusion-enabled-local-plugins-v1"
-    const defaultsVersionKey = "easy-diffusion-local-plugin-defaults-version"
-    const defaultsVersion = 9
+    const masterKey = "easy-diffusion-optional-plugins-enabled"
     const catalog = Object.freeze([
-        { id: "image-modifiers", name: "Image Modifiers (show/hide)", defaultEnabled: true, addedInDefaultsVersion: 3, port: "native" },
-        { id: "perchance-image", name: "Perchance image", path: "/plugins/core/perchance_plugin/perchance-image.plugin.js", defaultEnabled: true, addedInDefaultsVersion: 2, port: "native" },
-        { id: "perchance-text", name: "Perchance text", path: "/plugins/core/perchance_plugin/perchance-text.plugin.js", defaultEnabled: true, addedInDefaultsVersion: 2, port: "native" },
-        { id: "perchance-gallery", name: "Perchance gallery", path: "/plugins/core/perchance_plugin/perchance-gallery.tab.plugin.js", defaultEnabled: true, addedInDefaultsVersion: 2, port: "native" },
+        { id: "image-modifiers", name: "Image Modifiers (show/hide)", port: "native" },
+        { id: "perchance-image", name: "Perchance image", path: "/plugins/core/perchance_plugin/perchance-image.plugin.js", port: "native" },
+        { id: "perchance-text", name: "Perchance text", path: "/plugins/core/perchance_plugin/perchance-text.plugin.js", port: "native" },
+        { id: "perchance-gallery", name: "Perchance gallery", path: "/plugins/core/perchance_plugin/perchance-gallery.tab.plugin.js", port: "native" },
         { id: "accessibility-improvements", name: "Accessibility improvements", path: "/plugins/core/ui_plugin/accessibility-improvements.plugin.js", port: "native" },
         { id: "animate", name: "Animate", path: "/plugins/core/animate_plugin/animate.plugin.js", port: "native" },
         { id: "daily-folders", name: "Daily output folders", path: "/plugins/core/ui_plugin/daily-folders.plugin.js", port: "native" },
@@ -32,17 +31,37 @@
         { id: "storyteller", name: "Storyteller tab", path: "/plugins/core/prompt_plugin/storyteller.plugin.js", port: "native" },
         { id: "template-manager", name: "Template manager", path: "/plugins/core/prompt_plugin/template-manager.plugin.js", port: "native" },
         { id: "toggle-spellcheck", name: "Browser spellcheck toggle", path: "/plugins/core/prompt_plugin/toggle-spellcheck.plugin.js", port: "native" },
-        { id: "local-storage-manager", name: "LocalStorage Manager", path: "/plugins/core/localstorage_plugin/stig-localstorage.plugin.js", defaultEnabled: true, addedInDefaultsVersion: 4, port: "native" },
-        { id: "inpainting-enhancements", name: "Inpainting enhancements", path: "/plugins/core/inpaint_plugin/inpainting.plugin.js", defaultEnabled: true, addedInDefaultsVersion: 6, port: "native" },
-        { id: "ai-image-critic", name: "AI Image Critic", path: "/plugins/core/image_plugin/ai-image-critic.plugin.js", defaultEnabled: true, addedInDefaultsVersion: 7, port: "native" },
-        { id: "make-very-similar", name: "Make Very Similar", path: "/plugins/core/image_plugin/make-very-similar.plugin.js", defaultEnabled: true, addedInDefaultsVersion: 7, port: "native" },
-        { id: "modifier-drag-drop", name: "Modifier drag and drop", path: "/plugins/core/modifiers_plugin/Modifiers-dnd.plugin.js", defaultEnabled: true, addedInDefaultsVersion: 8, port: "native" },
-        { id: "modifier-mouse-wheel", name: "Modifier mouse wheel", path: "/plugins/core/modifiers_plugin/Modifiers-wheel.plugin.js", defaultEnabled: true, addedInDefaultsVersion: 8, port: "native" },
-        { id: "modifier-toggle", name: "Modifier active/inactive toggle", path: "/plugins/core/modifiers_plugin/modifiers-toggle.plugin.js", defaultEnabled: true, addedInDefaultsVersion: 8, port: "native" },
-        { id: "pure-noise-image", name: "Pure Noise Image", path: "/plugins/core/image_plugin/pre-noised-image.plugin.js", defaultEnabled: true, addedInDefaultsVersion: 5, port: "native" },
-        { id: "stig-relocate-modifiers", name: "Stig relocate image modifiers", path: "/plugins/core/modifiers_plugin/stig-relocateModifiers.plugin.js", defaultEnabled: true, addedInDefaultsVersion: 8, port: "native" },
-        { id: "custom-modifiers", name: "Custom modifiers", path: "/plugins/core/modifiers_plugin/custom-modifiers.plugin.js", defaultEnabled: true, addedInDefaultsVersion: 8, port: "native" },
-        { id: "tipo-prompt-generator", name: "TIPO Prompt Generator", path: "/plugins/core/tipo_plugin/tipo.plugin.js", defaultEnabled: true, addedInDefaultsVersion: 9, port: "native" },
+        { id: "local-storage-manager", name: "LocalStorage Manager", path: "/plugins/core/localstorage_plugin/stig-localstorage.plugin.js", port: "native" },
+        { id: "inpainting-enhancements", name: "Inpainting enhancements", path: "/plugins/core/inpaint_plugin/inpainting.plugin.js", port: "native" },
+        { id: "ai-image-critic", name: "AI Image Critic", path: "/plugins/core/image_plugin/ai-image-critic.plugin.js", port: "native" },
+        { id: "make-very-similar", name: "Make Very Similar", path: "/plugins/core/image_plugin/make-very-similar.plugin.js", port: "native" },
+        { id: "modifier-drag-drop", name: "Modifier drag and drop", path: "/plugins/core/modifiers_plugin/Modifiers-dnd.plugin.js", port: "native" },
+        { id: "modifier-mouse-wheel", name: "Modifier mouse wheel", path: "/plugins/core/modifiers_plugin/Modifiers-wheel.plugin.js", port: "native" },
+        { id: "modifier-toggle", name: "Modifier active/inactive toggle", path: "/plugins/core/modifiers_plugin/modifiers-toggle.plugin.js", port: "native" },
+        { id: "pure-noise-image", name: "Pure Noise Image", path: "/plugins/core/image_plugin/pre-noised-image.plugin.js", port: "native" },
+        { id: "stig-relocate-modifiers", name: "Stig relocate image modifiers", path: "/plugins/core/modifiers_plugin/stig-relocateModifiers.plugin.js", port: "native" },
+        { id: "custom-modifiers", name: "Custom modifiers", path: "/plugins/core/modifiers_plugin/custom-modifiers.plugin.js", port: "native" },
+        { id: "tipo-prompt-generator", name: "TIPO Prompt Generator", path: "/plugins/core/tipo_plugin/tipo.plugin.js", port: "native" },
+        { id: "clear-vram", name: "Clear VRAM", path: "/plugins/core/ui_plugin/clear-vram.plugin.js", port: "native" },
+        { id: "controlnet-architectures", name: "Automatic Uni-ControlNet / ControlNet Union", path: "/plugins/core/controlnet_plugin/controlnet-architectures.plugin.js", port: "native" },
+        { id: "controlnet-lllite", name: "ControlNet-LLLite", path: "/plugins/core/controlnet_plugin/controlnet-lllite.plugin.js", port: "native" },
+        { id: "ip-adapter", name: "IP-Adapter", path: "/plugins/core/controlnet_plugin/ip-adapter.plugin.js", port: "native" },
+        { id: "native-video", name: "Native Video", path: "/plugins/core/video_plugin/native-video.plugin.js", port: "native" },
+        { id: "cpp-gifs", name: "Generation-progress GIF", path: "/plugins/core/video_plugin/mads-gifs-cpp.plugin.js", port: "native" },
+        { id: "native-image-tools", name: "Native image tools", path: "/plugins/core/image_plugin/native-image-tools.plugin.js", port: "native" },
+        { id: "sprite-gpt", name: "SpriteGPT", path: "/plugins/core/image_plugin/sprite-gpt.plugin.js", port: "native" },
+        { id: "latent-interposer-encode", name: "Encode latent interposer", path: "/plugins/core/interpose_pugin/latent-interposer-encode.plugin.js", port: "native" },
+        { id: "latent-interposer-decode", name: "Decode latent interposer", path: "/plugins/core/interpose_pugin/latent-interposer-decode.plugin.js", port: "native" },
+        { id: "wd14-tagger", name: "WD14 Tagger", path: "/plugins/core/wdtagger_plugin/wd14-tagger.plugin.js", port: "native" },
+        { id: "post-generation-tools", name: "Post-generation tools", path: "/plugins/core/image_plugin/post-generation-tools.plugin.js", port: "native" },
+        { id: "outpaint-tools", name: "Outpainting tools", path: "/plugins/core/outpaint_plugin/OutpaintIt.plugin.js", port: "native" },
+        { id: "outpaint-editor", name: "Asymmetric outpainting editor", path: "/plugins/core/outpaint_plugin/outpaint-editor.plugin.js", port: "native" },
+        { id: "online-model-browser", name: "Online model browser", path: "/plugins/core/files_plugin/online-model-browser.plugin.js", port: "native" },
+        { id: "auto-scroll", name: "Automatic scrolling", path: "/plugins/core/ui_plugin/Autoscroll.plugin.js", port: "native" },
+        { id: "lora-prompt-parser", name: "LoRA prompt parser", path: "/plugins/core/lora_plugin/lora-prompt-parser.plugin.js", port: "native" },
+        { id: "model-tools", name: "Model tools", path: "/plugins/core/files_plugin/model-tools.plugin.js", port: "native" },
+        { id: "training", name: "Training", path: "/plugins/core/training_plugin/training.tab.plugin.js", port: "native" },
+        { id: "file-parser", name: "File parser", path: "/plugins/core/files_plugin/fileparser.plugin.js", port: "native" },
     ])
     const knownIds = new Set(catalog.map(plugin => plugin.id))
     let controlInstance = 0
@@ -55,27 +74,26 @@
     `
     document.head.append(visibilityStyle)
 
-    function getEnabled() {
-        const defaults = new Set(catalog.filter(plugin => plugin.defaultEnabled).map(plugin => plugin.id))
+    function isMasterEnabled() {
+        try { return localStorage.getItem(masterKey) === "1" }
+        catch { return false }
+    }
+    function getSelected() {
         try {
             const saved = JSON.parse(localStorage.getItem(storageKey))
-            if (Array.isArray(saved)) {
-                const enabled = new Set(saved.filter(id => knownIds.has(id)))
-                const version = Number.parseInt(localStorage.getItem(defaultsVersionKey) || "0", 10)
-                if (version < defaultsVersion) {
-                    catalog.forEach(plugin => {
-                        if (plugin.defaultEnabled && Number(plugin.addedInDefaultsVersion || 0) > version) enabled.add(plugin.id)
-                    })
-                    localStorage.setItem(storageKey, JSON.stringify([...enabled]))
-                    localStorage.setItem(defaultsVersionKey, String(defaultsVersion))
-                }
-                return enabled
-            }
-            localStorage.setItem(defaultsVersionKey, String(defaultsVersion))
+            return new Set(Array.isArray(saved) ? saved.filter(id => knownIds.has(id)) : [])
         } catch (error) {
             console.warn("Could not read optional-plugin preferences", error)
+            return new Set()
         }
-        return defaults
+    }
+    function getEnabled() {
+        return isMasterEnabled() ? getSelected() : new Set()
+    }
+    function setMasterEnabled(enabled) {
+        if (typeof enabled !== "boolean") throw new TypeError("Plugin state must be a boolean")
+        localStorage.setItem(masterKey, enabled ? "1" : "0")
+        notify()
     }
 
     function refreshControls() {
@@ -108,7 +126,7 @@
     function setEnabled(id, enabled) {
         if (!knownIds.has(id)) throw new Error(`Unknown plugin: ${id}`)
         if (typeof enabled !== "boolean") throw new TypeError("Plugin state must be a boolean")
-        const ids = getEnabled()
+        const ids = getSelected()
         if (enabled) ids.add(id)
         else ids.delete(id)
         return saveEnabled(ids)
@@ -162,9 +180,9 @@
         return container
     }
     window.addEventListener("storage", event => {
-        if (event.key === storageKey || event.key === defaultsVersionKey || event.key === null) notify()
+        if (event.key === storageKey || event.key === masterKey || event.key === null) notify()
     })
-    window.LocalPluginPreferences = Object.freeze({catalog, storageKey, defaultsVersionKey, defaultsVersion,
+    window.LocalPluginPreferences = Object.freeze({catalog, storageKey, masterKey, isMasterEnabled, setMasterEnabled, getSelected,
         getEnabled, saveEnabled, setEnabled, isEnabled: id => getEnabled().has(id), renderControls, refreshControls})
     refreshControls()
 })()

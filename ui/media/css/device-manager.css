@@ -1,0 +1,168 @@
+.device-manager-panel {
+    text-align: start;
+    container-type: inline-size;
+}
+
+.device-manager-panel > h3 {
+    margin-block: 1.2rem .45rem;
+}
+
+.device-manager-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    align-items: stretch;
+    gap: .45rem;
+}
+
+.device-manager-card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: .3rem;
+    min-width: 0;
+    padding: .42rem .48rem;
+    border: 1px solid var(--background-color3, #555);
+    border-radius: .4rem;
+    text-align: start;
+}
+
+.device-manager-card > span {
+    font-size: .87rem;
+    font-weight: 600;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.device-manager-card > select {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+}
+
+.device-manager-grid + .device-manager-grid {
+    margin-top: .55rem;
+}
+
+#device-profile-notice:empty {
+    display: none;
+}
+
+#device-profile-controls {
+    margin-top: .6rem;
+}
+
+.device-manager-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.device-manager-assignments-divider,
+#device-profile-controls {
+    margin-top: .7rem;
+    padding-top: .7rem;
+    border-top: 1px solid var(--text-color-secondary, #777);
+}
+
+@media (max-width: 440px) {
+    .device-manager-filters {
+        gap: .3rem;
+    }
+
+    .device-manager-filters > .device-manager-card {
+        padding-inline: .3rem;
+    }
+
+    .device-manager-filters > .device-manager-card > select {
+        font-size: .78rem;
+    }
+}
+
+.device-manager-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    text-align: start;
+    font-size: .88rem;
+}
+
+.device-manager-table > thead > tr > th,
+.device-manager-table > tbody > tr > td,
+.device-manager-table > tbody > tr > th {
+    padding: .4rem .48rem;
+    vertical-align: middle;
+    border: 1px solid var(--background-color3, #555);
+    overflow-wrap: anywhere;
+}
+
+.device-manager-table > thead > tr > th {
+    background: var(--background-color2, #292a2d);
+    text-align: start;
+}
+
+.device-manager-table label {
+    display: block;
+    font-weight: 600;
+}
+
+.device-manager-table small {
+    display: block;
+    font-weight: 400;
+    line-height: 1.2;
+    margin-top: .15rem;
+}
+
+.device-manager-table select {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+}
+
+.device-manager-table-title {
+    margin: .15rem 0 .35rem;
+}
+
+.device-manager-placement[hidden] {
+    display: none !important;
+}
+
+.device-manager-assignment-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .75rem;
+    align-items: start;
+}
+
+.device-manager-assignment-grid > * {
+    min-width: 0;
+}
+
+@container (min-width: 760px) {
+    .device-manager-assignment-grid.device-manager-split {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .device-manager-split > .device-manager-other {
+        grid-column: 1 / -1;
+    }
+}
+
+.device-manager-advanced-setting {
+    margin-block: .75rem;
+    text-align: start;
+}
+
+.device-manager-advanced-setting > small {
+    display: block;
+    margin-block-start: .25rem;
+}
+
+.device-manager-section-note {
+    margin: .28rem 0 .5rem;
+    font-size: .85rem;
+    line-height: 1.35;
+}

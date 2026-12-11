@@ -1,0 +1,25 @@
+{
+  "options": {
+    "sd_model_checkpoint": "dreamshaper-unet-f16.gguf",
+    "forge_additional_modules": [
+      "${DREAMSHAPER_CLIP_L_WEIGHTS}",
+      "${DREAMSHAPER_VAE_WEIGHTS}"
+    ]
+  },
+  "request": {
+    "prompt": "a red ball rolling across a green meadow",
+    "width": 256,
+    "height": 256,
+    "steps": 20,
+    "video_frames": 4,
+    "fps": 8,
+    "seed": 42,
+    "cfg_scale": 7,
+    "sampler_name": "euler",
+    "scheduler": "discrete",
+    "cache": {
+      "mode": "disabled"
+    },
+    "motion_module_path": "${ANIMATEDIFF_V2_WEIGHTS}"
+  }
+}

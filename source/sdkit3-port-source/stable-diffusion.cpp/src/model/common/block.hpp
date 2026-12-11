@@ -3,6 +3,7 @@
 
 #include "core/ggml_extend.hpp"
 #include "core/util.h"
+#include "runtime/token-merge.hpp"
 #include "ggml-backend.h"
 
 class DownSampleBlock : public GGMLBlock {

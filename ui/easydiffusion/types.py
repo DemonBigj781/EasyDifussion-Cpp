@@ -7,6 +7,7 @@ class GenerateImageRequest(BaseModel):
     tome_ratio: float = 0.0
     negative_guidance_min_sigma: float = 0.0
     backend_assignment: str = ""
+    params_backend_assignment: str = ""
     prompt: str = ""
     negative_prompt: str = ""
     hidden_positive_prompt: str = ""
@@ -86,6 +87,7 @@ class VideoGenerationRequest(BaseModel):
     latent_interposer_encode_model: Optional[str] = None
     latent_interposer_decode_model: Optional[str] = None
     backend_assignment: str = ""
+    params_backend_assignment: str = ""
     prompt: str = ""
     negative_prompt: str = ""
     seed: int = 42
@@ -151,6 +153,8 @@ class RenderTaskData(TaskData):
     latent_upscaler_steps: int = 10
     use_stable_diffusion_model: Union[str, List[str]] = "sd-v1-4"
     use_vae_model: Union[str, List[str]] = None
+    vae_decode_mode: str = "match"
+    use_vae_decode_model: str = None
     use_text_encoder_model: Union[str, List[str]] = None
     use_hypernetwork_model: Union[str, List[str]] = None
     use_lora_model: Union[str, List[str]] = None

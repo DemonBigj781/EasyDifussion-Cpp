@@ -213,6 +213,9 @@ set_target_properties(ggml-base PROPERTIES
     SOVERSION ${GGML_VERSION_MAJOR}
 )
 
+# EasyDiffusion extension bridge; keep upstream changes limited to lifecycle hooks.
+add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../../../native_extensions" "${CMAKE_CURRENT_BINARY_DIR}/ed-native-extensions")
+target_link_libraries(ggml-base PRIVATE ed-native-extensions)
 target_include_directories(ggml-base PRIVATE .)
 if (GGML_BACKEND_DL)
     target_compile_definitions(ggml-base PUBLIC GGML_BACKEND_DL)

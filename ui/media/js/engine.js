@@ -423,6 +423,16 @@
             return this.#exception
         }
         async abort(exception) {
+            if (this._encryptedController && this.isPending) {
+                this._encryptedController.abort()
+                try {
+                    if (this._encryptedGeneration) await window.EncryptedRender.cancel(this._encryptedGeneration)
+                } finally {
+                    task_queue.delete(this)
+                    if (this.isPending) this._setStatus(exception ? TaskStatus.failed : TaskStatus.stopped)
+                }
+                return
+            }
             if (this.isCompleted || this.isStopped || this.hasFailed) {
                 return
             }
@@ -830,6 +840,8 @@
         use_face_correction: "string",
         use_upscale: "string",
         use_vae_model: "string",
+        vae_decode_mode: "string",
+        use_vae_decode_model: "string",
         use_hypernetwork_model: "string",
         hypernetwork_strength: "number",
         output_lossless: "boolean",
@@ -958,6 +970,50 @@
             return jsonResponse
         }
 
+        async _startEncrypted(progressCallback, mode) {
+            this._encryptedController = new AbortController()
+            const signal = this._encryptedController.signal
+            const result = []
+            try {
+                this._setStatus(TaskStatus.waiting)
+                await progressCallback?.call(this, {})
+                const count = Math.max(1, Number(this._reqBody.num_outputs) || 1)
+                for (let i = 0; i < count; i++) {
+                    signal.throwIfAborted()
+                    const seed = (Number(this._reqBody.seed) + i) % 2 ** 32
+                    const requestKey = window.EncryptedRender.key()
+                    const params = {...this._reqBody, seed, num_outputs: 1, stream_image_progress: false}
+                    const wrapped = mode.account
+                        ? await window.EncryptedRender.wrap(await window.AnonymousGallery.vaultKey(mode.account), requestKey)
+                        : undefined
+                    const generation = await window.EncryptedRender.submit(params, requestKey, signal, wrapped)
+                    this._encryptedGeneration = generation
+                    this._setStatus(TaskStatus.processing)
+                    await progressCallback?.call(this, {})
+                    const sealed = await window.EncryptedRender.poll(generation, signal)
+                    signal.throwIfAborted()
+                    const blob = await window.EncryptedRender.decrypt(generation, requestKey, sealed)
+                    if (await window.AnonymousGallery?.captureEncrypted(generation, requestKey, blob, params, mode.account)) {
+                        try {
+                            await window.EncryptedRender.received(generation)
+                        } catch (_) {
+                            // A failed receipt does not invalidate a locally saved image; the server fallback expires.
+                        }
+                    }
+                    result.push({data: await window.EncryptedRender.asDataURL(blob), seed, encrypted_local: true})
+                    this._encryptedGeneration = undefined
+                }
+                this.result = {status: "succeeded", output: result}
+                this._setStatus(TaskStatus.completed)
+                return this.result
+            } catch (error) {
+                if (signal.aborted) return false
+                if (this.isPending) this._setStatus(TaskStatus.failed)
+                await progressCallback?.call(this, {detail: error.message})
+                throw error
+            }
+        }
+
         enqueue(progressCallback) {
             return Task.enqueueNew(this, RenderTask, progressCallback)
         }
@@ -972,6 +1028,11 @@
             this._setStatus(TaskStatus.pending)
             progressCallback?.call(this, { reqBody: this._reqBody })
             Object.freeze(this._reqBody)
+
+            const encryptedMode = yield window.EncryptedRender.enabled()
+            if (encryptedMode) {
+                return yield this._startEncrypted(progressCallback, encryptedMode)
+            }
 
             // Post task request to backend
             let renderRequest = undefined

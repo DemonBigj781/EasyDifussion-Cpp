@@ -40,14 +40,13 @@ class TestBundledUIPluginIntegration(unittest.TestCase):
         self.assertIn("createLocalPluginManagerTab()", plugin_tab)
         self.assertIn("loader_plugin/plugins.tab.plugin.html", self.loader)
 
-    def test_gif_dependencies_load_in_order_as_required_assets(self):
-        gif_library = '"/plugins/core/video_plugin/gif.js"'
-        gif_plugin = '"/plugins/core/video_plugin/mads-gifs-cpp.plugin.js"'
-        self.assertIn(gif_library, self.loader)
-        self.assertIn(gif_plugin, self.loader)
-        self.assertLess(self.loader.index(gif_library), self.loader.index(gif_plugin))
-        optional_source = self.preferences.split("const catalog", 1)[1].split("])", 1)[0]
-        self.assertNotIn('id: "cpp-gifs"', optional_source)
+    def test_gif_dependencies_load_in_order_when_opted_in(self):
+        self.assertIn('"cpp-gifs": ["/plugins/core/video_plugin/gif.js"]', self.loader)
+        self.assertIn('id: "cpp-gifs"', self.preferences)
+        self.assertIn('path: "/plugins/core/video_plugin/mads-gifs-cpp.plugin.js"', self.preferences)
+        required = self.loader.split("const REQUIRED_UI_PLUGINS", 1)[1].split("]", 1)[0]
+        self.assertNotIn("gif.js", required)
+        self.assertNotIn("mads-gifs-cpp.plugin.js", required)
         plugin = (self.plugin_root / "video_plugin" / "mads-gifs-cpp.plugin.js").read_text(encoding="utf-8")
         library = (self.plugin_root / "video_plugin" / "gif.js").read_text(encoding="utf-8")
         self.assertIn('workerScript: GIF_WORKER_SCRIPT', plugin)
@@ -61,13 +60,13 @@ class TestBundledUIPluginIntegration(unittest.TestCase):
         self.assertIn("frameCount < 2", plugin)
         self.assertIn('worker.onerror = function(event)', library)
 
-    def test_local_image_actions_are_required_plugins(self):
+    def test_local_image_actions_are_optional_plugins(self):
         for relative in (
             "image_plugin/ai-image-critic.plugin.js",
             "image_plugin/make-very-similar.plugin.js",
         ):
             with self.subTest(relative=relative):
-                self.assertIn(f'"/plugins/core/{relative}"', self.loader)
+                self.assertIn(f'"/plugins/core/{relative}"', self.preferences)
                 self.assertTrue((self.plugin_root / relative).is_file())
         critic = (self.plugin_root / "image_plugin" / "ai-image-critic.plugin.js").read_text(encoding="utf-8")
         self.assertIn('fetch(url, options)', critic)

@@ -21,6 +21,7 @@
 #include <string.h>
 #include <algorithm>
 #include <vector>
+#include "resource_registry.h"
 
 #ifdef __APPLE__
 #include <sys/types.h>
@@ -97,6 +98,11 @@ ggml_backend_buffer_t ggml_backend_buffer_init(
         /* .usage     = */ GGML_BACKEND_BUFFER_USAGE_ANY
     };
 
+    if (size && !ggml_backend_buffer_is_multi_buffer(buffer)) {
+        ed_resource_created(buffer, size, ggml_backend_buft_is_host(buft),
+                            buft->device ? ggml_backend_dev_name(buft->device) : "unknown",
+                            ggml_backend_buft_name(buft));
+    }
     return buffer;
 }
 
@@ -112,6 +118,7 @@ void ggml_backend_buffer_free(ggml_backend_buffer_t buffer) {
     if (buffer->iface.free_buffer != NULL) {
         buffer->iface.free_buffer(buffer);
     }
+    ed_resource_released(buffer);
     delete buffer;
 }
 
@@ -178,6 +185,7 @@ bool ggml_backend_buffer_is_host(ggml_backend_buffer_t buffer) {
 void ggml_backend_buffer_set_usage(ggml_backend_buffer_t buffer, enum ggml_backend_buffer_usage usage) {
     GGML_ASSERT(buffer);
     buffer->usage = usage;
+    ed_resource_usage(buffer, static_cast<int>(usage));
 
     // FIXME: add a generic callback to the buffer interface
     if (ggml_backend_buffer_is_multi_buffer(buffer)) {

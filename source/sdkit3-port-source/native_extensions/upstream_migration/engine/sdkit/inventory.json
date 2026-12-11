@@ -1,0 +1,374 @@
+[
+  {
+    "path": "CMakeLists.txt",
+    "status": "modified",
+    "base_sha256": "4bd8c1012fae8c14ccaf508def607f5fca81a5b9efbaa9ff4e880d3cc8b66517",
+    "local_sha256": "c5bec8d9c7fc215b87549f1156aed78d16c840272f1086f21bc99e1e7eff6232"
+  },
+  {
+    "path": "README.md",
+    "status": "modified",
+    "base_sha256": "593ddb532664478141b0884fec207ccc550c70750b0dd64d75e22f86f7e67abb",
+    "local_sha256": "3e7955bc29ca97e47e57d59bbcfdf886ea96c7daeca809957bbee0b759456e5c"
+  },
+  {
+    "path": "SOURCE_SNAPSHOT.md",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "e7f885a7ed9297ad71580d799303841ce21b2f5a0cb9a95ae02ded3662b18e6a"
+  },
+  {
+    "path": "THIRD_PARTY_NATIVE_EXTENSIONS.md",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "0909d7d07f3b787b6980fdffb8b9f1dc80918c7c8035dffc7d1b087fe5210081"
+  },
+  {
+    "path": "include/device_cli.h",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "2711b716b172efc5a4a8a135854300752fd4282191ad9fb9d6501b1c96026376"
+  },
+  {
+    "path": "include/generation_admission.h",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "6b6ea658a3048b8f20adb68660de9ffa6efa61d392c730bf7c870577ea1b7c17"
+  },
+  {
+    "path": "include/generation_options.h",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "00a3daded78d18f74396bba82acf807700eb302b8439a96f9153fc67c52797a2"
+  },
+  {
+    "path": "include/image_generation_resources.h",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "26d09aceab9bbcc472e16092ae583e3873f8d6b41b2faa6c8e1dac70deac41b5"
+  },
+  {
+    "path": "include/image_generator.h",
+    "status": "modified",
+    "base_sha256": "b58c9d87106770ea097a2ffee769e3d131906212f1d6bb9ba946407a67ea00fc",
+    "local_sha256": "9b44f8ad5e99e7bab289510a577c6f2c6882226d7d52d2039388e45924aaf9e6"
+  },
+  {
+    "path": "include/image_utils.h",
+    "status": "modified",
+    "base_sha256": "6bd97666b7ee74a63b2613c09054b929772ec07c916ea95f8f53b3055266d52a",
+    "local_sha256": "2a39e9f770df60806feb96163f7f451d5173fdf94f4b10e54ff83398945487fd"
+  },
+  {
+    "path": "include/logging.h",
+    "status": "modified",
+    "base_sha256": "ec9aab31ef0edbdb06f3fdcdef123d38f66d6639b5282c773aa2cc386367cc01",
+    "local_sha256": "ef957acf08f4b8da7dc8fb1dd53d5a7d6c8a1f31aed712ff4786c9c1c3cb1814"
+  },
+  {
+    "path": "include/model_detection.h",
+    "status": "modified",
+    "base_sha256": "a4a9d3cfcca6fa8becf888846b389bc51e34f7030c08b640977c9c59246f46ca",
+    "local_sha256": "33515cbdd259b4d13fb7d2d5c64119775b3cbf6998f31bf591aa8836330e18f3"
+  },
+  {
+    "path": "include/model_manager.h",
+    "status": "modified",
+    "base_sha256": "7fc61d4fb34c05200dbebe5d091d1226ce133a2f0eaa5aa8dc1a33fbce0f8193",
+    "local_sha256": "8264bf1889b64a5364f1c93e50055d5a3aca0eed5d244e7d7d7e9dd745b8e3cc"
+  },
+  {
+    "path": "include/native_prompt_validation.h",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "8f29d36a43bac6a87c52b122df6818fab58afeb417374892a7418ee632e4dea6"
+  },
+  {
+    "path": "include/prompt_validation.h",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "ab4f32b432a9f84090aeb5405a955c78f275867fa4e03635bd37aec514b670ce"
+  },
+  {
+    "path": "include/server.h",
+    "status": "modified",
+    "base_sha256": "fba601ee11ebc20ccbe30ddb4b06852d7a1d6007e33debc1dfdaa03ac4e676b8",
+    "local_sha256": "d760f18a1bdf6adf3105e1f856947f0cfa223765b18c089dfbab11d73f29ab2c"
+  },
+  {
+    "path": "include/task_state.h",
+    "status": "modified",
+    "base_sha256": "4349fc4912dd156f45477d8f8527a445141c84bf23a1d8ebb49ec3c31ae77dce",
+    "local_sha256": "b4e5153a5788023d083d242e6d482970e290da1b8e6168a65cfac2e844395a4e"
+  },
+  {
+    "path": "include/video_gif.h",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "7d2eccf42b9664679fcc1eaf747423592bc94c34a00681888071aefa4d9a192a"
+  },
+  {
+    "path": "runtime_adapters/prompt_validation.cpp",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "36e75664c141cf38ad7a469d69c3d6b6f7c927e4412fa58b8846b91f5103653b"
+  },
+  {
+    "path": "scripts/export_sprite_gpt.py",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "759d739f96dc96bccbbfc50ab4777859227f125a4d45dadc77c738a16cbfb20b"
+  },
+  {
+    "path": "src/image_filters.cpp",
+    "status": "modified",
+    "base_sha256": "685394c4eba61eeb6a0a64efabb49c255b6d293c338bf68cb2a3460fc3621167",
+    "local_sha256": "077e6baea01e8149055b1220a318ff386fb60ab6913e8934ea5c55a2afb7bce0"
+  },
+  {
+    "path": "src/image_generator.cpp",
+    "status": "modified",
+    "base_sha256": "b2dd881afdbb8b8dabd18de4adda296f0359ef1e3dd3d243e649e061e2bd6cdf",
+    "local_sha256": "04164b64a17d417a968d7f9919de0cf66c3bf8e40bbac4d98ca23e66da6645f2"
+  },
+  {
+    "path": "src/image_utils.cpp",
+    "status": "modified",
+    "base_sha256": "c5a75c80ea2c6085a327e1316df6935dd19a4526653ca8c356db1f784f33f357",
+    "local_sha256": "d963afad654ae03e0bfa1557e4c2f86dc6b7e58d5fed47b4133aa787ba37fd3f"
+  },
+  {
+    "path": "src/logging.cpp",
+    "status": "modified",
+    "base_sha256": "ee5338c24fc5815ee8a782ce76306e8e05c5335f6575800402f3b1e8dfba98b8",
+    "local_sha256": "65affc43e9268d55179580325ddc68c042598bbcafa494f60c06469d406f2ec3"
+  },
+  {
+    "path": "src/main.cpp",
+    "status": "modified",
+    "base_sha256": "ef95c9f77dd38f42f3ad1915eecf116e5f3a2d2a61e68a6e5ffc39e8c96b41b6",
+    "local_sha256": "f2998216e056a66b06211dca0c29f86cefe340be0bdb17f9b23dfc55f39e2b80"
+  },
+  {
+    "path": "src/model_detection.cpp",
+    "status": "modified",
+    "base_sha256": "1eb9615ce90fd34a2ec36c39f6426f8be7713b7b4c7846a0c2fbb369e098f52f",
+    "local_sha256": "6ce4d8e83dd87205e546078afefec41aad1b80829bae5cde8df4267463cae78a"
+  },
+  {
+    "path": "src/model_manager.cpp",
+    "status": "modified",
+    "base_sha256": "8f8fe782fa64533286a2f6853187456f1e8f8ef86676136d657aa82edc658d76",
+    "local_sha256": "f45257c098481d4b64faf7dfcbd53d4669ddb9cfa1e4f9dcf6e1d933b3453279"
+  },
+  {
+    "path": "src/options_manager.cpp",
+    "status": "modified",
+    "base_sha256": "2a462aea9ba3908e047dbf9fbfeeaa035d4295ced07eca051beae41272001260",
+    "local_sha256": "2db1c4b7927e5a57ad71e546b3bb5fc0ae2b3c387d6c13e5e997d7b1364cc3c2"
+  },
+  {
+    "path": "src/prompt_validation.cpp",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "1d16f871d8a9386ac4d8191b2becf4013064e148fce1d861b7edc1d745eda95e"
+  },
+  {
+    "path": "src/server.cpp",
+    "status": "modified",
+    "base_sha256": "de6d48a1d95b0247d26ce95ba5e11fff9cef18e513326cc333a2dbd63fe11786",
+    "local_sha256": "5a1a81d926ea03cf07ef6df571a8ef6d6e83357fdce6223ac73c3c5d907bc565"
+  },
+  {
+    "path": "src/task_state.cpp",
+    "status": "modified",
+    "base_sha256": "48bcf1476894d1a455d6137ae188213c71ebfd48c7273728d0248ab1ad59a0ff",
+    "local_sha256": "efe812cf2a1b99dbde77dd636cc9561cc1a402b96b2703eef2df695b9f9070de"
+  },
+  {
+    "path": "tests/assert_optimizer_failure.cmake",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "8656bd8c6fda90b714a9b669a59ae2fb3dbe8118d73bab28c743797ab2a50136"
+  },
+  {
+    "path": "tests/backward_math_test.cpp",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "af2e917befabc2dd5c78edbc627583ea5d636f54f7b1df7101944f60d86e15a6"
+  },
+  {
+    "path": "tests/generation_admission_test.cpp",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "a7804041da965c713bcd72c02e761372e385f480c54c64f412e6d612b676ebad"
+  },
+  {
+    "path": "tests/generation_options_test.cpp",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "07db9ef38490bc0a3ca7c4f9e5c0575a158169d12f7f983c424d9a9a575c2913"
+  },
+  {
+    "path": "tests/image_buffer_bounds_test.cpp",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "65eca0525f737a41424077585ab0d4a1c4aee98ccf568ef83f424f278247674a"
+  },
+  {
+    "path": "tests/image_generation_resources_test.cpp",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "7ca565f2a14d363368e6e1ee814b9a0839614d9591ef6ec40a6b803a142bcbd4"
+  },
+  {
+    "path": "tests/optimizer_failure_fixture.cpp",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "e333cca747bdf03a3879b35a5380dec34ef0b6b0768917e5ebd2949011915162"
+  },
+  {
+    "path": "tests/prompt_validation_test.cpp",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "e0361d447f224e2cf52ec0bc70fc9627e927ae317625dc5b35cc9252f32bcee1"
+  },
+  {
+    "path": "tests/sd15_epoch_sampling_test.cpp",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "7f7b9623ddbcae97de35c8b50fd858e8679abd6821a9988e2bf75b889da15e70"
+  },
+  {
+    "path": "tests/sd15_lora_export_test.cpp",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "54c37a1b4d08b4f29faeeebf160fa8e180365730a930ef9d912145d38437278f"
+  },
+  {
+    "path": "tests/sd15_training_schedule_test.cpp",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "db7b4a478fbbb3b1b1b99703024c57e6d2baf73adb6c9feceb7a9b2241ba7afa"
+  },
+  {
+    "path": "tests/test_device_cli.cpp",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "10a60d08efab0d68a8463ca93e5d06a70ddfa7d9c56dcf9bc353c07d0e8c46ba"
+  },
+  {
+    "path": "tests/test_generation_error.cpp",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "753b8e5b01985d7908f53f431a3c42919ebcd9841e01f080c71c9bf0588ac50d"
+  },
+  {
+    "path": "tests/test_native_streaming_policy.cpp",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "24423666dd1ddda5b71224c9d9eef22551c6cd53c1fcb088954492bdf2a26fdc"
+  },
+  {
+    "path": "tests/text_encoder_optimizer_test.cpp",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "7cb4a445e202c8201e098581c5cd16ec0bf9702b74ceaffbd818a7691681bcab"
+  },
+  {
+    "path": "third_party/SAFETENSORS_CPP_LICENSE.txt",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "a50a0d5b717b798548aa3cec898ca2e755556c4d42ccf91cea4924a934c8b9dd"
+  },
+  {
+    "path": "third_party/onnxruntime/LICENSE",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+  },
+  {
+    "path": "third_party/onnxruntime/include/onnxruntime_c_api.h",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "71125e66180a991d65c9bdbad4aa20daaa1f7a48c7a5c0fa5f18f250ac839a02"
+  },
+  {
+    "path": "third_party/onnxruntime/include/onnxruntime_cxx_api.h",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "08ae3698d11d90590a0a777ad97e58172b8735fcbe27edcc8a7b94aa018e5de9"
+  },
+  {
+    "path": "third_party/onnxruntime/include/onnxruntime_cxx_inline.h",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "226f883503ade7299f9474018a070dc94091c1541bcc6d419599eea0c2ee578e"
+  },
+  {
+    "path": "third_party/onnxruntime/include/onnxruntime_ep_c_api.h",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "b92778f50c36ecdf53d0344e0129a78b306afed653f81bba8a9597e3e6e9546f"
+  },
+  {
+    "path": "third_party/onnxruntime/include/onnxruntime_float16.h",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "6c4db3d1954b266c4febe413351af86cac922e3448538e7e452e51d646e56a4a"
+  },
+  {
+    "path": "third_party/safetensors.hpp",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "0cde730c3bf500af6ef0fb8217e923e890aad35071a12db48f920c3bf98afeb5"
+  },
+  {
+    "path": "tools/native_image_tools.cpp",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "c685bfea20c103ccee0ce66588abf8c977213a2fcaede948cb4d3e00778b9509"
+  },
+  {
+    "path": "tools/native_vision.cpp",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "f661b45ca9ce2a2167ccbfef7c70d844e22d9a3d6bea322b29cf23fa26e7acb6"
+  },
+  {
+    "path": "tools/sd15_epoch_sampling.hpp",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "6a82248238838ad4b2d92084975c5887722b020489ca8ccd7107e86be3a8af9a"
+  },
+  {
+    "path": "tools/sd15_lora_export.hpp",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "5a9fb96199440cd949558844b43400ad9f6feaa5ea9ec89b902a1d45a0f636c9"
+  },
+  {
+    "path": "tools/sd15_lora_train.cpp",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "88db2e82ab195eaef24f66f6fef6cc7ebccb41bcb75b134b1f25eebb34c7f649"
+  },
+  {
+    "path": "tools/sd15_training_schedule.hpp",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "752f29dc648ee7052d0be70102dc40a50929597bd4b6c0814d01708271883870"
+  },
+  {
+    "path": "tools/sprite_gpt.cpp",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "1d2d66a10a2db8dcedca1c956734574df4a0380d5b78a5b9cec953f82ff16950"
+  },
+  {
+    "path": "tools/wd14_tagger.cpp",
+    "status": "added",
+    "base_sha256": null,
+    "local_sha256": "50726b0cd2b98fbc0e4793219d4a72ffa8c32efc18abcb6a2ac13e129a953fa9"
+  }
+]

@@ -303,7 +303,6 @@ def _add_vae_interposer_options(
 
     from easydiffusion.utils.model_identifier import (
         identify_model_type,
-        identify_vae_latent_family,
         model_type_to_latent_family,
     )
 
@@ -315,7 +314,8 @@ def _add_vae_interposer_options(
         raise ValueError("The selected checkpoint does not use a supported city96 latent standard")
 
     vae_path = context.model_paths.get("vae")
-    vae_family = identify_vae_latent_family(vae_path) if vae_path else model_family
+    from easydiffusion.vae_maintenance import assigned_family
+    vae_family = assigned_family(vae_path) if vae_path else model_family
     if vae_family not in ("v1", "xl", "v3", "fx"):
         raise ValueError("The selected VAE does not use a supported city96 latent standard")
     if vae_family == model_family:
@@ -367,6 +367,7 @@ def _add_vae_interposer_options(
 def generate_images(
     context: Context,
     backend_assignment: str = "",
+    params_backend_assignment: str = "",
     prompt: str = "",
     negative_prompt: str = "",
     seed: int = 42,
@@ -442,6 +443,8 @@ def generate_images(
     }
     if backend_assignment:
         cmd["backend"] = str(backend_assignment)
+    if USE_SDKIT3_API and params_backend_assignment:
+        cmd["params_backend"] = str(params_backend_assignment)
 
     if tome_ratio or negative_guidance_min_sigma:
         if not USE_SDKIT3_API:
@@ -621,6 +624,7 @@ def generate_images(
 def generate_video(
     context: Context,
     backend_assignment: str = "",
+    params_backend_assignment: str = "",
     prompt: str = "",
     negative_prompt: str = "",
     seed: int = 42,
@@ -694,6 +698,8 @@ def generate_video(
     }
     if backend_assignment:
         cmd["backend"] = str(backend_assignment)
+    if USE_SDKIT3_API and params_backend_assignment:
+        cmd["params_backend"] = str(params_backend_assignment)
     if negative_guidance_min_sigma > 0 and cache_mode != "disabled":
         raise ValueError("NGMS requires disabled video caching")
     if tome_ratio or negative_guidance_min_sigma:

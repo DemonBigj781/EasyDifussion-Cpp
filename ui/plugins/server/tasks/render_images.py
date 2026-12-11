@@ -124,7 +124,9 @@ def make_images(
     step_callback,
     task,
 ):
-    print_task_info(req, task_data, models_data, output_format, save_data)
+    capture = getattr(task, "anonymous_capture", None)
+    if capture is None:
+        print_task_info(req, task_data, models_data, output_format, save_data)
 
     images, seeds, gallery_paths = make_images_internal(
         context,
@@ -138,6 +140,17 @@ def make_images(
         step_callback,
         task,
     )
+    if capture is not None:
+        if images and task.error is None:
+            # No raw input images or disk paths in the metadata record.
+            metadata = get_printable_request(req, task_data, models_data, output_format, save_data)
+            if seeds:
+                metadata["seed"] = seeds[-1]
+            capture(images[-1], metadata)
+        else:
+            capture(None)
+        return {"status": "succeeded"}
+
     log_result_image_diagnostics(images, log, image_decoder=base64_str_to_img)
 
     res = GenerateImageResponse(

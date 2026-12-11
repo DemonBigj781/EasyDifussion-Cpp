@@ -1,0 +1,50 @@
+.advanced-control-flow {
+    display: grid;
+    gap: .75rem;
+    min-width: 0;
+    text-align: start;
+}
+.advanced-control-flow h2, .advanced-control-flow h3, .advanced-control-flow h4,
+.advanced-control-flow p { margin: 0; }
+.control-flow-banner {
+    padding: .65rem .8rem;
+    border: 1px solid var(--background-color3, #555);
+    border-inline-start: .3rem solid var(--accent-color, #bda45e);
+    border-radius: .45rem;
+}
+.control-flow-stages, .control-flow-queue {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: .55rem;
+}
+.control-flow-stages { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
+.control-flow-stages li, .control-flow-step {
+    min-width: 0;
+    padding: .65rem;
+    border: 1px solid var(--background-color3, #555);
+    border-radius: .45rem;
+    overflow-wrap: anywhere;
+}
+.control-flow-stages small { display: block; margin-top: .3rem; }
+.control-flow-planner, .control-flow-step {
+    display: grid;
+    gap: .6rem;
+}
+.control-flow-add, .control-flow-fields, .control-flow-step-header, .control-flow-reorder {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: .5rem;
+    min-width: 0;
+}
+.control-flow-step-header { justify-content: space-between; align-items: center; }
+.control-flow-field { display: inline-flex; gap: .25rem; flex-direction: column; min-width: 0; max-width: 100%; }
+.control-flow-step-header .control-flow-field { flex-direction: row; align-items: center; }
+.control-flow-field :is(select, input:not([type=checkbox])) { box-sizing: border-box; min-width: 0; max-width: 100%; }
+.control-flow-fields input[type=number] { width: 5.2rem; }
+.control-flow-reorder button { min-height: 36px; }
+.control-flow-step-disabled { border-style: dashed; }
+.control-flow-step-note, .control-flow-status { font-size: .9rem; }
+

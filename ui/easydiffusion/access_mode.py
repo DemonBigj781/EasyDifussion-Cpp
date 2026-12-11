@@ -12,6 +12,8 @@ import time
 from fastapi import Request
 from fastapi.responses import HTMLResponse, JSONResponse
 
+from easydiffusion.anonymous_result import KEY_HEADER, RESULT_ACTION, RESULT_ROUTE
+
 TOKEN = re.compile(rb"[0-9A-Fa-f]{64}")
 SESSION = re.compile(r"[0-9]{1,12}\.[0-9a-f]{32}\.[0-9a-f]{64}")
 SESSION_SECONDS = 30 * 24 * 60 * 60
@@ -180,6 +182,16 @@ def install(app):
             return _reject(401, "Invalid bearer key.", authenticated=True)
         if bearer and request.url.scheme != "https" and not local:
             return _reject(403, "Use HTTPS for bearer authentication.")
+        # This exact endpoint is authorized by a per-render capability, not by
+        # a browser cookie. It does not grant anonymous access to other routes.
+        if RESULT_ROUTE.fullmatch(path) and request.method == "GET":
+            if request.url.scheme != "https" and not local:
+                return _reject(403, "Use HTTPS for render request keys.")
+            if not _same_origin(request):
+                return _reject(403, "Cross-origin requests are not allowed.")
+            response = await call_next(request)
+            response.headers.update(NO_STORE)
+            return response
         if path in ("/auth/anonymous", "/auth/demo") and request.method == "POST":
             if not _same_origin(request):
                 return _reject(403, "Login requires the website origin.")
@@ -248,6 +260,16 @@ def install(app):
             anonymous_id = ""
         identity = f"user:{user['id']}" if user else anonymous_id
         request.state.render_identity = identity
+        request.state.encrypted_render_allowed = bool(user or (anonymous_id and anonymous_id not in demo_sessions))
+        result_action = request.method == "POST" and RESULT_ACTION.fullmatch(path)
+        if result_action:
+            if request.url.scheme != "https" and not local:
+                return _reject(403, "Use HTTPS for encrypted render actions.")
+            if not _same_origin(request):
+                return _reject(403, "This action requires the website origin.")
+        if (path == "/render" and request.method == "POST" and KEY_HEADER in request.headers
+                and request.url.scheme != "https" and not local):
+            return _reject(403, "Use HTTPS for render request keys.")
         match = re.fullmatch(r"/image/(?:stream|tmp)/(\d+)(?:/\d+)?", path)
         if match and task_owners.get(int(match.group(1))) != identity:
             return _reject(404, "Task not found.")
@@ -267,7 +289,7 @@ def install(app):
         if path == "/server/reset" and (not user or user["access_level"] != 1):
             return _reject(403, "Developer access required.")
         if not bearer and not session:
-            public = path in ("/", "/legacy", "/ping", "/render", "/filter", "/video", "/image/stop") or match or path.startswith(("/media/", "/plugins/")) or path in ("/get/model", "/get/lora", "/get/vae", "/get/tipo", "/get/system_info", "/get/app_config", "/get/ui_plugins", "/get/modifiers", "/get/models", "/get/other", "/get/backend_devices")
+            public = path in ("/", "/legacy", "/ping", "/render", "/filter", "/video", "/image/stop") or match or result_action or path.startswith(("/media/", "/plugins/")) or path in ("/get/model", "/get/lora", "/get/vae", "/get/tipo", "/get/system_info", "/get/app_config", "/get/ui_plugins", "/get/modifiers", "/get/models", "/get/other", "/get/backend_devices")
             if not public:
                 return _reject(401, "Bearer key required.", authenticated=True)
         response = await call_next(request)

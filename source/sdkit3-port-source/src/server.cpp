@@ -13,6 +13,49 @@
 #include "logging.h"
 #include "prompt_validation.h"
 #include "generation_options.h"
+#include "memory_topology.h"
+
+namespace {
+ed::memory::Kind memory_kind(sd_backend_device_type_t type) {
+    switch (type) {
+        case SD_BACKEND_DEVICE_TYPE_CPU: return ed::memory::Kind::system;
+        case SD_BACKEND_DEVICE_TYPE_IGPU: return ed::memory::Kind::unified;
+        case SD_BACKEND_DEVICE_TYPE_GPU: return ed::memory::Kind::dedicated;
+        default: return ed::memory::Kind::unknown;
+    }
+}
+
+ed::memory::Capacity device_capacity(const sd_backend_device_info_t& info) {
+    return {info.memory_free, info.memory_total, info.memory_total != 0};
+}
+
+crow::response memory_fit_response(const crow::request& req) {
+    const auto* selector = req.url_params.get("selector");
+    const auto* host_bytes = req.url_params.get("cpu_bytes");
+    const auto* gpu_bytes = req.url_params.get("device_bytes");
+    const auto cpu = host_bytes ? ed::memory::parse_bytes(host_bytes) : std::nullopt;
+    const auto gpu = gpu_bytes ? ed::memory::parse_bytes(gpu_bytes) : std::nullopt;
+    if (!selector || !*selector || !cpu || !gpu)
+        return crow::response(400, "selector, cpu_bytes, and device_bytes are required");
+    for (std::size_t i = 0; i < sd_get_backend_device_count(); ++i) {
+        sd_backend_device_info_t info{};
+        if (!sd_get_backend_device_info(i, &info) || !info.name ||
+            std::string_view(selector) != info.name) continue;
+        const auto kind = memory_kind(info.type);
+        const auto host = ed::memory::host_capacity();
+        const auto capacity = device_capacity(info);
+        const auto device = ed::memory::device_budget(kind, host, capacity);
+        crow::json::wvalue result;
+        result["status"] = ed::memory::name(ed::memory::assess(kind, host, capacity, *cpu, *gpu));
+        result["memory_kind"] = ed::memory::name(kind);
+        result["advisory"] = true;
+        if (host.known) result["host_budget_bytes"] = ed::memory::with_headroom(host);
+        if (device) result["device_budget_bytes"] = *device;
+        return crow::response(200, result);
+    }
+    return crow::response(404, "Unknown device selector");
+}
+}  // namespace
 
 // Custom log handler for Crow that filters out /ping requests
 class FilteredLogHandler : public crow::ILogHandler {
@@ -324,6 +367,10 @@ void Server::setupRoutes() {
         return handleBackendDevices();
     });
 
+    CROW_ROUTE(app_, "/v1/sdapi/v1/memory-fit").methods("GET"_method)([](const crow::request& req) {
+        return memory_fit_response(req);
+    });
+
     // Options endpoints
     CROW_ROUTE(app_, "/v1/sdapi/v1/options").methods("GET"_method)([this]() { return handleGetOptions(); });
 
@@ -391,6 +438,7 @@ void Server::stop() {
 crow::response Server::handlePing() { return crow::response(200, "OK"); }
 
 crow::response Server::handleBackendDevices() {
+    const auto host = ed::memory::host_capacity();
     crow::json::wvalue::list devices;
     for (size_t index = 0; index < sd_get_backend_device_count(); ++index) {
         sd_backend_device_info_t info{};
@@ -404,6 +452,12 @@ crow::response Server::handleBackendDevices() {
         device["vendor"] = std::string(info.vendor ? info.vendor : "");
         device["memory_free"] = static_cast<uint64_t>(info.memory_free);
         device["memory_total"] = static_cast<uint64_t>(info.memory_total);
+        const auto kind = memory_kind(info.type);
+        device["memory_kind"] = ed::memory::name(kind);
+        if (kind == ed::memory::Kind::system || kind == ed::memory::Kind::unified)
+            device["memory_pool_id"] = "host-ram";
+        if (const auto budget = ed::memory::device_budget(kind, host, device_capacity(info)))
+            device["memory_budget_bytes"] = *budget;
         switch (info.type) {
             case SD_BACKEND_DEVICE_TYPE_CPU:
                 device["type"] = "cpu";
@@ -422,6 +476,11 @@ crow::response Server::handleBackendDevices() {
     }
     crow::json::wvalue response;
     response["devices"] = std::move(devices);
+    if (host.known) {
+        response["system_memory"]["total_bytes"] = host.total;
+        response["system_memory"]["available_bytes"] = host.available;
+        response["system_memory"]["budget_bytes"] = ed::memory::with_headroom(host);
+    }
     return crow::response(200, response);
 }
 
@@ -603,6 +662,12 @@ crow::response Server::generateVideo(const crow::json::rvalue& json_body, bool i
                 throw std::invalid_argument("backend must be a device-assignment string");
             }
             params.backend = std::string(json_body["backend"].s());
+        }
+        if (json_body.has("params_backend")) {
+            if (json_body["params_backend"].t() != crow::json::type::String) {
+                throw std::invalid_argument("params_backend must be a device-assignment string");
+            }
+            params.params_backend = std::string(json_body["params_backend"].s());
         }
         params.prompt          = json_body.has("prompt") ? std::string(json_body["prompt"].s()) : "";
         params.negative_prompt = json_body.has("negative_prompt")
@@ -790,6 +855,12 @@ crow::response Server::generateImage(const crow::json::rvalue& json_body, bool i
                 throw std::invalid_argument("backend must be a device-assignment string");
             }
             params.backend = std::string(json_body["backend"].s());
+        }
+        if (json_body.has("params_backend")) {
+            if (json_body["params_backend"].t() != crow::json::type::String) {
+                throw std::invalid_argument("params_backend must be a device-assignment string");
+            }
+            params.params_backend = std::string(json_body["params_backend"].s());
         }
         params.prompt = json_body.has("prompt") ? std::string(json_body["prompt"].s()) : "";
         params.negative_prompt = json_body.has("negative_prompt") ? std::string(json_body["negative_prompt"].s()) : "";

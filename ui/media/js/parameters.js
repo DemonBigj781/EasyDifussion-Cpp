@@ -300,11 +300,19 @@ var PARAMETERS = [
         default: false,
     },
     {
+        id: "prompt_autoshorthand",
+        type: ParameterType.checkbox,
+        label: "Autoshorthand",
+        note: "Replace BREAK with ; in positive and negative prompts. A typed ; still creates a break when this is off.",
+        icon: "fa-wand-magic-sparkles",
+        default: true,
+    },
+    {
         id: "extract_lora_from_prompt",
         type: ParameterType.checkbox,
-        label: "Extract LoRA tags from the prompt",
+        label: "Use inline LoRA notation",
         note:
-            "Automatically extract lora tags like &lt;lora:name:0.4&gt; from the prompt, and apply the correct LoRA (if present)",
+            "Read &lt;lora:name:0.4&gt; and weighted trigger tags when rendering without changing your editable prompt.",
         icon: "fa-code",
         default: true,
     },

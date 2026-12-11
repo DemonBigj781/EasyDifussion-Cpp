@@ -10,6 +10,9 @@
     <link rel="stylesheet" href="/media/css/fonts.css">
     <link rel="stylesheet" href="/media/css/themes.css">
     <link rel="stylesheet" href="/media/css/main.css">
+    <link rel="stylesheet" href="/media/css/device-manager.css?v=7">
+    <link rel="stylesheet" href="/media/css/advanced-controls.css?v=1">
+    <link rel="stylesheet" href="/media/css/lora-trigger-suggestions.css?v=13">
     <link rel="stylesheet" href="/media/css/auto-save.css">
     <link rel="stylesheet" href="/media/css/modifier-thumbnails.css">
     <link rel="stylesheet" href="/media/css/fontawesome-all.min.css">
@@ -74,6 +77,7 @@
                             <button id="promptsFromFileBtn" class="tertiaryButton smallButton">Load from a file</button>
                         </div>
                         <div id="prompt-toolbar-right" class="toolbar-right">
+                            <button id="embeddings-button" type="button" class="tertiaryButton smallButton">Add Embedding</button>
                             <button id="isolate-concept-button" class="tertiaryButton smallButton" type="button"
                                 title="Select one concept and its attributes, then isolate them in a separate CLIP context to reduce prompt bleed.">
                                 <i class="fa-solid fa-object-group"></i> Isolate Concept
@@ -87,6 +91,7 @@
                         <small>(optional)</small>
                     </label>
                     <div>
+                        <button id="negative-embeddings-button" type="button" class="tertiaryButton smallButton">Add Embedding</button>
                         <textarea id="negative_prompt" name="negative_prompt" spellcheck="false" placeholder="list the things to remove from the image (e.g. fog, green)"></textarea>
                     </div>
                 </div>
@@ -229,6 +234,14 @@
                     <button type="button" id="account-logout" class="button ui-action-button">Logout</button>
                     <small id="account-error" role="alert"></small>
                 </section>
+                <section class="panel-box">
+                    <h3>Plugins</h3>
+                    <label><input id="enable-optional-ui-plugins" type="checkbox" role="switch" aria-describedby="optional-plugins-description"> Enable optional plugins</label>
+                    <p id="optional-plugins-description">Plugins start off. Turn this on to show the Plugins page and choose what to enable.</p>
+                    <p id="optional-plugins-reload" hidden>Plugins are off. Reload the page when ready to unload plugins that were already running.</p>
+                    <p id="optional-plugins-error" role="status"></p>
+                </section>
+                <style>#tab-plugin[hidden], #tab-content-plugin[hidden], #optional-plugins-reload[hidden] { display: none !important; }</style>
                 <div class="parameters-table" id="system-settings-table"></div>
                 <br/>
                 <button id="save-system-settings-btn" class="primaryButton">Save</button>
@@ -414,9 +427,9 @@
             <div id="embeddings-dialog-header-left" class="dialog-header-left">
                 <h4>Embeddings</h4>
                 <span>
-                    <span class="displayNone" id="positive-embedding-text"> Add embeddings to the hidden positive field (click) or hidden negative field (shift-click)</span>
-                    <span class="displayNone" id="negative-embedding-text"> Add embeddings to the hidden negative prompt</span>
-                <span>
+                    <span class="displayNone" id="positive-embedding-text"> Add an embedding box to Prompt (click) or Negative Prompt (Shift-click)</span>
+                    <span class="displayNone" id="negative-embedding-text"> Add an embedding box to Negative Prompt</span>
+                </span>
             </div>
             <div id="embeddings-dialog-header-right">
                 <button id="add-embeddings-thumb" class="tertiaryButton smallButton" style="background-color: var(--background-color4);"><i class="fa-solid fa-folder-plus"></i> Add thumbnail</button>
@@ -521,30 +534,35 @@
 <script src="/plugins/core/image_plugin/image-settings.plugin.js"></script>
 <script src="media/js/utils.js"></script>
     <script src="/plugins/core/image_plugin/image-loader.plugin.js"></script>
-<script src="/plugins/core/lora_plugin/lora-settings.plugin.js?v=20260906-embeddings2"></script>
+<script src="/plugins/core/lora_plugin/lora-settings.plugin.js?v=20261130-inline-embedding"></script>
 <script src="/plugins/core/controlnet_plugin/controlnet.plugin.js"></script>
 <script src="/plugins/core/controlnet_plugin/controlnet-preprocessor.plugin.js"></script>
-<script src="media/js/engine.js?v=20261125-motion-discovery"></script>
-<script src="media/js/parameters.js"></script>
+<script src="/media/js/encrypted-render.js?v=1"></script>
+<script src="media/js/engine.js?v=20261130-encrypted-render"></script>
+<script src="media/js/parameters.js?v=20261130-autoshorthand"></script>
 
 <script src="media/js/image-modifiers.js?v=20260906-embeddings2"></script>
-<script src="media/js/auto-save.js"></script>
+<script src="media/js/auto-save.js?v=20261130-autoshorthand"></script>
 
 <script src="media/js/searchable-models.js?v=20261125-motion-options"></script>
 <script src="media/js/multi-model-selector.js"></script>
 <script src="media/js/task-manager.js?v=20261125-loading"></script>
 <script src="media/js/prompt-groups.js?v=20260910-concept-groups1"></script>
-<script src="media/js/main.js?v=20260912-concept-groups1-upscalers1"></script>
-<script src="media/js/local-plugin-preferences.js"></script>
+<script src="media/js/inline-lora.js?v=21"></script>
+<script src="media/js/main.js?v=20261130-wildcard"></script>
+<script src="media/js/advanced-controls.js?v=3"></script>
+<script src="media/js/lora-trigger-suggestions.js?v=5"></script>
+<script src="media/js/local-plugin-preferences.js?v=20261130-plugins-off"></script>
 <script src="media/js/ip-adapter-compatibility.js"></script>
-<script src="media/js/plugins.js"></script>
+<script src="media/js/plugins.js?v=20261130-plugins-off"></script>
 <script src="media/js/themes.js"></script>
-<script src="media/js/dnd.js?v=20260912-upscalers1"></script>
+<script src="media/js/dnd.js?v=20261130-inline-embedding"></script>
 <script src="media/js/image-editor.js"></script>
 <script src="media/js/image-modal.js"></script>
 <script src="/media/js/account.js"></script>
-<script src="/media/js/local-gallery.js"></script>
-<script src="/media/js/demo-admin.js"></script>
+<script src="/media/js/local-gallery.js?v=20261130-encrypted-render"></script>
+<script src="/media/js/demo-admin.js?v=20261130-controlnet-union"></script>
+<script src="/media/js/model-testing.js"></script>
 <script>
 async function init() {
     await window.AnonymousGallery.init()

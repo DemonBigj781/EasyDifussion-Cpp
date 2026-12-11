@@ -1,0 +1,735 @@
+{
+  "base": "e20c3a14aa70ee84ca58499814206dd08d8026bc",
+  "candidate": "bb877c0c51f38c52ee2d5e41d58e3d0c20f3fed4",
+  "files": [
+    {
+      "path": "CMakeLists.txt",
+      "status": "modified",
+      "upstream_changed": true,
+      "base_sha256": "b1545cdf7efc99f5f54ea7025f034e16bc7ca0a8ac7c29a06e1e88c26d61f455",
+      "local_sha256": "bd3e7d60e53e91eca37c6ce8981ef00bf71096731c4376025496c7a11c0e5a6c",
+      "latest_sha256": "dfff570a4d8f32a5697c6a4fb110a6a0ffea5e87405c479e43072d34d9506d3b",
+      "migration_status": "manual_reconciliation"
+    },
+    {
+      "path": "examples/mnist/web/index.html",
+      "status": "deleted",
+      "upstream_changed": false,
+      "base_sha256": "b3a73cd47731ad1b3798e030865dcd61e9d30a32ec941a9269794bee05b17bde",
+      "local_sha256": null,
+      "latest_sha256": "b3a73cd47731ad1b3798e030865dcd61e9d30a32ec941a9269794bee05b17bde",
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "include/ggml-backend.h",
+      "status": "modified",
+      "upstream_changed": true,
+      "base_sha256": "a620e815b43a44cc72d5f216629a3a91980335b61bc37eb6b2d0813368c3704f",
+      "local_sha256": "af81770bc00df98ad7d097d1c043c532cb51d4111ebb1bf618f34699b4dfda05",
+      "latest_sha256": "cd9621c1ce824b5c4b61d04d3a9e1d645c13498f44ddcc1699a8fe2d87f25d79",
+      "migration_status": "clean_text_merge"
+    },
+    {
+      "path": "include/ggml-opt.h",
+      "status": "modified",
+      "upstream_changed": false,
+      "base_sha256": "3586de1bc8a934b5c72339e2b6937b0641e8f149b512231e666f67de0736eea2",
+      "local_sha256": "485311b2bea06f98cd03464dfbc99996a1322a98e52d6668c8ad530708d2fac2",
+      "latest_sha256": "3586de1bc8a934b5c72339e2b6937b0641e8f149b512231e666f67de0736eea2",
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "include/ggml.h",
+      "status": "modified",
+      "upstream_changed": true,
+      "base_sha256": "ab0e26d4f993258010eb019641959502c5c9351e4e7a560ff5928b72c9e34143",
+      "local_sha256": "5f40326b808b9b8c90011cf59f3d223bb3eb3e1228da34954d41f75436dfe843",
+      "latest_sha256": "b0d10baf33283843b70f36665be917ce38ddceb32ae19052739e64a1b26e7e94",
+      "migration_status": "manual_reconciliation"
+    },
+    {
+      "path": "src/CMakeLists.txt",
+      "status": "modified",
+      "upstream_changed": true,
+      "base_sha256": "b4210d3aded4f4d217209624f981ecb5c65b1592eca7e049ff14b13c60743cb5",
+      "local_sha256": "fd02191f92ac34723c47da1c9f39cf3e293f68b1234619f0c046f1e4ac2fd3da",
+      "latest_sha256": "4148e1ed89c6f860b6dc7707f1ab305514fc576be29b511dfd9d668abc448eee",
+      "migration_status": "manual_reconciliation"
+    },
+    {
+      "path": "src/ggml-backend-meta.cpp",
+      "status": "modified",
+      "upstream_changed": true,
+      "base_sha256": "ccedc82cbfdf0787a669c71ef41f75557efa132ae1aac91d35b3ae6f4bee9d02",
+      "local_sha256": "4b9e406dd88431dbf4cb71ba1f82c3c407893be56ca1f4e0be4a5776b2381aab",
+      "latest_sha256": "ffddee36e1df47fa48d103b242b6f2ae78f41fbfc3582c02463eba63c15a6f0e",
+      "migration_status": "clean_text_merge"
+    },
+    {
+      "path": "src/ggml-backend.cpp",
+      "status": "modified",
+      "upstream_changed": true,
+      "base_sha256": "507577061d22e673a4f002bb215c65aa9c63b88a4e6d1586f52c74ca0b98fa07",
+      "local_sha256": "63e53dc1e700d3a8fb9f2e5adb2e7402ddb2104fb0804b0848f6ed8502157214",
+      "latest_sha256": "e3c74e490a89cdb97b9669de1333daab0b3804ccc948090256c706d2bba92f90",
+      "migration_status": "clean_text_merge"
+    },
+    {
+      "path": "src/ggml-cpu/ggml-cpu.c",
+      "status": "modified",
+      "upstream_changed": true,
+      "base_sha256": "249383cd31afefae44bffe19178f2c2b803a6f7ea93405642a73983a30829337",
+      "local_sha256": "9bb401912571402b304b8258a5f3cf4602252e995f548603bfc47fce6aa8a160",
+      "latest_sha256": "012cff9868263676063f3e56918495b519586c8ed668be0d0e9f6b1f6c66bc52",
+      "migration_status": "clean_text_merge"
+    },
+    {
+      "path": "src/ggml-cpu/ops.cpp",
+      "status": "modified",
+      "upstream_changed": true,
+      "base_sha256": "a04eab3225487326dafd48c5f302c902d8da6e324038f9fc2b469a765b5e3886",
+      "local_sha256": "699092b0228ba0e736dfac0e8b6191822cdd34062518599eff98e04d342fd4dc",
+      "latest_sha256": "15e3bf98d71c38a6485eea4531544b20820961c509525452baa4ac31d05a8ec9",
+      "migration_status": "clean_text_merge"
+    },
+    {
+      "path": "src/ggml-cpu/ops.h",
+      "status": "modified",
+      "upstream_changed": true,
+      "base_sha256": "3e3db799155c2d787753d3f292dc4a0afb4091af94a2789ead71a2cc34b0b1c0",
+      "local_sha256": "04cce717d9a23f5f350030653404889d45fcfee1363cf7ea3abbc2f2dac1a786",
+      "latest_sha256": "4d59072371cfb04fe4d4081add65ec65c33677a9046000e47cea2f71a5083de5",
+      "migration_status": "clean_text_merge"
+    },
+    {
+      "path": "src/ggml-cuda/CMakeLists.txt",
+      "status": "modified",
+      "upstream_changed": true,
+      "base_sha256": "d8659bc6e025721765a6c8650d11a2e85eba54ff82441cb4c4af7898517c1549",
+      "local_sha256": "0f744abdde704372f8e4e2426c104cdea54ff1ed59f35c364632476b0447bacb",
+      "latest_sha256": "2ded7ecb6f9aecc42621724c8a134a6ce0a1804a0bec2b9d738a319b64f734bb",
+      "migration_status": "manual_reconciliation"
+    },
+    {
+      "path": "src/ggml-cuda/fattn-wmma-f16.cu",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "cd3376a730117d5f31399581033e0cc47f8c48dcca41a48c6f483ee6607fbc61",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-cuda/fattn-wmma-f16.cuh",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "f51678b8cec6b46107cf3c958e5edd4df925a408dc80b0fc5180176a8c692b3b",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-cuda/fattn.cu",
+      "status": "modified",
+      "upstream_changed": true,
+      "base_sha256": "43362d6bc282b359495e06269a1c4ed2d221755f112244a7b6dd10601fd5ceeb",
+      "local_sha256": "3837bfd08b07ea9606ce21897d05d015db5d20d4ef6cb53523116d678ffd17ea",
+      "latest_sha256": "de2fe920e49cf174a9de701e84904f117f88c510166305864e89c677b6ac8107",
+      "migration_status": "manual_reconciliation"
+    },
+    {
+      "path": "src/ggml-cuda/ggml-cuda.cu",
+      "status": "modified",
+      "upstream_changed": true,
+      "base_sha256": "2f31512599d5b2f0e67cbf4f96d928121d6ec3f9dcd78290f8e86d469c005801",
+      "local_sha256": "80d3568569841a24c1c8152a9f69db7b6a27254225e7ad06b88b2af32d33607d",
+      "latest_sha256": "bc77edd523b792e0e145fe0f73554bd27b44ee9d4736df8f1da4c3e8baf3eee2",
+      "migration_status": "manual_reconciliation"
+    },
+    {
+      "path": "src/ggml-cuda/sage/attn_utils.cuh",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "5f93d03f697ef3305914163ef9e95be64d54bc5031dc53e49adb740e2680f8fa",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-cuda/sage/cp_async.cuh",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "26822f5737962b11048aad28225a3b5d5fb624116feb4a5bbb107188173e71c2",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-cuda/sage/math.cuh",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "84dd5b41df8d3c4e20e8cc3152c14719e1261f338f317ff4d1d6951e18544c60",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-cuda/sage/mma.cuh",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "841a0b028e25b48fd83ad042d7bf817f84bfd5e5630d19d08510b0b797914231",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-cuda/sage/numeric_conversion.cuh",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "bb7edb348764a13827bb025c326784a609a416ba7758a5f69d9ac2460a26aa3d",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-cuda/sage/permuted_smem.cuh",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "339e07ae005e35d9d3850eeca70e75c22c8adb2ee0122450789ee2b15911a950",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-cuda/sage/sage-attention-sm80.cu",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "f16022b73072a1516d7fb8482a229bcf61e4dab703aac86081d03d0f9c6bcf85",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-cuda/sage/sage-attention-sm80.cuh",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "72c35d3048edbe2622947a266693a8cf83df18fb1560526d994cec364ec67b83",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-cuda/sage/sage-attention-stub.cu",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "9e79980f142d39d9e296684e168b755d09f59dc19f6466da0426a4a17cda1467",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-cuda/xformers/README.md",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "a1cd8b4d7d49b1f2c2408a38cb632c5a43c9e48d99d4f41ac5d90d2133c51cd3",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-cuda/xformers/xformers-attention.cu",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "6f18e5643cb9fa2c4447f0cc594532dbda04145d6b6721cec03392863d814c06",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-cuda/xformers/xformers-attention.cuh",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "45621a3627d41943cb54a0d0a71c2ab002a4d9cefa32c619241bd591c167beeb",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-hexagon/htp/hex-dma.c",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "d554a108d826146e8b9385885f4b6f86739af91f83a04d11ffbf092916506c05",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-hexagon/htp/hmx-flash-attn-ops.c",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "7c09bb115901acdf1de80a97bb36775cec5730f249787051bb9191f9d4aaa658",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-hexagon/htp/hmx-matmul-ops.c",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "68b25c94e3e25af42e93987a76478db926cbbad92d18493efcdb9b502a1a761c",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-hexagon/htp/hmx-ops.c",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "dec8a656ac632c586a779391869c3629cbe936a1fc03320fd6800517aba984d7",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-hexagon/htp/hmx-ops.h",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "65020ba7a05cc3d7d4e6a6e182e47c3de827226bafd46ee66bc2f248781369ed",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-hexagon/htp/hmx-profile.h",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "5339d7c5e946bb1b3a92093bba99ac6091ae668539726ead2ed9b0620565cbaa",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-hexagon/htp/vtcm-utils.h",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "36babb04e0bdbc7a1a44e83c4ff4e7e4909c5ab606ef3cc2aade04384747bc1d",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-hexagon/htp/worker-pool.c",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "e1703177f8a16a0d7199ac6b86c4a3a9062c482cf84a06af016a9cfffc300ce7",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-hexagon/htp/worker-pool.h",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "58e310b24eaf7bbdf25de48890470010d1412be63dbc72c46aeb8e1c507b57b7",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-openvino/openvino/op/unary_gelu.cpp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "03d513e7b48c26e4d847e4f9867442f74aec2684f9afc3d6beb06a85c6b511d8",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-opt.cpp",
+      "status": "modified",
+      "upstream_changed": false,
+      "base_sha256": "e35fd27856e37f3611d3bc6f17ee963be51bfe92bec96fad0a9fa2c7ebbe9c46",
+      "local_sha256": "fdc01a01cdee0a5e795f91106db55d6a7f4d94c0756f946af73eeb19cc5c26e3",
+      "latest_sha256": "e35fd27856e37f3611d3bc6f17ee963be51bfe92bec96fad0a9fa2c7ebbe9c46",
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-sycl/element_wise.cpp",
+      "status": "modified",
+      "upstream_changed": true,
+      "base_sha256": "21c77b1e86d386232316e4af3d31778c564ffbc58e5ce4bd8f9de01b51ecb2ab",
+      "local_sha256": "715c725a4ffbd9b0a8a4b91a6b5b4f190a6cd7f6bfccd5ea9446cd74604098aa",
+      "latest_sha256": "0bd57063586115ca950746ddd507ff01293eab8717aeff5df96d790c23dc4899",
+      "migration_status": "clean_text_merge"
+    },
+    {
+      "path": "src/ggml-sycl/element_wise.hpp",
+      "status": "modified",
+      "upstream_changed": true,
+      "base_sha256": "5cdbac4d8e32b64109f1a5d7dcc67039c9771c77c64d4e5af056e0cb83a03c26",
+      "local_sha256": "ef31878676f2c5800df5dd592702624571b5cce05962b29c8bfdffc1cfe21b46",
+      "latest_sha256": "b971e5d4ed842289672e4cc3b752aa60d2f4fab50b1bdca2885003974a5eeea1",
+      "migration_status": "clean_text_merge"
+    },
+    {
+      "path": "src/ggml-sycl/ggml-sycl.cpp",
+      "status": "modified",
+      "upstream_changed": true,
+      "base_sha256": "edb8131b52a0d5aa4b4a6cbe71f9729bc4af81e02249b4b4e9e52434b8ebadf5",
+      "local_sha256": "f9a5eea64ea78a3c5bb43e9e4accded80fd4dd61a5349625996f99e86de776eb",
+      "latest_sha256": "d3c8f20d5e9355fee96481cb685776dcb0c416157af63516550b46bbaf016508",
+      "migration_status": "manual_reconciliation"
+    },
+    {
+      "path": "src/ggml-sycl/im2col.cpp",
+      "status": "modified",
+      "upstream_changed": true,
+      "base_sha256": "69bcd5082ee15d444de20bc8643081cf89a3dbd6b4c56765e9587a3335d98165",
+      "local_sha256": "44ca972d881769a5f9e134d63b89fc24a98ddb1130e018782f8e746339ae7365",
+      "latest_sha256": "8f412c76fb0b68335043bdb121feb6fb307e36f052fe5ea0c7dd8455e9456927",
+      "migration_status": "clean_text_merge"
+    },
+    {
+      "path": "src/ggml-sycl/im2col.hpp",
+      "status": "modified",
+      "upstream_changed": true,
+      "base_sha256": "5e3dd60141339206183ca0a0f397db0b65a6f8776a1dea463aeabcb80db9b861",
+      "local_sha256": "6c1cb2584e3d92969e20d4a8fa61f26b1987d7b37316cedf6c2c12c50ae89d6a",
+      "latest_sha256": "71321d5203ab1059997a49022599aaaccffec10a972d16d2571048ee3ae66335",
+      "migration_status": "clean_text_merge"
+    },
+    {
+      "path": "src/ggml-sycl/norm.cpp",
+      "status": "modified",
+      "upstream_changed": true,
+      "base_sha256": "7fd2445de83c82f899411253784b779b554eea6f38183ef89b99063bfb370c3b",
+      "local_sha256": "c7aec1c85f354ff901430694b5778b60a233711da451478c4e067be4c94fdb97",
+      "latest_sha256": "a6f2784bb2f9fae2691a6f2f949f5ddae506d79773adbf5fa3895bcf91c65d8d",
+      "migration_status": "clean_text_merge"
+    },
+    {
+      "path": "src/ggml-sycl/norm.hpp",
+      "status": "modified",
+      "upstream_changed": true,
+      "base_sha256": "25041a3641653d727f0ebbc0c370d9dfd762b3221b690ff5f8b840406a041ec8",
+      "local_sha256": "5d22ec6624dd9d58ff581359366bf30b16c1c687c816a7ba360972deb4135104",
+      "latest_sha256": "4b5a5d352a7b064a8091eaa26f3042bacbcf1e5121179d4392770bb8346e6672",
+      "migration_status": "clean_text_merge"
+    },
+    {
+      "path": "src/ggml-sycl/optimizer.cpp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "5d46478ebdb533e7af52e3b2beaa4b840602185cc1ef3362335c4e9b83ae01b1",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-sycl/optimizer.hpp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "05882f0ffc14a509b0bfe04ca242b08586159d735e4fb5aeac4161875977c972",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-sycl/outprod.cpp",
+      "status": "modified",
+      "upstream_changed": false,
+      "base_sha256": "4ec0e3b59859638453cf9c54b9160247dfd43f75b51f3d26cef5bc1b13fbfd06",
+      "local_sha256": "f84693105f0b7d6fb82c92850f12ff29f7118adb2fc51ba60863d17722775488",
+      "latest_sha256": "4ec0e3b59859638453cf9c54b9160247dfd43f75b51f3d26cef5bc1b13fbfd06",
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-vulkan/vulkan-shaders/abs.comp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "c5bdf264f3f1ac53e271b0e86fbc4686a7b9d73b6c682bd0da9369c3aed6b455",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-vulkan/vulkan-shaders/ceil.comp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "dddf7b9e05c26f831560339addc2835449d9860fca8c8c9922b148b5395332fa",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-vulkan/vulkan-shaders/clamp.comp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "c90f646bd2d0fca5e6ad0dbc1acb14e24f392d388d3697f8bfbaf1bfb49adce8",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-vulkan/vulkan-shaders/cos.comp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "4d6d9dc342c4b072fac49df464bad2a0567fc79c6c138c237005cd25fd8de159",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-vulkan/vulkan-shaders/elu.comp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "83816bea5fb6fb9a89c2136ad07fb356b3ff5deb1791d1e06a6af387d7b9ec26",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-vulkan/vulkan-shaders/exp.comp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "2a0d50d4a808060f476c89e2689375c9d3deaaeaa464a1ad05232a6f05fe9ae5",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-vulkan/vulkan-shaders/floor.comp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "1cfa532c979ce2d51ed0c58ececd08c7ab0089870acdb10dd4efc3e6c1430bdc",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-vulkan/vulkan-shaders/gelu.comp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "ac6ad8fdc8c058f32812a1ff115f5c74517dd59c06086d9b19adf20ce75fe548",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-vulkan/vulkan-shaders/gelu_erf.comp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "7a208f722ce546af0fb918053adb8d5c9c44ebe82c837529dfc42c5f9348a7cd",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-vulkan/vulkan-shaders/gelu_quick.comp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "bcd1906f9a7039ef44e245b2b78fb683054677fcaec8a65d9b6dd266bb1e7af7",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-vulkan/vulkan-shaders/hardsigmoid.comp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "894dd2b3ea6d214955a007e1a1c3d1edcfafa3b79fcb0ed9b3064ff8abd039a6",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-vulkan/vulkan-shaders/hardswish.comp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "a428d911951452e9472c7eaf6b1ef9ef9b744aba10df99ca7dfdf41fb2b2d7a1",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-vulkan/vulkan-shaders/leaky_relu.comp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "e31f9d1e53d091be41544f482ad27105a37cb9f41a1ca9cd8631620143b2632a",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-vulkan/vulkan-shaders/neg.comp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "6ba7c482836324d86a1a8a26c797aa520c941498712d1085e924dfe106b8e511",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-vulkan/vulkan-shaders/relu.comp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "abe5a9bec16c86afb6f6a33fa8480c1c530ed3733a04edcfe30c17796b95d379",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-vulkan/vulkan-shaders/round.comp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "919f1944d929e5ff87100780ad24fedae97e82bf4cbaf2cd85929baa7180af39",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-vulkan/vulkan-shaders/sgn.comp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "94093d221160b3b3fec258c765d348cf95c206b1e59e8a84f7de23c083b57799",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-vulkan/vulkan-shaders/sigmoid.comp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "7503f0f0c7076ce93b32a00c89e5e0a2a1919f51dd7598e324228286bfff3681",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-vulkan/vulkan-shaders/silu.comp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "66f1a23f13dfb5ef43263937f61494b52360ed7777fee71a91fe6f8f55842629",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-vulkan/vulkan-shaders/sin.comp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "c470074d36d7b1cb20b88ef2280af973561d80c9cdc2b307833b33d1aa9428d3",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-vulkan/vulkan-shaders/softplus.comp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "1fa6f74b18e564d75d9cc7bc7de80d80735d88c454b85f741f3906dd53382b91",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-vulkan/vulkan-shaders/sqrt.comp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "f3899b670a12d3d2e2f0394ef3500232ce6f93f8f97cde1a8d213ed136d5a3d9",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-vulkan/vulkan-shaders/square.comp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "a958efad809d9e951badf7075c4e1ea99b01d786373d364ba7f1365591300747",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-vulkan/vulkan-shaders/step.comp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "f4a1c878575dde341b4db4f050ad9a6e8d01d0b25be15e3106633a4c00d55c1e",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-vulkan/vulkan-shaders/tanh.comp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "a1f03cf62278e791c522cede4dadad59cf18f13f894c49c121764da49a33e2af",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-vulkan/vulkan-shaders/trunc.comp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "12457cb155b0a0b5fbc5471da61a2b4408aa42a4671cf16a8306daec793438b7",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml-vulkan/vulkan-shaders/vulkan-shaders-gen.cpp",
+      "status": "modified",
+      "upstream_changed": true,
+      "base_sha256": "1ce3e28544140141d84168c70d081dcab2701473be0ba1993f55192e93754df0",
+      "local_sha256": "487fd53838cba96c90c196d7504fac0a717f29a1ade8a4a1bc7c9867f772d81d",
+      "latest_sha256": "7fa63c0e36267e9ab2fd45c7077a3cd80ccf5b29c8e21aff29ce0399ffb5a464",
+      "migration_status": "clean_text_merge"
+    },
+    {
+      "path": "src/ggml-vulkan/vulkan-shaders/xielu.comp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "1dd3221b55e200f054fd2e54460eedf4df53f00e6e78c02f682c0d3fad3f3ab7",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    },
+    {
+      "path": "src/ggml.c",
+      "status": "modified",
+      "upstream_changed": true,
+      "base_sha256": "61d2213b5bcb2070fc859fbf6a61ac05b42d052061a63bce57ecf47a03b3a430",
+      "local_sha256": "92859eaddcc0d2ad097f76fb915fabf82028ae20d741262aca2022e5f4a04e03",
+      "latest_sha256": "037a03113001d334953c5063c1a312fc6c8f8bdec8ec4abc096f72823e589820",
+      "migration_status": "manual_reconciliation"
+    },
+    {
+      "path": "tests/CMakeLists.txt",
+      "status": "modified",
+      "upstream_changed": true,
+      "base_sha256": "26032b6fcf3fa186b3e8c88e9336d332f8c65587d1c08acda411fb718b21f312",
+      "local_sha256": "cc7ccc522c052f115639d9212087150ca5fa4703f6615444baa8d35ac1d2d5bc",
+      "latest_sha256": "f8e20eee2223a9d1bd33c701660526f59e8afc1afc016856b7d1c01029d8fa2c",
+      "migration_status": "clean_text_merge"
+    },
+    {
+      "path": "tests/test-backend-ops.cpp",
+      "status": "modified",
+      "upstream_changed": true,
+      "base_sha256": "5ef231dec339d78b448a368bb722f2496cdd444a263ca70a6f3692f098ac71f6",
+      "local_sha256": "cddc5269af5dbd5dc8b687334bc1949c2fdc207bd3abdc408304da58a9cb6f37",
+      "latest_sha256": "1cc063005180538a13860ea2b90d6507bee6fcc989a19e8835bfcfa310e4877a",
+      "migration_status": "manual_reconciliation"
+    },
+    {
+      "path": "tests/test-lora-training.cpp",
+      "status": "added",
+      "upstream_changed": false,
+      "base_sha256": null,
+      "local_sha256": "45d71f10edeb83355a6375cb604a594098318890c05ff3ca2a7662bb8848a233",
+      "latest_sha256": null,
+      "migration_status": "unchanged_upstream"
+    }
+  ]
+}

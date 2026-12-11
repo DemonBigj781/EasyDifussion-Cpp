@@ -1,11 +1,11 @@
 # Training
 
-Both Training interfaces expose a **Training backend** selector. SD1.5 defaults
+Open the **Training** tab in the Legacy interface at the application root (`/`). It exposes a **Training backend** selector. SD1.5 defaults
 to native C++ LoRA on Intel SYCL; select **Legacy Python (sd-scripts)** to use
 the existing Python trainer, including SD1.5 embeddings. SDXL/Anima use Python.
 The API field is `backend` (`native` or `python`); omitted values preserve the
 architecture-based default. Readiness and native-only restrictions follow the
-selected backend, not just the model family. Both pages use the existing
+selected backend, not just the model family. The Training tab uses the existing
 searchable model picker for checkpoint selection.
 It supports WD14 captions, progress/logs, cancellation, saved job history, and
 resume for compatible Python LoRA jobs. Web training outputs are safetensors in
@@ -97,7 +97,7 @@ use the MD5 of the resulting PNG plus resolution in the filename. Animated media
 is sampled at intervals no greater than 10 seconds or 600 frames. The near-duplicate
 cutoff defaults to 0.95 and is configurable per attempt. Gallery autotagging saves
 original `.txt` captions beside the images before replacing them. Set `GRABBER_CLI`
-if Grabber's CLI is not at `/home/jack/bin/grabber/Grabber-cli`.
+if Grabber's CLI is not at `/home/USER/bin/grabber/Grabber-cli`.
 The website picker reads Grabber's installed source list and hides entries listed in `training/.grabber-source-blacklist` (one exact host per line). ArtStation is hidden by default because its adapter is no longer reliable for image searches.
 
 ## Native C++ SD1.5 LoRA
@@ -118,11 +118,7 @@ for SD1.5 LoRA jobs and sets the tested SYCL runtime environment.
 The Training UI defaults to 1200 steps, a UNet learning rate of `5e-5`, and an
 SD1.5 text-encoder learning rate of `5e-6`. These are initial settings, not a
 guarantee of image quality; inspect intermediate checkpoints before a full run.
-The C++ page saves edited settings in the browser, and never starts a job on load.
-Its settings are grouped beside a scrollable jobs panel on desktop and stacked
-on narrow screens. Historical logs wrap inside a bounded panel rather than
-widening the page. Anima-only fields are hidden for other families; SpriteGPT
-is a separate collapsed runtime section. Native precision is fixed, not a
+Native precision is fixed, not a
 selectable FP32 mode.
 
 For native CLI jobs, use `--learning-rate 0.00005 --text-encoder-learning-rate 0.000005 --steps 1200`
@@ -183,7 +179,7 @@ sample quality still require an explicitly authorized training run.
 
 `network_alpha` is independent of `rank`. Omit it (or send `null`) to use the
 rank, preserving existing clients. A supplied alpha must be finite, greater
-than zero and at most 128. Both Training interfaces expose this as **LoRA alpha**;
+than zero and at most 128. Open the **Training** tab in the Legacy interface at the application root (`/`). It exposes this as **LoRA alpha**;
 leaving the field blank follows the current rank. Native export writes a scalar
 `.alpha` for every UNet/CLIP factor pair and records `ss_network_dim` and
 `ss_network_alpha` metadata. Inference therefore uses the same `alpha / rank`
@@ -294,7 +290,7 @@ The server controls this protocol; most users only need the Training tab.
 uv run --project training --locked --group test python scripts/test_training.py -v
 training/runtime/.venv/bin/python scripts/test_training_backend.py
 node --check ui/plugins/ui/training_plugin/training.tab.plugin.js
-# Optional browser component test, with Playwright and Chromium installed:
+# Optional Legacy Training plugin browser component test (Playwright and Chromium):
 node scripts/test_training_ui.cjs
 ```
 
@@ -302,13 +298,11 @@ The first suite covers filesystem boundaries, caption preservation, CLI/bundled
 autotagging, subprocess cancellation, job persistence, export, and HTTP errors.
 The second checks generated arguments and dataset configs against the actual
 five sd-scripts parsers; it does not train a model.
-The browser test accepts `PLAYWRIGHT_MODULE` and `CHROMIUM_PATH` when using an
+The Legacy Training plugin browser test uses a controlled tab host and mocked training APIs; it does not start a real training job. It accepts `PLAYWRIGHT_MODULE` and `CHROMIUM_PATH` when using an
 existing Playwright installation elsewhere on disk.
 
 Text-encoder rate validation is covered by `python -m unittest scripts.test_text_encoder_rate`.
-The C++ page has a separate browser test: `node scripts/test_cpp_training_ui.cjs`.
-Set `TRAINING_TEST_URL` to its `/cpp-ui/training` URL. All training API calls in
-that test are intercepted, so it never starts a job. With `SDKIT_BUILD_TESTS=ON`,
+With `SDKIT_BUILD_TESTS=ON`,
 the CMake target `text-encoder-optimizer-test` checks actual AdamW update ratios
 on CPU. `scripts/verify_sd15_text_encoder_checkpoint.py` verifies the joint and
 frozen two-step smoke artifacts: finite values, changed CLIP/UNet factors, and

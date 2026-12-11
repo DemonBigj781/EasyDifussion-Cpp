@@ -7,6 +7,8 @@
 (function () {
     "use strict"
 
+    if (window.InlineLora) return // modern notation is compiled at render time
+
     promptField.addEventListener('input', function (e) {
         let loraExtractSetting = document.getElementById("extract_lora_from_prompt")
         if (!loraExtractSetting.checked) {

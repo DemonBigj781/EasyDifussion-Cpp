@@ -960,6 +960,13 @@
             LoraUI.uploadInput = document.querySelector("#lora-manager-upload-input")
 
             LoraUI.modelField.addEventListener("change", LoraUI.updateFields)
+            window.LoraTriggerSuggestions?.bind({
+                anchor:LoraUI.keywordsField,
+                source:LoraUI.modelField,
+                getSelected:() => [LoraUI.modelField.value],
+                destination:() => LoraUI.keywordsField,
+                separator:"\n",
+            })
             LoraUI.keywordsField.addEventListener("focusout", LoraUI.saveInfos)
             LoraUI.notesField.addEventListener("focusout", LoraUI.saveInfos)
             LoraUI.civitaiImportBtn.addEventListener("click", LoraUI.importFromCivitai)
@@ -998,9 +1005,11 @@
         },
 
         updateFields() {
+            const model = LoraUI.modelField.value
             document.getElementById("civitai-section").classList.add("displayNone")
-            Bucket.retrieve(`modelinfo/lora/${LoraUI.modelField.value}`)
+            Bucket.retrieve(`modelinfo/lora/${model}`)
                 .then((info) => {
+                    if (model !== LoraUI.modelField.value) return
                     if (info == null) {
                         LoraUI.keywordsField.value = ""
                         LoraUI.notesField.value = ""

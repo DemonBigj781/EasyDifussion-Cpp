@@ -1,0 +1,11 @@
+# Called by the GGML CUDA adapter after its upstream source discovery.
+option(GGML_CUDA_SAGE "Enable EasyDiffusion SM80 SageAttention" OFF)
+function(ed_cuda_extension_sources output)
+    set(sources "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/xformers/xformers-attention.cu")
+    if(GGML_CUDA_SAGE)
+        list(APPEND sources "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/sage/sage-attention-sm80.cu")
+    else()
+        list(APPEND sources "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/sage/sage-attention-stub.cu")
+    endif()
+    set(${output} "${sources}" PARENT_SCOPE)
+endfunction()

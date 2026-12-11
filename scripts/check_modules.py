@@ -29,6 +29,7 @@ modules_to_check = {
     "rich": "12.6.0",
     "uvicorn": "0.19.0",
     "fastapi": "0.115.6",
+    "cryptography": "50.0.2",
     "pycloudflared": "0.2.0",
     "ruamel.yaml": "0.17.21",
     "sqlalchemy": "2.0.52",

@@ -37,6 +37,7 @@
     const decodePanel = document.getElementById("sdkit3-decode-interpose-panel")
     if (decodePanel) decodePanel.before(panel)
     else editor.after(panel)
+    window.controlNetModeController?.register("latent_interposer", panel)
     window.orderSdkitSettingsPanels?.()
     setTimeout(() => window.orderSdkitSettingsPanels?.(), 250)
 
@@ -179,6 +180,7 @@
     }
 
     PLUGINS.TASK_CREATE.push(function (event) {
+        if (window.controlNetModeController?.mode !== "latent_interposer") return
         if (!event.reqBody.init_image) {
             enabled.checked = false
             event.reqBody.latent_interposer_encode_enabled = false

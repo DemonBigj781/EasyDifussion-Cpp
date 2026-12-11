@@ -319,7 +319,7 @@ std::vector<std::string> ImageGenerator::generateVideo(const VideoGenerationPara
     if (!task_id.empty() && task_state_manager_->getTaskState(task_id).interrupted) return {};
     // Video checkpoints use the same context loader and options model selector.
     // Empty adapter/control paths deliberately release image-only extensions.
-    if (!ensureModelLoaded("", "", "", "", params.latent_interposer_model_path, params.furception_vae_path, params.latent_interposer_encode_model_path, params.latent_interposer_decode_model_path, params.latent_interposer_vae_format, true, params.backend,
+    if (!ensureModelLoaded("", "", "", "", params.latent_interposer_model_path, params.furception_vae_path, params.latent_interposer_encode_model_path, params.latent_interposer_decode_model_path, params.latent_interposer_vae_format, true, params.backend, params.params_backend,
                            params.audio_vae_path, params.embeddings_connectors_path, task_id, params.motion_module_path)) {
         if (!task_id.empty() && task_state_manager_->getTaskState(task_id).interrupted) return {};
         throw std::runtime_error("Failed to load video model from options");
@@ -535,7 +535,7 @@ std::vector<std::string> ImageGenerator::generateInternal(const ImageGenerationP
                            params.latent_interposer_decode_model_path,
                            params.latent_interposer_vae_format,
                            false,
-                           params.backend, "", "", task_id)) {
+                           params.backend, params.params_backend, "", "", task_id)) {
         LOG_ERROR("Failed to ensure model is loaded");
         if (!task_id.empty() && task_state_manager_->getTaskState(task_id).interrupted) return {};
         throw std::runtime_error("Failed to load model from options");
@@ -1016,6 +1016,7 @@ bool ImageGenerator::ensureModelLoaded(const std::string& controlnet_model,
                                        sd_vae_format_t latent_interposer_vae_format,
                                        bool native_video_request,
                                        const std::string& request_compute_backend,
+                                       const std::string& request_params_backend,
                                        const std::string& audio_vae_path,
                                        const std::string& embeddings_connectors_path,
                                        const std::string& load_task_id,
@@ -1165,6 +1166,7 @@ bool ImageGenerator::ensureModelLoaded(const std::string& controlnet_model,
     const std::string model_configuration_key = make_model_configuration_key({
         native_video_request ? "video" : "image",
         effective_compute_backend,
+        request_params_backend,
         model_path,
         vae_path_str,
         clip_l_path_str,
@@ -1396,11 +1398,9 @@ bool ImageGenerator::ensureModelLoaded(const std::string& controlnet_model,
 
     // Apply CLI parameters for SD context
     std::string backend = effective_compute_backend;
-    std::string backend_params, model_args;
-
-    if (offload_params_to_cpu) {
-        prepend_backend_assignment(backend_params, "*=cpu");
-    }
+    std::string model_args;
+    const std::string backend_params =
+        merge_backend_assignments(offload_params_to_cpu ? "*=cpu" : "", request_params_backend);
     if (use_cpu_text_encoder) {
         prepend_backend_assignment(backend, "te=cpu");
     }
@@ -1447,7 +1447,7 @@ bool ImageGenerator::ensureModelLoaded(const std::string& controlnet_model,
         LOG_INFO("VAE compute will use CPU/RAM (%s)", reason);
     }
     if (offload_params_to_cpu) {
-        LOG_INFO("%s parameters will be offloaded to CPU",
+        LOG_INFO("%s parameters default to CPU offload unless overridden by a device profile",
                  native_video_request && video_offload_to_cpu_ && !offload_to_cpu_ ? "Native video" : "Model");
     }
     if (use_mmap_weights) {

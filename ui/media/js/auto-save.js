@@ -30,8 +30,6 @@ const SETTINGS_IDS_LIST = [
     "output_quality",
     "output_lossless",
     "negative_prompt",
-    "hidden_positive_prompt",
-    "hidden_negative_prompt",
     "stream_image_progress",
     "use_face_correction",
     "gfpgan_model",
@@ -57,6 +55,7 @@ const SETTINGS_IDS_LIST = [
     "tree_toggle",
     "json_toggle",
     "extract_lora_from_prompt",
+    "prompt_autoshorthand",
     "embedding-card-size-selector",
     "lora_model",
     "text_encoder_model",
@@ -78,8 +77,6 @@ const SETTINGS_SECTIONS = [
     { id: "editor-inputs", name: "Prompt" },
     { id: "editor-settings", name: "Options" },
     { id: "lora-settings-panel", name: "LoRA Settings" },
-    { id: "positive-embeddings-settings-panel", name: "Positive Embeddings" },
-    { id: "negative-embeddings-settings-panel", name: "Negative Embeddings" },
     { id: "system-settings", name: "System Settings" },
     { id: "container", name: "Other" },
 ]
@@ -155,7 +152,7 @@ function setSetting(element, value) {
 }
 
 const MODEL_PROFILES_KEY = "model_generation_profiles_v1"
-const GLOBAL_SETTINGS = new Set(["auto_save_settings", "stable_diffusion_model", "theme", "sound_toggle", "confirm_dangerous_actions", "thumbnail_size", "auto_scroll", "zip_toggle", "tree_toggle", "json_toggle", "modifier-card-size-slider", "embedding-card-size-selector", "process_order_toggle"])
+const GLOBAL_SETTINGS = new Set(["prompt_autoshorthand", "auto_save_settings", "stable_diffusion_model", "theme", "sound_toggle", "confirm_dangerous_actions", "thumbnail_size", "auto_scroll", "zip_toggle", "tree_toggle", "json_toggle", "modifier-card-size-slider", "embedding-card-size-selector", "process_order_toggle"])
 let activeModelProfile = ""
 var CURRENTLY_LOADING_SETTINGS = false
 function readLocalJSON(key, fallback) {

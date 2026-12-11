@@ -7,27 +7,28 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || "playwright");
         const context = await browser.newContext();
         await context.route("**/*", route => route.request().method() === "GET" ? route.continue() : route.abort());
         const page = await context.newPage();
-        const origin = process.env.PROMPT_TEST_URL || "http://100.106.255.71:10000";
-        await page.goto(origin + "/cpp-ui/settings/plugins");
+        const origin = process.env.PROMPT_TEST_URL || "http://127.0.0.1:10000";
+        await page.goto(origin + "/");
         const toggle = page.locator('[data-optional-plugin-id="prompt-assist"]');
+        await page.locator("#tab-plugin").click();
         await toggle.waitFor({timeout: 5000});
         assert.equal(await toggle.isChecked(), false);
         await toggle.check();
-        for (const route of ["/cpp-ui", "/legacy"]) {
+        for (const route of ["/"]) {
             await page.goto(origin + route);
             await page.waitForSelector("#spell-tokenizer-plugin-token-counter", {state: "attached"});
             assert.equal(await page.locator("#spell-tokenizer-plugin-token-counter").count(), 1);
             await page.fill("#prompt", "a blue cup on a table");
             assert.ok(Number(await page.locator("#spell-tokenizer-plugin-token-counter").innerText()) > 0);
         }
-        await page.goto(origin + "/cpp-ui/settings/plugins");
+        await page.goto(origin + "/");
+        await page.locator("#tab-plugin").click();
         await toggle.uncheck();
-        for (const route of ["/cpp-ui", "/legacy"]) {
+        for (const route of ["/"]) {
             await page.goto(origin + route);
-            if (route === "/legacy") await page.waitForSelector("#tab-plugin");
-            else await page.waitForFunction(() => window.CppGeneratePage);
+            await page.waitForSelector("#tab-plugin");
             assert.equal(await page.locator("#spell-tokenizer-plugin-token-counter").count(), 0);
         }
-        console.log("PASS: shared prompt-assistance toggle is opt-in, activates once in each UI, and stays off after reload");
+        console.log("PASS: shared prompt-assistance toggle is opt-in, activates once in the interface, and stays off after reload");
     } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

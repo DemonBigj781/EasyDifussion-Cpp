@@ -40,13 +40,15 @@ class TestHiddenNegativePrompt(unittest.TestCase):
             "blurry, EasyNegative,",
         )
 
-    def test_negative_embedding_picker_targets_the_hidden_field_with_a_comma(self):
-        source = (REPO_ROOT / "ui" / "media" / "js" / "main.js").read_text(encoding="utf-8")
-        self.assertIn('insertAtCursor(hiddenNegativePromptField, text.replace(/,+\\s*$/, "") + ",")', source)
-        self.assertIn('insertAtCursor(hiddenPositivePromptField, text.replace(/,+\\s*$/, "") + ",")', source)
-        self.assertIn('${text.replace(/,+\\s*$/, "")}, `', source)
-        self.assertIn('hiddenNegativePromptField.dispatchEvent(new Event("input", { bubbles: true }))', source)
-        self.assertIn('hiddenPositivePromptField.dispatchEvent(new Event("input", { bubbles: true }))', source)
+    def test_visible_separators_are_conditioning_breaks_on_both_sides(self):
+        self.assertEqual(combine_positive_prompt_for_clip("sky; grass", ""), "sky BREAK grass")
+        self.assertEqual(combine_negative_prompt_for_clip("noise;fog", "detail"), "noise BREAK fog, detail")
+
+    def test_escaped_or_protected_semicolon_is_not_a_break(self):
+        self.assertEqual(
+            combine_positive_prompt_for_clip(r"sky\;grass; <style:ref;name>; lake", ""),
+            "sky;grass BREAK <style:ref;name> BREAK lake",
+        )
 
     def test_backend_payload_combines_then_removes_the_private_field(self):
         task_files = (
@@ -66,19 +68,6 @@ class TestHiddenNegativePrompt(unittest.TestCase):
                 self.assertLess(remove_positive_at, generate_at)
                 self.assertLess(remove_negative_at, generate_at)
 
-    def test_embedding_sets_store_and_restore_both_sides(self):
-        source = (REPO_ROOT / "ui" / "media" / "js" / "main.js").read_text(encoding="utf-8")
-        self.assertIn('positive: parseEmbeddingField(hiddenPositivePromptField.value)', source)
-        self.assertIn('negative: parseEmbeddingField(hiddenNegativePromptField.value)', source)
-        self.assertIn('hiddenPositivePromptField.value = formatEmbeddingField', source)
-        self.assertIn('hiddenNegativePromptField.value = formatEmbeddingField', source)
-
-    def test_loading_legacy_settings_clears_stale_hidden_embeddings(self):
-        source = (REPO_ROOT / "ui" / "media" / "js" / "dnd.js").read_text(encoding="utf-8")
-        self.assertIn('!("hidden_negative_prompt" in task.reqBody)', source)
-        self.assertIn('hiddenNegativePromptField.value = ""', source)
-        self.assertIn('!("hidden_positive_prompt" in task.reqBody)', source)
-        self.assertIn('hiddenPositivePromptField.value = ""', source)
 
 
 if __name__ == "__main__":

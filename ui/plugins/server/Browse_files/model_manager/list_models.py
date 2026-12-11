@@ -6,7 +6,6 @@ from easydiffusion.utils.model_identifier import (
     identify_clip_vision_compatibility,
     identify_ip_adapter_compatibility,
     identify_model_type,
-    identify_vae_latent_family,
     identify_controlnet_lllite_compatibility,
 )
 
@@ -151,7 +150,8 @@ def set_model_metadata(model_type, models, exts):
                 m["tags"].append(sd_model_class)
         elif model_type == "vae":
             try:
-                vae_family = identify_vae_latent_family(m["abs_path"])
+                from easydiffusion.vae_maintenance import assigned_family
+                vae_family = assigned_family(m["abs_path"])
             except Exception:
                 vae_family = None
             if vae_family:

@@ -45,6 +45,9 @@ Options:
   --deploy PATH     Copy the completed bin bundle to PATH
   -h, --help        Show this help
 
+Optional tooling: SDKIT_CMAKE, SDKIT_BUILD_GENERATOR (auto/Ninja/Unix Makefiles),
+SDKIT_COMPILER_CACHE (auto/ccache/sccache/off), CCACHE_DIR, CCACHE_MAXSIZE.
+
 Environment equivalents: SDKIT_CUDA_ARCHITECTURES, SDKIT_CUDA_VERSION,
 SDKIT_SYCL_DEVICE_ARCH,
 SDKIT_BUILD_DIR, SDKIT_BUILD_TYPE, SDKIT_BUILD_JOBS, SDKIT_BUILD_TARGET,
@@ -235,7 +238,48 @@ if [[ -f "$BUILD_DIR/CMakeCache.txt" ]]; then
     fi
 fi
 
+# Prefer an explicitly selected CMake, then a sufficiently recent user install.
+CMAKE_BIN="${SDKIT_CMAKE:-cmake}"
+if [[ -z "${SDKIT_CMAKE:-}" && -x "$HOME/.local/bin/cmake" ]]; then
+    CMAKE_BIN="$HOME/.local/bin/cmake"
+fi
+export PATH="$HOME/.local/bin:/home/linuxbrew/.linuxbrew/bin:$PATH"
+BUILD_GENERATOR="${SDKIT_BUILD_GENERATOR:-auto}"
+COMPILER_CACHE="${SDKIT_COMPILER_CACHE:-auto}"
+if [[ -f "$BUILD_DIR/CMakeCache.txt" ]]; then
+    EXISTING_GENERATOR="$(sed -n 's/^CMAKE_GENERATOR:INTERNAL=//p' "$BUILD_DIR/CMakeCache.txt")"
+    if [[ "$BUILD_GENERATOR" == auto ]]; then
+        BUILD_GENERATOR="$EXISTING_GENERATOR"
+    elif [[ "$BUILD_GENERATOR" != "$EXISTING_GENERATOR" ]]; then
+        echo "Generator differs from existing build; choose a new --build-dir." >&2
+        exit 1
+    fi
+elif [[ "$BUILD_GENERATOR" == auto ]]; then
+    if command -v ninja >/dev/null 2>&1; then BUILD_GENERATOR=Ninja; else BUILD_GENERATOR="Unix Makefiles"; fi
+fi
+if [[ "$COMPILER_CACHE" == auto ]]; then
+    if command -v ccache >/dev/null 2>&1; then COMPILER_CACHE=ccache
+    elif command -v sccache >/dev/null 2>&1; then COMPILER_CACHE=sccache
+    else COMPILER_CACHE=off; fi
+fi
+CACHE_ARGS=()
+if [[ "$COMPILER_CACHE" != off ]]; then
+    CACHE_BIN="$(command -v "$COMPILER_CACHE")" || { echo "Compiler cache not found: $COMPILER_CACHE" >&2; exit 1; }
+    CACHE_ARGS+=(-DCMAKE_C_COMPILER_LAUNCHER="$CACHE_BIN" -DCMAKE_CXX_COMPILER_LAUNCHER="$CACHE_BIN")
+    if [[ "$USE_CUDA" == ON ]]; then CACHE_ARGS+=(-DCMAKE_CUDA_COMPILER_LAUNCHER="$CACHE_BIN"); fi
+    if [[ "$COMPILER_CACHE" == ccache ]]; then
+        export CCACHE_DIR="${CCACHE_DIR:-$PROJECT_DIR/build/.ccache}"
+        export CCACHE_MAXSIZE="${CCACHE_MAXSIZE:-20G}"
+        mkdir -p "$CCACHE_DIR"
+    fi
+else
+    CACHE_ARGS+=(-DCMAKE_C_COMPILER_LAUNCHER= -DCMAKE_CXX_COMPILER_LAUNCHER= -DCMAKE_CUDA_COMPILER_LAUNCHER= -DGGML_CCACHE=OFF)
+fi
+echo "Build generator: $BUILD_GENERATOR; compiler cache: $COMPILER_CACHE"
+
 CMAKE_ARGS=(
+    -G "$BUILD_GENERATOR"
+    "${CACHE_ARGS[@]}"
     -S "$PROJECT_DIR"
     -B "$BUILD_DIR"
     -DCMAKE_BUILD_TYPE="$BUILD_TYPE"
@@ -309,8 +353,8 @@ if [[ -n "$XAVIER_PRESET" ]]; then
     echo "Using Xavier preset: $XAVIER_PRESET (AArch64, CUDA ${CUDA_VERSION:-system}, SM72)"
 fi
 
-cmake "${CMAKE_ARGS[@]}"
-cmake --build "$BUILD_DIR" --target "$TARGET" --parallel "$BUILD_JOBS"
+"$CMAKE_BIN" "${CMAKE_ARGS[@]}"
+"$CMAKE_BIN" --build "$BUILD_DIR" --target "$TARGET" --parallel "$BUILD_JOBS"
 
 BIN_DIR="$BUILD_DIR/bin"
 if [[ "$DEPLOY" == 1 ]]; then

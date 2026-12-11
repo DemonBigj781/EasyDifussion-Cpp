@@ -42,16 +42,6 @@ const taskConfigSetup = {
             label: "Negative Prompt",
             visible: ({ reqBody }) => reqBody?.negative_prompt !== undefined && reqBody?.negative_prompt.trim() !== "",
         },
-        hidden_positive_prompt: {
-            label: "Hidden Positive Embeddings",
-            visible: ({ reqBody }) =>
-                reqBody?.hidden_positive_prompt !== undefined && reqBody?.hidden_positive_prompt.trim() !== "",
-        },
-        hidden_negative_prompt: {
-            label: "Hidden Negative Embeddings",
-            visible: ({ reqBody }) =>
-                reqBody?.hidden_negative_prompt !== undefined && reqBody?.hidden_negative_prompt.trim() !== "",
-        },
         prompt_strength: 'Prompt Strength <small>(<abbr title="Common name in other UIs">Denoising Strength</abbr>)</small>',
         use_face_correction: "Fix Faces",
         upscale: {
@@ -95,8 +85,6 @@ let promptsFromFileSelector = document.querySelector("#prompt_from_file")
 let promptsFromFileBtn = document.querySelector("#promptsFromFileBtn")
 let isolateConceptButton = document.querySelector("#isolate-concept-button")
 let negativePromptField = document.querySelector("#negative_prompt")
-let hiddenPositivePromptField = document.querySelector("#hidden_positive_prompt")
-let hiddenNegativePromptField = document.querySelector("#hidden_negative_prompt")
 let numOutputsTotalField = document.querySelector("#num_outputs_total")
 let numOutputsParallelField = document.querySelector("#num_outputs_parallel")
 let numInferenceStepsField = document.querySelector("#num_inference_steps")
@@ -210,6 +198,11 @@ let clipSkipField = document.querySelector("#clip_skip")
 let tilingField = document.querySelector("#tiling")
 let controlnetModelField = new ModelDropdown(document.querySelector("#controlnet_model"), "controlnet", "None", false)
 let vaeModelField = new ModelDropdown(document.querySelector("#vae_model"), "vae", "None")
+let vaeDecodeModelField = new ModelDropdown(document.querySelector("#vae_decode_model"), "vae", "None")
+const vaeDecodeModeField = document.querySelector("#vae_decode_mode")
+function updateVaeDecodeMode(){vaeDecodeModelField.disabled=vaeDecodeModeField.value!=="explicit"}
+vaeDecodeModeField.addEventListener("change",updateVaeDecodeMode)
+updateVaeDecodeMode()
 let loraModelField = new MultiModelSelector(document.querySelector("#lora_model"), "lora", "LoRA", 0.5, 0.02)
 let textEncoderModelField = new MultiModelSelector(document.querySelector("#text_encoder_model"), "text-encoder", "Text Encoder", 0.5, 0.02, false)
 let hypernetworkModelField = new ModelDropdown(document.querySelector("#hypernetwork_model"), "hypernetwork", "None")
@@ -234,11 +227,6 @@ let embeddingsSearchBox = document.querySelector("#embeddings-search-box")
 let embeddingsList = document.querySelector("#embeddings-list")
 let embeddingsModeField = document.querySelector("#embeddings-mode")
 let embeddingsCardSizeSelector = document.querySelector("#embedding-card-size-selector")
-let embeddingSetSelect = document.querySelector("#embedding-set-select")
-let embeddingSetName = document.querySelector("#embedding-set-name")
-let embeddingSetSave = document.querySelector("#embedding-set-save")
-let embeddingSetLoad = document.querySelector("#embedding-set-load")
-let embeddingSetDelete = document.querySelector("#embedding-set-delete")
 let addEmbeddingsThumb = document.querySelector("#add-embeddings-thumb")
 let addEmbeddingsThumbInput = document.querySelector("#add-embeddings-thumb-input")
 
@@ -649,7 +637,7 @@ function showImages(reqBody, res, outputContainer, livePreview) {
         imageElem.setAttribute("data-guidance", imageGuidanceScale)
 
         if (!livePreview) {
-            window.AnonymousGallery?.capture(imageData, imagePrompt, imageSeed)
+            if (!result.encrypted_local) window.AnonymousGallery?.capture(imageData, imagePrompt, imageSeed)
             const galleryPath = typeof result?.gallery_path === "string" ? result.gallery_path : ""
             imageItemElem.dataset.galleryPath = galleryPath
             if (galleryPath) {
@@ -971,7 +959,7 @@ function onUseAsThumbnailClick(req, img) {
     useAsThumbSelect.innerHTML = ""
 
     if ("use_embeddings_model" in req) {
-        let embeddings = req.use_embeddings_model.map((e) => e.split("/").pop())
+        let embeddings = [req.use_embeddings_model].flat().map((e) => e.split("/").pop())
 
         let embOptions = document.createElement("optgroup")
         embOptions.label = "Embeddings"
@@ -1285,7 +1273,24 @@ function makeImage() {
             reqBody: Object.assign({ prompt: prompt }, taskTemplate.reqBody),
         })
     )
-    newTaskRequests.forEach(setEmbeddings)
+    try {
+        const inlineLoraEnabled = document.getElementById("extract_lora_from_prompt")?.checked !== false
+        const loras = inlineLoraEnabled ? getAllModelPaths("lora") : []
+        const embeddings = getAllModelPaths("embeddings")
+        for (const task of newTaskRequests) {
+            task.reqBody.prompt = InlineLora.canonicalizeBreaks(InlineLora.resolveWildcards(task.reqBody.prompt))
+            task.reqBody.negative_prompt = InlineLora.canonicalizeBreaks(InlineLora.resolveWildcards(task.reqBody.negative_prompt))
+            const model = modelsDB?.["stable-diffusion"]?.[task.reqBody.use_stable_diffusion_model]
+            const anima = InlineLora.isAnima(model?.tags)
+            task.reqBody.prompt = InlineLora.prepareArtistPrompt(task.reqBody.prompt, anima)
+            task.reqBody.negative_prompt = InlineLora.prepareArtistPrompt(task.reqBody.negative_prompt, anima)
+            if (inlineLoraEnabled) InlineLora.apply(task.reqBody, loras, anima)
+            InlineLora.applyEmbeddings(task.reqBody, embeddings)
+        }
+    } catch (error) {
+        showToast(error.message, 7000, true)
+        return
+    }
     newTaskRequests.forEach(createTask)
 
     updateInitialText()
@@ -1564,8 +1569,6 @@ function getCurrentUserRequest() {
             seed,
             used_random_seed: randomSeedField.checked,
             negative_prompt: negativePromptField.value.trim(),
-            hidden_positive_prompt: hiddenPositivePromptField.value.trim(),
-            hidden_negative_prompt: hiddenNegativePromptField.value.trim(),
             num_outputs: numOutputsParallel,
             num_inference_steps: parseInt(numInferenceStepsField.value),
             guidance_scale: parseFloat(guidanceScaleField.value),
@@ -1579,6 +1582,8 @@ function getCurrentUserRequest() {
             use_stable_diffusion_model: stableDiffusionModelField.value,
             clip_skip: clipSkipField.checked,
             use_vae_model: vaeModelField.value,
+            vae_decode_mode: vaeDecodeModeField.value,
+            use_vae_decode_model: vaeDecodeModeField.value === "explicit" ? vaeDecodeModelField.value : "",
             stream_progress_updates: true,
             stream_image_progress: numOutputsTotal > 50 ? false : streamImageProgressField.checked,
             show_only_filtered_image: showOnlyFilteredImageField.checked,
@@ -1587,7 +1592,7 @@ function getCurrentUserRequest() {
             output_quality: parseInt(outputQualityField.value),
             output_lossless: outputLosslessField.checked,
             metadata_output_format: metadataOutputFormatField.value,
-            original_prompt: promptField.value,
+            original_prompt: InlineLora.canonicalizeBreaks(promptField.value),
             active_tags: activeTags.map((x) => x.name),
             inactive_tags: activeTags.filter((tag) => tag.inactive === true).map((x) => x.name),
         },
@@ -1722,46 +1727,6 @@ function getCurrentUserRequest() {
     return newTask
 }
 
-function setEmbeddings(task) {
-    let prompt = task.reqBody.prompt
-    let negativePrompt = task.reqBody.negative_prompt
-    let hiddenPositivePrompt = task.reqBody.hidden_positive_prompt || ""
-    let hiddenNegativePrompt = task.reqBody.hidden_negative_prompt || ""
-    let overallPrompt = (prompt + " " + hiddenPositivePrompt + " " + negativePrompt + " " + hiddenNegativePrompt).toLowerCase()
-    overallPrompt = overallPrompt.replaceAll(/[^a-z0-9\-_\.]/g, " ") // only allow alpha-numeric, dots and hyphens
-    overallPrompt = overallPrompt.split(" ")
-
-    let embeddingsTree = modelsOptions["embeddings"]
-    let embeddings = []
-    function extract(entries, basePath = "") {
-        entries.forEach((e) => {
-            if (Array.isArray(e)) {
-                let path = basePath === "" ? basePath + e[0] : basePath + "/" + e[0]
-                extract(e[1], path)
-            } else {
-                let path = basePath === "" ? basePath + e : basePath + "/" + e
-                embeddings.push([e.toLowerCase().replaceAll(" ", "_"), path])
-            }
-        })
-    }
-    extract(embeddingsTree)
-
-    let embeddingPaths = []
-
-    embeddings.forEach((e) => {
-        let token = e[0]
-        let path = e[1]
-
-        if (overallPrompt.includes(token)) {
-            embeddingPaths.push(path)
-        }
-    })
-
-    if (embeddingPaths.length > 0) {
-        task.reqBody.use_embeddings_model = embeddingPaths
-    }
-}
-
 function getPrompts(prompts) {
     if (typeof prompts === "undefined") {
         prompts = promptField.value
@@ -1817,7 +1782,8 @@ function getPromptsNumber(prompts) {
 
         // estimate number of prompts
         let estimatedNumberOfPrompts = 0
-        prompts.forEach((prompt) => {
+        prompts.forEach((rawPrompt) => {
+            const {value:prompt} = InlineLora.maskWildcards(rawPrompt)
             estimatedNumberOfPrompts +=
                 (prompt.match(/{[^}]*}/g) || [])
                     .map((e) => (e.match(/,/g) || []).length + 1)
@@ -1855,7 +1821,8 @@ function applySetOperator(prompts) {
     let promptsToMake = []
     let braceExpander = new BraceExpander()
     prompts.forEach((prompt) => {
-        let expandedPrompts = braceExpander.expand(prompt)
+        const {value, restore} = InlineLora.maskWildcards(prompt)
+        let expandedPrompts = braceExpander.expand(value).map(restore)
         promptsToMake = promptsToMake.concat(expandedPrompts)
     })
 
@@ -1866,7 +1833,8 @@ function applyPermuteOperator(prompts) {
     // prompts is array of input, trimmed, filtered and split by \n
     let promptsToMake = []
     prompts.forEach((prompt) => {
-        let promptMatrix = prompt.split("|")
+        const {value, restore} = InlineLora.maskWildcards(prompt)
+        let promptMatrix = value.split("|").map(restore)
         prompt = promptMatrix.shift().trim()
         promptsToMake.push(prompt)
 
@@ -1888,7 +1856,7 @@ function applyPermuteOperatorNumber(prompts) {
     let numberOfPrompts = 0
     prompts.forEach((prompt) => {
         let promptCounter = 1
-        let promptMatrix = prompt.split("|")
+        let promptMatrix = InlineLora.maskWildcards(prompt).value.split("|")
         promptMatrix.shift()
 
         promptMatrix = promptMatrix.map((p) => p.trim())
@@ -3046,98 +3014,6 @@ document.getElementById("toggle-tensorrt-install").addEventListener("click", fun
 
 /* Embeddings */
 
-const EMBEDDING_SETS_STORAGE_KEY = "easyDiffusionEmbeddingSetsV1"
-
-function parseEmbeddingField(value) {
-    return value
-        .split(",")
-        .map((token) => token.trim().replace(/,+\s*$/, ""))
-        .filter((token) => token !== "")
-}
-
-function formatEmbeddingField(tokens) {
-    return tokens.length === 0 ? "" : `${tokens.join(", ")},`
-}
-
-function readEmbeddingSets() {
-    try {
-        const value = JSON.parse(localStorage.getItem(EMBEDDING_SETS_STORAGE_KEY) || "{}")
-        return value && typeof value === "object" && !Array.isArray(value) ? value : {}
-    } catch (error) {
-        console.warn("Could not read saved embedding sets", error)
-        return {}
-    }
-}
-
-function writeEmbeddingSets(sets) {
-    try {
-        localStorage.setItem(EMBEDDING_SETS_STORAGE_KEY, JSON.stringify(sets))
-        return true
-    } catch (error) {
-        console.error("Could not save embedding sets", error)
-        showToast("The browser blocked embedding-set storage.", 5000, true)
-        return false
-    }
-}
-
-function refreshEmbeddingSetOptions(selectedName = "") {
-    const sets = readEmbeddingSets()
-    embeddingSetSelect.replaceChildren(new Option("Choose a set...", ""))
-    Object.keys(sets)
-        .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }))
-        .forEach((name) => embeddingSetSelect.add(new Option(name, name)))
-    embeddingSetSelect.value = selectedName in sets ? selectedName : ""
-}
-
-function saveCurrentEmbeddingSet() {
-    const name = embeddingSetName.value.trim()
-    if (name === "") {
-        showToast("Enter a name for the embedding set.", 4000, true)
-        return
-    }
-
-    const sets = readEmbeddingSets()
-    sets[name] = {
-        positive: parseEmbeddingField(hiddenPositivePromptField.value),
-        negative: parseEmbeddingField(hiddenNegativePromptField.value),
-    }
-    if (!writeEmbeddingSets(sets)) return
-    refreshEmbeddingSetOptions(name)
-    showToast(`Saved embedding set: ${name}`)
-}
-
-function loadSelectedEmbeddingSet() {
-    const name = embeddingSetSelect.value
-    const selectedSet = readEmbeddingSets()[name]
-    if (!selectedSet) {
-        showToast("Choose an embedding set to load.", 4000, true)
-        return
-    }
-
-    hiddenPositivePromptField.value = formatEmbeddingField(Array.isArray(selectedSet.positive) ? selectedSet.positive : [])
-    hiddenNegativePromptField.value = formatEmbeddingField(Array.isArray(selectedSet.negative) ? selectedSet.negative : [])
-    hiddenPositivePromptField.dispatchEvent(new Event("input", { bubbles: true }))
-    hiddenNegativePromptField.dispatchEvent(new Event("input", { bubbles: true }))
-    embeddingSetName.value = name
-    showToast(`Loaded embedding set: ${name}`)
-}
-
-function deleteSelectedEmbeddingSet() {
-    const name = embeddingSetSelect.value
-    if (name === "") {
-        showToast("Choose an embedding set to delete.", 4000, true)
-        return
-    }
-    if (!confirm(`Delete embedding set "${name}"?`)) return
-
-    const sets = readEmbeddingSets()
-    delete sets[name]
-    if (!writeEmbeddingSets(sets)) return
-    refreshEmbeddingSetOptions()
-    if (embeddingSetName.value === name) embeddingSetName.value = ""
-    showToast(`Deleted embedding set: ${name}`)
-}
-
 addEmbeddingsThumb.addEventListener("click", (e) => addEmbeddingsThumbInput.click())
 addEmbeddingsThumbInput.addEventListener("change", loadThumbnailImageFromFile)
 
@@ -3168,18 +3044,8 @@ function loadThumbnailImageFromFile() {
 }
 
 function updateEmbeddingsList(filter = "") {
-    const selectedPositiveEmbeddings = new Set(
-        hiddenPositivePromptField.value
-            .split(",")
-            .map((token) => token.trim().toLowerCase())
-            .filter((token) => token !== "")
-    )
-    const selectedNegativeEmbeddings = new Set(
-        hiddenNegativePromptField.value
-            .split(",")
-            .map((token) => token.trim().toLowerCase())
-            .filter((token) => token !== "")
-    )
+    const selectedPositiveEmbeddings = new Set(InlineLora.embeddingPaths(promptField.value))
+    const selectedNegativeEmbeddings = new Set(InlineLora.embeddingPaths(negativePromptField.value))
 
     function html(model, iconMap = {}, prefix = "", filter = "") {
         filter = filter.toLowerCase()
@@ -3198,9 +3064,9 @@ function updateEmbeddingsList(filter = "") {
                     }
                     button = createModifierCard(m, [img, img], true)
                     // }
-                    button.dataset["embedding"] = m
-                    button.classList.toggle("embedding-positive-selected", selectedPositiveEmbeddings.has(token))
-                    button.classList.toggle("embedding-negative-selected", selectedNegativeEmbeddings.has(token))
+                    button.dataset["embedding"] = prefix + m
+                    button.classList.toggle("embedding-positive-selected", selectedPositiveEmbeddings.has(prefix + m))
+                    button.classList.toggle("embedding-negative-selected", selectedNegativeEmbeddings.has(prefix + m))
                     button.addEventListener("click", onButtonClick)
                     toplevel.appendChild(button)
                 }
@@ -3229,32 +3095,13 @@ function updateEmbeddingsList(filter = "") {
     }
 
     function onButtonClick(e) {
-        let text = e.target.closest("[data-embedding]").dataset["embedding"]
-        const insertIntoNegative = e.shiftKey || positiveEmbeddingText.classList.contains("displayNone")
-
-        if (embeddingsModeField.value == "insert") {
-            if (insertIntoNegative) {
-                insertAtCursor(hiddenNegativePromptField, text.replace(/,+\s*$/, "") + ",")
-            } else {
-                insertAtCursor(hiddenPositivePromptField, text.replace(/,+\s*$/, "") + ",")
-            }
-        } else {
-            let pad = ""
-            if (insertIntoNegative) {
-                const current = hiddenNegativePromptField.value.trimEnd()
-                const separator = current === "" || current.endsWith(",") ? "" : ","
-                hiddenNegativePromptField.value = `${current}${separator}${current === "" ? "" : " "}${text.replace(/,+\s*$/, "")}, `
-            } else {
-                const current = hiddenPositivePromptField.value.trimEnd()
-                const separator = current === "" || current.endsWith(",") ? "" : ","
-                hiddenPositivePromptField.value = `${current}${separator}${current === "" ? "" : " "}${text.replace(/,+\s*$/, "")}, `
-            }
-        }
-        if (insertIntoNegative) {
-            hiddenNegativePromptField.dispatchEvent(new Event("input", { bubbles: true }))
-        } else {
-            hiddenPositivePromptField.dispatchEvent(new Event("input", { bubbles: true }))
-        }
+        const path = e.target.closest("[data-embedding]").dataset.embedding
+        const negative = e.shiftKey || positiveEmbeddingText.classList.contains("displayNone")
+        const field = negative ? negativePromptField : promptField
+        if (InlineLora.embeddingPaths(field.value).includes(path)) return
+        if (embeddingsModeField.value === "append") field.setSelectionRange(field.value.length, field.value.length)
+        InlineLora.insert(field, InlineLora.embedding(path))
+        e.currentTarget.classList.add(negative ? "embedding-negative-selected" : "embedding-positive-selected")
     }
 
     // Usually the rendering of the Embeddings HTML takes less than a second. In case it takes longer, show a spinner
@@ -3267,7 +3114,6 @@ function updateEmbeddingsList(filter = "") {
         </div>
     `
 
-    let loraTokens = []
     const profileName = "default"
     let iconMap = {}
 
@@ -3284,26 +3130,7 @@ function updateEmbeddingsList(filter = "") {
                 }))
             )
 
-            return Bucket.getList(`${profileName}/lora/`)
-        })
-        .then(async function (icons) {
-            for (let lora of loraModelField.value.modelNames) {
-                let keywords = await getLoraKeywords(lora)
-                loraTokens = loraTokens.concat(keywords)
-                let loraname = lora.split("/").pop()
-
-                if (icons.includes(`${loraname}.png`)) {
-                    keywords.forEach((kw) => {
-                        iconMap[kw.toLowerCase()] = `lora/${loraname}.png`
-
-                    })
-                }
-            }
-
-            let tokenList = [...modelsOptions.embeddings]
-            if (loraTokens.length != 0) {
-                tokenList.unshift(['LORA Keywords', loraTokens])
-            }
+            const tokenList = modelsOptions.embeddings || []
             embeddingsList.replaceChildren(html(tokenList, iconMap, "", filter))
             createCollapsibles(embeddingsList)
             if (filter != "") {
@@ -3338,32 +3165,6 @@ embeddingsDialogCloseBtn.addEventListener("click", (e) => {
 embeddingsSearchBox.addEventListener("input", (e) => {
     updateEmbeddingsList(embeddingsSearchBox.value)
 })
-
-hiddenNegativePromptField.addEventListener("input", () => {
-    if (embeddingsDialog.open) {
-        updateEmbeddingsList(embeddingsSearchBox.value)
-    }
-})
-
-hiddenPositivePromptField.addEventListener("input", () => {
-    if (embeddingsDialog.open) {
-        updateEmbeddingsList(embeddingsSearchBox.value)
-    }
-})
-
-embeddingSetSave.addEventListener("click", saveCurrentEmbeddingSet)
-embeddingSetLoad.addEventListener("click", loadSelectedEmbeddingSet)
-embeddingSetDelete.addEventListener("click", deleteSelectedEmbeddingSet)
-embeddingSetSelect.addEventListener("change", () => {
-    if (embeddingSetSelect.value !== "") loadSelectedEmbeddingSet()
-})
-embeddingSetName.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") {
-        event.preventDefault()
-        saveCurrentEmbeddingSet()
-    }
-})
-refreshEmbeddingSetOptions()
 
 embeddingsCardSizeSelector.addEventListener("change", (e) => {
     resizeModifierCards(embeddingsCardSizeSelector.value)
@@ -3429,17 +3230,6 @@ window.addEventListener("beforeunload", function (e) {
         return msg
     } else {
         return true
-    }
-})
-
-document.addEventListener("collapsibleClick", function (e) {
-    let header = e.detail
-    if (header === document.querySelector("#negative_prompt_handle")) {
-        if (header.classList.contains("active")) {
-            negativeEmbeddingsButton.classList.remove("displayNone")
-        } else {
-            negativeEmbeddingsButton.classList.add("displayNone")
-        }
     }
 })
 
