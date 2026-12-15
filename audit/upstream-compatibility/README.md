@@ -1,0 +1,11 @@
+# Upstream compatibility audit
+
+Historical reports are condensed from the December 11–15 chat audits, not independently revalidated in this documentation pass. No hardware or ABI tests were performed. Keep exact commit pins; do not upgrade production dependencies based on this audit alone.
+
+- [Compatibility matrix](compatibility-matrix.md)
+- [Dependency pins](dependency-pins.md)
+- [Pending tests](pending-tests.md)
+- [Resolved issues](resolved-issues.md)
+- Reports: [11](reports/2026-12-11.md), [12](reports/2026-12-12.md), [13](reports/2026-12-13.md), [14](reports/2026-12-14.md), [15](reports/2026-12-15.md).
+
+Priority: shared GGML child schedulers, CUDA 11.4 preservation, Vulkan Shaderc build requirements, memory ownership and enum compatibility. Future audits should record exact revisions, source links, severity, evidence and tests; notify only on material changes.
