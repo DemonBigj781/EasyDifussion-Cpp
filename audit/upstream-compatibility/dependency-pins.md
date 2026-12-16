@@ -5,3 +5,11 @@ Reported published baseline as of 2026-12-15 (before documentation changes): mai
 Sources: [diffusion snapshot](../../source/sdkit3-port-source/SOURCE_SNAPSHOT.md), [llama snapshot](../../source/llama.cpp/SOURCE_SNAPSHOT.md).
 
 Latest reported upstream baseline: [SD bb5af6a8](https://github.com/leejet/stable-diffusion.cpp/commit/bb5af6a8ae0eb55b76586a1b0874e11dfdd701b3), [GGML d314a447](https://github.com/ggml-org/ggml/commit/d314a447da2df37401c19a97b6fa07d287fcf0ca), [llama 17cc8466](https://github.com/ggml-org/llama.cpp/commit/17cc84664dc95481dbd1dd3bf207a67a81261269).
+
+## 2026-12-16 verified upstream baseline
+
+- [SD c48ce010](https://github.com/leejet/stable-diffusion.cpp/commit/c48ce0100162b7ee95638844b5d21602b5f7f4fc)
+- [GGML 1.3.0 — 1b7fc2e9](https://github.com/ggml-org/ggml/commit/1b7fc2e968acd728a254926a97e673ce375e0942)
+- [llama.cpp 1.2.0 — b3f8560b](https://github.com/ggml-org/llama.cpp/commit/b3f8560b569941c7867bbbf7be9c6f90af2e7c7c) (bundled GGML 1.3.0)
+
+Main pre-audit head 9eed9d07, Theory aa54da09; Main changes since 385f8176 are documentation only. Both snapshot files independently rechecked and identical across branches. Published pins unchanged. See [full report](reports/2026-12-16.md).
