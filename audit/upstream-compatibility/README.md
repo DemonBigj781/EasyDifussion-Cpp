@@ -9,3 +9,5 @@ Historical reports are condensed from the December 11–15 chat audits, not inde
 - Reports: [11](reports/2026-12-11.md), [12](reports/2026-12-12.md), [13](reports/2026-12-13.md), [14](reports/2026-12-14.md), [15](reports/2026-12-15.md).
 
 Priority: shared GGML child schedulers, CUDA 11.4 preservation, Vulkan Shaderc build requirements, memory ownership and enum compatibility. Future audits should record exact revisions, source links, severity, evidence and tests; notify only on material changes.
+
+Latest audit: [2026-12-16](reports/2026-12-16.md). Standalone GGML 1.3.0 now includes shared scheduler APIs; llama.cpp 1.2.0 adds a potential workspace-ownership conflict with persistent MoE caching. Published pins unchanged.
