@@ -11,3 +11,13 @@
 - [ ] Verify RPC protocol matching if adopted.
 
 No tests are marked complete without recorded evidence.
+
+### Added 2026-12-16
+
+- [ ] Verify standalone GGML 1.3.0 child scheduler symbols in isolated cross-engine link; do not assume version compatibility.
+- [ ] Protect persistent MoE expert cache borrowing scheduler workspace; test prefill/decode and cross-engine handoff, disable sharing if cache active.
+- [ ] Verify SSM_CONV output dtype follows sx, GATED_DELTA_NET BF16/F32 contract, bytes and strides.
+- [ ] Test CPU quantized/asymmetric K/V tiled attention and updated per-thread scratch allocation.
+- [ ] Check SYCL VRAM refusal and old/new environment variable precedence on supported devices; fallback on allocation error.
+- [ ] Test large Vulkan fused Snake dispatch and shader cache invalidation if adopted.
+- [ ] If RPC adopted, regression-test server graph cache eviction after freeing buffers.
