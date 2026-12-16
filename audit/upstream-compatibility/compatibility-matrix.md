@@ -10,3 +10,15 @@ All proposed tests are unverified on hardware.
 | Intel SG1/SYCL | Do not assume XMX | Non-XMX build, GroupNorm and convolution |
 | CPU | Numerical reference | Compare every backend |
 | Unified middleware | Mixed GGML symbols, types, scheduler ownership | Exact matching headers and libraries; ABI checks |
+
+### 2026-12-16 additions
+
+| Target | New compatibility gate |
+|---|---|
+| Unified GGML | 1.3.0 includes child schedulers; protect persistent MoE cache from workspace reuse |
+| Xavier / RTX 3090 | SSM_CONV dtype contract and new CUDA MoE dispatch; compile SM72 CUDA 11.4 separately |
+| CPU | Asymmetric quantized K/V and planner scratch sizing |
+| SYCL | Per-tile PVC memory budget and allocation refusal; SG1 unverified |
+| Vulkan | Large fused Snake dispatch and push-constant cache consistency |
+
+See [report](reports/2026-12-16.md); no project-level tests passed or claimed.
