@@ -22,3 +22,15 @@ All proposed tests are unverified on hardware.
 | Vulkan | Large fused Snake dispatch and push-constant cache consistency |
 
 See [report](reports/2026-12-16.md); no project-level tests passed or claimed.
+
+### 2026-12-17 additions
+
+| Target | New compatibility gate |
+|---|---|
+| Native quantization | Rebuild for changed llama_model_quantize_params layout |
+| Vulkan | Runtime epilogue codegen, Shaderc export, 128-byte alignment, copy lifetimes and context fences |
+| CUDA SM72/SM86 | Independent K/V MLA and one-column expert row bounds |
+| Unified resources | Per-device MoE bindings, KV reserve growth, zero-size allocator and mmap prefetch |
+| CPU / SYCL | Compute-flag planner, LoRA validation, scalar transpose and custom-op gating |
+
+See [report](reports/2026-12-17.md); project testing outstanding.
