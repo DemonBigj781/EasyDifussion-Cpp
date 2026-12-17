@@ -13,3 +13,11 @@ Latest reported upstream baseline: [SD bb5af6a8](https://github.com/leejet/stabl
 - [llama.cpp 1.2.0 — b3f8560b](https://github.com/ggml-org/llama.cpp/commit/b3f8560b569941c7867bbbf7be9c6f90af2e7c7c) (bundled GGML 1.3.0)
 
 Main pre-audit head 9eed9d07, Theory aa54da09; Main changes since 385f8176 are documentation only. Both snapshot files independently rechecked and identical across branches. Published pins unchanged. See [full report](reports/2026-12-16.md).
+
+## 2026-12-17 verified upstream baseline
+
+- [SD 25168e5e](https://github.com/leejet/stable-diffusion.cpp/commit/25168e5e7ed004ebe3de90a877b0b1bd98217a91)
+- [GGML 1.3.0 — 1b7fc2e9](https://github.com/ggml-org/ggml/commit/1b7fc2e968acd728a254926a97e673ce375e0942) unchanged
+- [llama 60b2c974](https://github.com/ggml-org/llama.cpp/commit/60b2c9740170f9322eb8cde9095f5448a6cb6247)
+
+Main pre-audit 6ca4ecfb, Theory aa54da09; both source snapshots rechecked and unchanged. New llama bundled backend changes not in standalone GGML. See [report](reports/2026-12-17.md).
