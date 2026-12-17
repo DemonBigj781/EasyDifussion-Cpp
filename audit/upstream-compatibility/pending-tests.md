@@ -21,3 +21,12 @@ No tests are marked complete without recorded evidence.
 - [ ] Check SYCL VRAM refusal and old/new environment variable precedence on supported devices; fallback on allocation error.
 - [ ] Test large Vulkan fused Snake dispatch and shader cache invalidation if adopted.
 - [ ] If RPC adopted, regression-test server graph cache eviction after freeing buffers.
+
+### Added 2026-12-17
+
+- [ ] Verify quantization struct sizeof/offsetof and default params across matching native libraries; run quantization smoke test.
+- [ ] Validate Vulkan codegen source lists, Shaderc export, alignment, dynamic batches, cache/fallback and explicit debug SPIR-V validation.
+- [ ] Test cross-device staging lifetime and same-device concurrent context fences with performance logging.
+- [ ] Compare CUDA independent/aliased MLA K/V and short-K one-token expert row bounds with CPU; test skipped experts.
+- [ ] Test per-device MoE cache mapping, unified KV reserve growth and zero-size allocator coalescing; constrain RAM during mmap prefetch.
+- [ ] Test CPU inactive branches, invalid MoE LoRA expert counts and IDs; SYCL scalar transpose and internal-op gating; Vulkan IQ1_M old/new dispatch and Intel quantized K/V scratch.
