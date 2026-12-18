@@ -13,3 +13,8 @@ Priority: shared GGML child schedulers, CUDA 11.4 preservation, Vulkan Shaderc b
 Latest audit: [2026-12-16](reports/2026-12-16.md). Standalone GGML 1.3.0 now includes shared scheduler APIs; llama.cpp 1.2.0 adds a potential workspace-ownership conflict with persistent MoE caching. Published pins unchanged.
 
 Latest audit: [2026-12-17](reports/2026-12-17.md). New quantization struct layout, Vulkan codegen/linkage and transfer lifetime fixes, CUDA expert/attention correctness and resource ownership changes. Standalone GGML and published project pins unchanged.
+
+
+### December 18, 2026 update
+
+[Latest report: 2026-12-18](reports/2026-12-18.md) — 41 new commits, standalone GGML unchanged. Key findings: MoE memory-fit extension layout and shareability API, NextN embedding width correction, cpp-httplib 0.71.0 integration, SYCL AOT and CUDA attention changes. Retain production pins; tests pending.
