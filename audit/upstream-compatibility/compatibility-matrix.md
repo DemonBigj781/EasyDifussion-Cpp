@@ -34,3 +34,16 @@ See [report](reports/2026-12-16.md); no project-level tests passed or claimed.
 | CPU / SYCL | Compute-flag planner, LoRA validation, scalar transpose and custom-op gating |
 
 See [report](reports/2026-12-17.md); project testing outstanding.
+
+
+### 2026-12-18 additions
+
+| Target | New conditional integration risk | Gate |
+|---|---|---|
+| Shared middleware | MoE memory-breakdown extension layout and borrow/shareability APIs; NextN width differs from output embedding | Matching headers and exact libraries; independent width and memory-budget tests |
+| Xavier / RTX 3090 | MoE automatic fit may conflict with global engine reservations; indexed-bias FA dispatch | CUDA 11.4 SM72 and SM86 builds, reference correctness, integrated vs discrete RAM accounting |
+| Intel SYCL | AOT DPAS guard, SYCL 2020 barriers, optional graph recording threshold | Actual oneAPI and SG1/non-XMX build; graph stability tests |
+| Vulkan | Shaderc IR check cache override | Isolated CMake settings and explicit validation |
+| Embedded HTTP/UI | cpp-httplib 0.71.0 progress API replacement | Inventory versions, avoid duplicate symbols and test callbacks |
+
+See [report](reports/2026-12-18.md); no hardware verification.
