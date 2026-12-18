@@ -30,3 +30,14 @@ No tests are marked complete without recorded evidence.
 - [ ] Compare CUDA independent/aliased MLA K/V and short-K one-token expert row bounds with CPU; test skipped experts.
 - [ ] Test per-device MoE cache mapping, unified KV reserve growth and zero-size allocator coalescing; constrain RAM during mmap prefetch.
 - [ ] Test CPU inactive branches, invalid MoE LoRA expert counts and IDs; SYCL scalar transpose and internal-op gating; Vulkan IQ1_M old/new dispatch and Intel quantized K/V scratch.
+
+
+### Added 2026-12-18
+
+- [ ] Test NextN/MTP vs normal embedding width and warmup without tensor overread.
+- [ ] Verify llama-ext memory-breakdown layout and shareability queries; test no-alloc fit, manual overrides, cgroup caps, integrated/discrete memory budget and handoff.
+- [ ] Inventory cpp-httplib versions and TLS definitions before embedding HTTP components; test progress and cancellation.
+- [ ] Test oneAPI SYCL 2020 barriers, AOT DPAS gating and graph-record threshold with dynamic shapes.
+- [ ] Test CUDA indexed bias per head and private attention build integration on SM72/SM86.
+- [ ] Check Shaderc CMake cache isolation and update grouped upstream test harness import if used.
+- [ ] If adopting service/example server, test lifecycle, offline downloads, authorization and cancellation.
