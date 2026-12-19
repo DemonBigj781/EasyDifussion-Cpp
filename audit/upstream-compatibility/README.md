@@ -18,3 +18,8 @@ Latest audit: [2026-12-17](reports/2026-12-17.md). New quantization struct layou
 ### December 18, 2026 update
 
 [Latest report: 2026-12-18](reports/2026-12-18.md) — 41 new commits, standalone GGML unchanged. Key findings: MoE memory-fit extension layout and shareability API, NextN embedding width correction, cpp-httplib 0.71.0 integration, SYCL AOT and CUDA attention changes. Retain production pins; tests pending.
+
+
+### 2026-12-19 update
+
+[Daily report](reports/2026-12-19.md): 57 upstream commits; priority is deferred diffusion submissions and fork-specific GGML extensions, tensor-split pool exclusion, GPU VAE fallback and device memory placement. Existing project pins unchanged; hardware tests pending.
