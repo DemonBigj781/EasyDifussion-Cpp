@@ -47,3 +47,15 @@ See [report](reports/2026-12-17.md); project testing outstanding.
 | Embedded HTTP/UI | cpp-httplib 0.71.0 progress API replacement | Inventory versions, avoid duplicate symbols and test callbacks |
 
 See [report](reports/2026-12-18.md); no hardware verification.
+
+
+### 2026-12-19 additions
+
+| Target | New conditional integration risk | Gate |
+|---|---|---|
+| Shared middleware | SD fork-specific deferred submissions; llama tensor split excludes sharing; first-reserve KV recreation | Feature gate, event/ownership checks, separate tensor-split pools, no pre-reserve KV pointers |
+| Xavier / RTX 3090 | GPU VAE tiles require bundled extensions; FP32 workspace, CUDA row-to-layer fallback in SD | Host tiling and CPU fallback; SM72 CUDA 11.4 and SM86 builds; effective placement |
+| Vulkan | Transfer events, CM2 batch alignment and 16 MiB scratch growth | Queue lifetime, odd strides, device limits and actual allocated capacity |
+| SYCL / CPU | Mixed precision, permuted GEMV, opt-in fast communication; ARM SVE Q4_K | SG1/non-XMX, non-SVE Xavier CPU, reference comparisons |
+
+See [report](reports/2026-12-19.md); no hardware verification.
