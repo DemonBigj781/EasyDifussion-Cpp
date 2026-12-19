@@ -41,3 +41,13 @@ No tests are marked complete without recorded evidence.
 - [ ] Test CUDA indexed bias per head and private attention build integration on SM72/SM86.
 - [ ] Check Shaderc CMake cache isolation and update grouped upstream test harness import if used.
 - [ ] If adopting service/example server, test lifecycle, offline downloads, authorization and cancellation.
+
+
+### Added 2026-12-19
+
+- [ ] Probe SD deferred-submission extension symbols; test synchronous fallback, queue completion, LoRA versions, cancellation and failed scheduler cleanup before cross-engine reuse.
+- [ ] Disable parent workspace sharing for tensor split; test draft/target graph reuse, first-reserve KV recreation when FA auto disables, and mmap expert pinning ownership.
+- [ ] Compare GPU vs host VAE tiles for image/video, FP32 workspace OOM and edge/overlap correctness; check SD effective row-to-layer split and discrete/integrated auto-fit.
+- [ ] Test Vulkan CM2 odd batch offsets, transfer-event reuse and actual rounded scratch capacity.
+- [ ] Test CUDA TQ1/TQ2 and MXFP4 few-row kernels, sparse masks, and ARM non-SVE fallback on SM72 host; test SYCL mixed precision, permuted GEMV and fast communication opt-in.
+- [ ] If embedding server/tokenizer, test unified-KV preemption and cancellation, tokenization parity and new source targets.
