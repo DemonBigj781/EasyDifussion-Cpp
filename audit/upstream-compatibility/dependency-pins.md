@@ -30,3 +30,12 @@ Main pre-audit 6ca4ecfb, Theory aa54da09; both source snapshots rechecked and un
 - [llama ef5421c5](https://github.com/ggml-org/llama.cpp/commit/ef5421c58de4dc8a16d43b920701f5e83589621c)
 
 Main pre-audit dafd50bd, Theory aa54da09; both source snapshots rechecked, unchanged. See [report](reports/2026-12-18.md).
+
+
+## 2026-12-19 verified upstream baseline
+
+- [SD 7138cbe9](https://github.com/leejet/stable-diffusion.cpp/commit/7138cbe990a5066eadf9fdfe76865cd031a4cb87); bundled GGML gitlink changed to 3cbf201fbbbd6fadf41a9fae10a972d996a1329a at 83a40846.
+- [GGML 1.3.0 — 1b7fc2e9](https://github.com/ggml-org/ggml/commit/1b7fc2e968acd728a254926a97e673ce375e0942) unchanged.
+- [llama 8f3abefc](https://github.com/ggml-org/llama.cpp/commit/8f3abefc738d5bd2a69160ec861281716094ece5).
+
+Main pre-audit 4b1c137d, Theory aa54da09; both snapshots re-read, unchanged. See [report](reports/2026-12-19.md).
