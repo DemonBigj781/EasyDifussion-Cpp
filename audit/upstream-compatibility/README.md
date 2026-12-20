@@ -23,3 +23,8 @@ Latest audit: [2026-12-17](reports/2026-12-17.md). New quantization struct layou
 ### 2026-12-19 update
 
 [Daily report](reports/2026-12-19.md): 57 upstream commits; priority is deferred diffusion submissions and fork-specific GGML extensions, tensor-split pool exclusion, GPU VAE fallback and device memory placement. Existing project pins unchanged; hardware tests pending.
+
+
+### 2026-12-20 update
+
+[Daily report](reports/2026-12-20.md): 41 new upstream commits. Priority: SageAttention capability gates, Vulkan device-loss recovery and graph replay, device-backed multimodal embeddings, streamed weight budget and BF16 build changes. Standalone GGML and published project pins unchanged; tests pending.
