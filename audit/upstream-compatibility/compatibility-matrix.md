@@ -59,3 +59,16 @@ See [report](reports/2026-12-18.md); no hardware verification.
 | SYCL / CPU | Mixed precision, permuted GEMV, opt-in fast communication; ARM SVE Q4_K | SG1/non-XMX, non-SVE Xavier CPU, reference comparisons |
 
 See [report](reports/2026-12-19.md); no hardware verification.
+
+
+### 2026-12-20 additions
+
+| Target | Conditional integration risk | Gate |
+|---|---|---|
+| Xavier / RTX 3090 | Explicit Sage versions and optional toolkit/architecture gates | SM72 CUDA 11.4 standard attention; SM86 Sage1 only with CUDA 12+ and matching fork; reject unavailable modes |
+| Vulkan | Device loss status, graph replay, BF16 shader features | Error propagation, device cleanup, replay opt-out, exact shader compiler and capability checks |
+| Unified middleware | Device-backed multimodal embeddings, cached graph buffer ownership, streamed weight budgets | Exact extension symbols, callback and allocation lifetime, synchronized cross-engine handoff |
+| CPU / CUDA | Exact GELU tail, MMQ tile requantization and normalization launch bounds | CPU reference and architecture-specific dispatch checks |
+| SYCL | No material new gate | Retain existing oneAPI and non-XMX tests |
+
+See [report](reports/2026-12-20.md); no hardware verification.
