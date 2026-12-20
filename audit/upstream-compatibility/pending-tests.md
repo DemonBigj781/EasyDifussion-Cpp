@@ -51,3 +51,13 @@ No tests are marked complete without recorded evidence.
 - [ ] Test Vulkan CM2 odd batch offsets, transfer-event reuse and actual rounded scratch capacity.
 - [ ] Test CUDA TQ1/TQ2 and MXFP4 few-row kernels, sparse masks, and ARM non-SVE fallback on SM72 host; test SYCL mixed precision, permuted GEMV and fast communication opt-in.
 - [ ] If embedding server/tokenizer, test unified-KV preemption and cancellation, tokenization parity and new source targets.
+
+
+### Added 2026-12-20
+
+- [ ] Gate Sage1/2/2++/3 and INT8 modes by exact toolkit, architecture and patched backend; test lazy load errors, SM72 standard attention and SM86 Sage1 eligibility.
+- [ ] Exercise Vulkan device-loss propagation, lost-device invalidation and safe fallback; replay cache invalidation under allocator growth, buffer reuse, async copies and GGML_VK_DISABLE_GRAPHS=1.
+- [ ] Test device embedding tensor API and range callback, mixed text/image batches, CPU fallback, cancellation and DFlash draft-device placement.
+- [ ] Verify Vulkan BF16 glslc and Shaderc requirements separately; native/non-native paths, tensor strides and streamed staging budgets under integrated/discrete memory constraints.
+- [ ] Compare Q2_K/Q3_K MMQ tile conversions, indexed bias GQA padding, normalization launch bounds and exact GELU tails with reference results.
+- [ ] Validate named Safetensors loading and conversion memory costs; GGUF pooling metadata round-trip and rejection of invalid values.
