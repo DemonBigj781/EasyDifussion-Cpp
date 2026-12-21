@@ -72,3 +72,16 @@ See [report](reports/2026-12-19.md); no hardware verification.
 | SYCL | No material new gate | Retain existing oneAPI and non-XMX tests |
 
 See [report](reports/2026-12-20.md); no hardware verification.
+
+### 2026-12-21 additions
+
+| Target | Conditional integration risk | Gate |
+|---|---|---|
+| SD library and middleware | Explicit preload API; eager server startup changes | Symbol probe, lazy fallback, load failure and readiness tests |
+| Xavier / RTX 3090 | CUDA driver/runtime distinction, host callbacks, small-K and IQ2 tile paths | Actual CUDA 11.4 SM72 and SM86 builds, precision and callback tests |
+| x86 Linux Mint | GCC AMX header conflict with nvcc | Test installed compiler/toolkit pair |
+| Unified resources | Default MoE cache warmup; mmproj margin; meta scratch remap | Reserve all engines before fitting, isolate split pools, test graph ownership and cold-load budgets |
+| Attention abstraction | HIP Sage capability expansion | Backend-specific gates, no new mandatory HIP dependency |
+| Vulkan / SYCL | No new source change in compared range | Existing tests remain pending |
+
+See [report](reports/2026-12-21.md); no hardware verification.
