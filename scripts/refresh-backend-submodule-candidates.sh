@@ -17,7 +17,7 @@ base=$(git rev-parse --verify HEAD^{commit})
 tmp=$(mktemp -d)
 trap 'rm -f -- "$tmp/index" "$tmp/index.lock"; rmdir -- "$tmp"' EXIT
 profile() {
-    local name=$1 path=$2 approved_url=$3 url record meta mode type pinned head ref existing commit
+    local name=$1 path=$2 approved_url=$3 source_ref=${4:-HEAD} url record meta mode type pinned head ref existing commit
     url=$(git config -f .gitmodules --get "submodule.$name.url")
     [[ "$url" == "$approved_url" && $(git config -f .gitmodules --get "submodule.$name.path") == "$path" ]] ||
         { echo "Unexpected submodule definition: $name" >&2; return 2; }
@@ -26,7 +26,7 @@ profile() {
     read -r mode type pinned <<< "$meta"
     [[ "$mode" == 160000 && "$type" == commit && "$pinned" =~ ^[0-9a-f]{40}$ ]] ||
         { echo "No committed gitlink: $path" >&2; return 2; }
-    record=$(git ls-remote --exit-code "$url" HEAD)
+    record=$(git ls-remote --exit-code "$url" "$source_ref")
     read -r head _ <<< "$record"
     [[ "$head" =~ ^[0-9a-f]{40}$ ]] || return 2
     if [[ "$pinned" == "$head" ]]; then printf '%s unchanged %s\n' "$name" "$pinned"; return; fi
@@ -44,6 +44,6 @@ profile() {
 }
 profile stable-diffusion.cpp third_party/stable-diffusion.cpp https://github.com/leejet/stable-diffusion.cpp.git
 profile ggml third_party/ggml https://github.com/ggml-org/ggml.git
-profile sdkit third_party/sdkit https://github.com/easydiffusion/sdkit.git
+profile sdkit third_party/sdkit https://github.com/easydiffusion/sdkit.git refs/heads/v3
 profile llama.cpp third_party/llama.cpp https://github.com/ggml-org/llama.cpp.git
 profile koboldcpp third_party/koboldcpp https://github.com/LostRuins/koboldcpp.git

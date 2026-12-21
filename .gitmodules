@@ -7,6 +7,7 @@
 [submodule "sdkit"]
 	path = third_party/sdkit
 	url = https://github.com/easydiffusion/sdkit.git
+	branch = v3
 [submodule "llama.cpp"]
 	path = third_party/llama.cpp
 	url = https://github.com/ggml-org/llama.cpp.git

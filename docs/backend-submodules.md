@@ -25,6 +25,6 @@ Do not use `git submodule update --remote` for a normal build: that would select
 | llama.cpp | Reference from the upstream compatibility audit; not yet a qualified provider |
 | KoboldCpp | Source pin for the isolated legacy GGUF reader; not a second common runtime |
 
-The **Backend submodule candidates** workflow runs daily and on demand. It checks the official upstream default branches and pushes a separate, single-dependency gitlink candidate under `upstream-candidates/` for each new revision. If the candidate already exists, it does nothing. It does not merge candidates or execute upstream code. For a read-only preview, run `bash scripts/refresh-backend-submodule-candidates.sh`.
+The **Backend submodule candidates** workflow runs daily and on demand. It checks the official upstream development branches (SDKit explicitly tracks `v3`, not its older default branch) and pushes a separate, single-dependency gitlink candidate under `upstream-candidates/` for each new revision. If the candidate already exists, it does nothing. It does not merge candidates or execute upstream code. For a read-only preview, run `bash scripts/refresh-backend-submodule-candidates.sh`.
 
 Qualify candidates before changing Main: recursive checkout, the relevant adapter tests, and Xavier CPU/CUDA as appropriate. A source-only candidate is not proof of hardware compatibility. The existing top-level build and provider selection are unchanged by adding the source checkouts.
