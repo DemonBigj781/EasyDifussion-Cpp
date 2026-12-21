@@ -61,3 +61,11 @@ No tests are marked complete without recorded evidence.
 - [ ] Verify Vulkan BF16 glslc and Shaderc requirements separately; native/non-native paths, tensor strides and streamed staging budgets under integrated/discrete memory constraints.
 - [ ] Compare Q2_K/Q3_K MMQ tile conversions, indexed bias GQA padding, normalization launch bounds and exact GELU tails with reference results.
 - [ ] Validate named Safetensors loading and conversion memory costs; GGUF pooling metadata round-trip and rejection of invalid values.
+
+### Added 2026-12-21
+
+- [ ] Probe sd_ctx_preload_models symbol; test lazy fallback, idle/busy, run_once, unsupported workflow, partial failure cleanup, startup timeout and missing component status.
+- [ ] Test actual driver/runtime version reporting and host callback fallback, SM72 CUDA 11.4 and SM86 builds; x86 GCC/nvcc AMX header regression.
+- [ ] Compare MoE warmup on/off, cold load/first request, peak physical RAM/VRAM, disk I/O, no_alloc and child exclusions; reserve mmproj with --fit off and avoid double-counting on resume.
+- [ ] Test meta graph optimization, alloc_dep views, scratch extra remap, zero-sized slices and unrelated branches across device splits; maintain tensor-split pool exclusion.
+- [ ] Extend MMQ test to IQ2_XS/IQ2_S; compare small-K FP16/BF16/FP32 strided/scaled matrices and near-zero cancellation to reference; validate HIP capability mapping only if adopted.
