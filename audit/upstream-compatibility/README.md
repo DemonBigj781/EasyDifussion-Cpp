@@ -28,3 +28,7 @@ Latest audit: [2026-12-17](reports/2026-12-17.md). New quantization struct layou
 ### 2026-12-20 update
 
 [Daily report](reports/2026-12-20.md): 41 new upstream commits. Priority: SageAttention capability gates, Vulkan device-loss recovery and graph replay, device-backed multimodal embeddings, streamed weight budget and BF16 build changes. Standalone GGML and published project pins unchanged; tests pending.
+
+### 2026-12-21 update
+
+[Daily report](reports/2026-12-21.md): 26 upstream commits. Priority: explicit diffusion preloading API, older CUDA driver and x86 compiler fixes, default MoE cache warmup/projector reserves, meta graph optimization and new CUDA numeric paths. Published pins and standalone GGML unchanged; tests pending.
