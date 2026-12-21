@@ -48,3 +48,11 @@ Main pre-audit 4b1c137d, Theory aa54da09; both snapshots re-read, unchanged. See
 - [llama f8de6578](https://github.com/ggml-org/llama.cpp/commit/f8de65784b4bce0bf7e1782e15daa7f7e19c11aa).
 
 Main pre-audit 8169257d, Theory aa54da09; both snapshot files reread and unchanged. [Report](reports/2026-12-20.md).
+
+## 2026-12-21 verified upstream baseline
+
+- [SD f5917dd2](https://github.com/leejet/stable-diffusion.cpp/commit/f5917dd27b6297f65683d1d8aaabf1990dc21e60)
+- [GGML 1.3.0 — 1b7fc2e9](https://github.com/ggml-org/ggml/commit/1b7fc2e968acd728a254926a97e673ce375e0942) unchanged.
+- [llama 7eac9b58](https://github.com/ggml-org/llama.cpp/commit/7eac9b583139229f67dffd2c5d50f007d6ced695)
+
+Main pre-audit bea7a8a1, Theory aa54da09; both snapshots reread, unchanged. New bundled llama changes not in standalone 1.3.0. [Report](reports/2026-12-21.md).
