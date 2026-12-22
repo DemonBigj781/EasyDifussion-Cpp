@@ -32,3 +32,7 @@ Latest audit: [2026-12-17](reports/2026-12-17.md). New quantization struct layou
 ### 2026-12-21 update
 
 [Daily report](reports/2026-12-21.md): 26 upstream commits. Priority: explicit diffusion preloading API, older CUDA driver and x86 compiler fixes, default MoE cache warmup/projector reserves, meta graph optimization and new CUDA numeric paths. Published pins and standalone GGML unchanged; tests pending.
+
+## December 22 update
+
+[Report](reports/2026-12-22.md): Main now has explicit source gitlinks and isolated candidate staging. Prioritize CUDA MMQ Volta layout tests, llama context-params ABI and mapped KV resource budgets, and recoverable SD allocation behavior. GGML 1.3.0 unchanged; no new hardware qualification by this audit.
