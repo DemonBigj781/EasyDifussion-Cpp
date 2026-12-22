@@ -85,3 +85,16 @@ See [report](reports/2026-12-20.md); no hardware verification.
 | Vulkan / SYCL | No new source change in compared range | Existing tests remain pending |
 
 See [report](reports/2026-12-21.md); no hardware verification.
+
+## 2026-12-22 delta
+
+| Target | New risk / opportunity | Gate |
+|---|---|---|
+| Main staged CPU worker | Project-reported SD + GGML 1.3.0 pair; separate candidate gitlinks | Exact recursive checkout and common runtime link checks; no new qualification inferred |
+| Xavier SM72 / RTX 3090 SM86 | CUDA MMQ layout rewrite, distinct Volta config; optional SD fusion extensions | Separate clean builds, CPU numeric reference, scratch ownership and fallback |
+| Middleware | llama_context_params layout change; mapped sparse KV files; paired draft fitting | Rebuild consumers; RAM/disk budget and lifecycle tests |
+| SD LoRA/load | Retry smaller workloads before terminal allocation failure; padding/reuse | False precheck vs real OOM, configured limits, repeated graphs |
+| Vulkan | BF16 stride checks, DG2 prefill and mask specialization | Validate actual device; SG1 not implied; numerical and shader cache tests |
+| CPU ARM64 | SVE/i8mm guarded Q8_0; Xavier has no SVE | Preserve NEON/generic fallback |
+
+All new upstream changes untested on project hardware. See [report](reports/2026-12-22.md).
