@@ -56,3 +56,11 @@ Main pre-audit 8169257d, Theory aa54da09; both snapshot files reread and unchang
 - [llama 7eac9b58](https://github.com/ggml-org/llama.cpp/commit/7eac9b583139229f67dffd2c5d50f007d6ced695)
 
 Main pre-audit bea7a8a1, Theory aa54da09; both snapshots reread, unchanged. New bundled llama changes not in standalone 1.3.0. [Report](reports/2026-12-21.md).
+
+## 2026-12-22 verified baseline and new Main source gitlinks
+
+- [SD 96eeca11](https://github.com/leejet/stable-diffusion.cpp/commit/96eeca11791fd14f30ef355706e9f9221aa99b4d) (+4 since Dec 21).
+- [GGML 1.3.0 — 1b7fc2e9](https://github.com/ggml-org/ggml/commit/1b7fc2e968acd728a254926a97e673ce375e0942) unchanged.
+- [llama de66854b](https://github.com/ggml-org/llama.cpp/commit/de66854b32405bd7a174e32a4b7f6782cc960ed9) (+44).
+
+Main pre-audit 8170f63c27d89242b3f7526c21cbc4a65d5f28fe; Theory aa54da093aeeb9fa9ce34163f73d5797c31c316d. Legacy snapshots unchanged on both; Main now also pins third_party SD 3b0426f7faf6256d1dbfa2046330cb2dc0c25861, GGML 1b7fc2e968acd728a254926a97e673ce375e0942, llama 7eac9b583139229f67dffd2c5d50f007d6ced695, SDKit de8ff820431358343338ee4363a5fb998e8240a4, KoboldCpp bc74893ef2ea394273bdc0a43bb4368a85d13151. [Gitlink commit](https://github.com/DemonBigj781/EasyDifussion-Cpp/commit/12a82fb3640e301140df764dc57a4fe7d5fc4ade). SD pin 135 commits behind upstream, llama 44; GGML matches. CPU pair qualification documented by project, not reproduced; llama reference unqualified. Existing runtime selection unchanged; no pin changes by this audit. See [report](reports/2026-12-22.md).
