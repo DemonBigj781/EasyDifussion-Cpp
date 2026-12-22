@@ -69,3 +69,12 @@ No tests are marked complete without recorded evidence.
 - [ ] Compare MoE warmup on/off, cold load/first request, peak physical RAM/VRAM, disk I/O, no_alloc and child exclusions; reserve mmproj with --fit off and avoid double-counting on resume.
 - [ ] Test meta graph optimization, alloc_dep views, scratch extra remap, zero-sized slices and unrelated branches across device splits; maintain tensor-split pool exclusion.
 - [ ] Extend MMQ test to IQ2_XS/IQ2_S; compare small-K FP16/BF16/FP32 strided/scaled matrices and near-zero cancellation to reference; validate HIP capability mapping only if adopted.
+
+## 2026-12-22 additions (not executed)
+
+- [ ] Verify new Main gitlinks, clean recursive checkout, one selected common GGML runtime; qualify single-dependency candidates against cumulative audit gap.
+- [ ] CUDA MMQ Volta/Ampere quantization scratch layout, forced/fallback paths, odd shapes, strided IM2COL on SM72 CUDA 11.4 and SM86.
+- [ ] Rebuild llama C clients against new context params; test mapped sparse KV unsupported models, RAM/disk pressure, cleanup and paired draft fit fallback.
+- [ ] SD recoverable allocation prechecks vs terminal OOM, LoRA split/reduced residency, padded CUDA reuse and graph-cut workspace estimates.
+- [ ] Meta source-only view rotation and server request lease/child cleanup; no tensor-split pool sharing.
+- [ ] Vulkan BF16 batch alignment, DG2 masked/unmasked pipeline keys and multi-add fusion rounding; preserve SG1 and CPU fallback; ARM SVE guard and cancellation.
