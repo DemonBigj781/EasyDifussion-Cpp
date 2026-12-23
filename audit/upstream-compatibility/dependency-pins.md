@@ -64,3 +64,11 @@ Main pre-audit bea7a8a1, Theory aa54da09; both snapshots reread, unchanged. New 
 - [llama de66854b](https://github.com/ggml-org/llama.cpp/commit/de66854b32405bd7a174e32a4b7f6782cc960ed9) (+44).
 
 Main pre-audit 8170f63c27d89242b3f7526c21cbc4a65d5f28fe; Theory aa54da093aeeb9fa9ce34163f73d5797c31c316d. Legacy snapshots unchanged on both; Main now also pins third_party SD 3b0426f7faf6256d1dbfa2046330cb2dc0c25861, GGML 1b7fc2e968acd728a254926a97e673ce375e0942, llama 7eac9b583139229f67dffd2c5d50f007d6ced695, SDKit de8ff820431358343338ee4363a5fb998e8240a4, KoboldCpp bc74893ef2ea394273bdc0a43bb4368a85d13151. [Gitlink commit](https://github.com/DemonBigj781/EasyDifussion-Cpp/commit/12a82fb3640e301140df764dc57a4fe7d5fc4ade). SD pin 135 commits behind upstream, llama 44; GGML matches. CPU pair qualification documented by project, not reproduced; llama reference unqualified. Existing runtime selection unchanged; no pin changes by this audit. See [report](reports/2026-12-22.md).
+
+## 2026-12-23 verified upstream baseline
+
+- [SD addada67](https://github.com/leejet/stable-diffusion.cpp/commit/addada676a2a1f23b49c69ad416185b72b74084d) (+6).
+- [GGML v1.3.0 — 1b7fc2e9](https://github.com/ggml-org/ggml/commit/1b7fc2e968acd728a254926a97e673ce375e0942) unchanged.
+- [llama 70138320](https://github.com/ggml-org/llama.cpp/commit/70138320ccbce7c21f6a59cb34c2d01f786dbbbe) (+44).
+
+Main pre-audit 07181a82aa726b748345a5c93dd20f7d408eedcb; Theory aa54da093aeeb9fa9ce34163f73d5797c31c316d. Main compare since previous pre-audit head contains only audit documentation, Theory head unchanged, so all previous source gitlinks and legacy snapshot pins carry forward. Candidate SD and llama gaps now 141 and 88 respectively (prior verified gaps plus today's linear deltas). Existing process-separated runtime and staged CPU pair policy unchanged. See [report](reports/2026-12-23.md).
