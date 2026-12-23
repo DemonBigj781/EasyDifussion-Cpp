@@ -98,3 +98,15 @@ See [report](reports/2026-12-21.md); no hardware verification.
 | CPU ARM64 | SVE/i8mm guarded Q8_0; Xavier has no SVE | Preserve NEON/generic fallback |
 
 All new upstream changes untested on project hardware. See [report](reports/2026-12-22.md).
+
+## 2026-12-23 delta
+
+| Target | Conditional risk/opportunity | Gate |
+|---|---|---|
+| Unified resources | Page-aligned device file ranges, dual reader queues, reservations and transfer lifetime | Map/reader ownership, partial mapping fallback, physical UMA accounting and cancellation |
+| CUDA SM72/SM86 | Batch pointer alignment, grouped MMVQ on Volta+ | Offset and broadcast views, grouped/unfused comparison, alias/event guards, CUDA 11.4 build |
+| Vulkan | Async copy barrier, graph view ordering, FP8 KV capability, NVIDIA optimizer default | Fence/handoff, partial KV tiles, shader cache key and non-native FP8 tests |
+| Intel SYCL / CPU | Degenerate OUT_PROD leading dimension, device capability fallback | Single row/column, non-XMX, reference parity |
+| HTTP / converter | cpp-httplib 0.72.0, example SD port 8368, duplicate shards and samefile rejection | Matching headers, explicit port, invalid-file fixtures |
+
+No hardware validation. See [report](reports/2026-12-23.md).
