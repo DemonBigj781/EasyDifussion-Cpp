@@ -78,3 +78,11 @@ No tests are marked complete without recorded evidence.
 - [ ] SD recoverable allocation prechecks vs terminal OOM, LoRA split/reduced residency, padded CUDA reuse and graph-cut workspace estimates.
 - [ ] Meta source-only view rotation and server request lease/child cleanup; no tensor-split pool sharing.
 - [ ] Vulkan BF16 batch alignment, DG2 masked/unmasked pipeline keys and multi-add fusion rounding; preserve SG1 and CPU fallback; ARM SVE guard and cancellation.
+
+## 2026-12-23 additions (not executed)
+
+- [ ] SD page-aligned range merging, partial mapping failure, per-device reservations, concurrent readers, cancellation, last-reader completion and UMA accounting; measure NVMe and pageable/pinned host pools.
+- [ ] CUDA pointer-array GEMM/OUT_PROD 16-byte offsets and broadcast/strided batches, grouped MMVQ alias and concurrent-stream exclusions; clean SM72 CUDA 11.4 and SM86 build and CPU reference.
+- [ ] Vulkan async tensor copy barrier and view-before-reader ordering under meta scheduling, partial KV tiles with coopmat2 disabled, native/non-native FP8 KV and unsupported devices; cold/warm shader cache with SPIRV optimizer both settings; SD fused/unfused BF16 paths.
+- [ ] SYCL/CPU single-row and single-column OUT_PROD, oneMKL leading dimension and device support fallback; SG1 non-XMX test.
+- [ ] Extend existing HTTP inventory to 0.72.0, verify response reasons and explicit sd-server port when adopted; test duplicate local model shards and samefile GGUF rewrite rejection (including aliases).
