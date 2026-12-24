@@ -86,3 +86,12 @@ No tests are marked complete without recorded evidence.
 - [ ] Vulkan async tensor copy barrier and view-before-reader ordering under meta scheduling, partial KV tiles with coopmat2 disabled, native/non-native FP8 KV and unsupported devices; cold/warm shader cache with SPIRV optimizer both settings; SD fused/unfused BF16 paths.
 - [ ] SYCL/CPU single-row and single-column OUT_PROD, oneMKL leading dimension and device support fallback; SG1 non-XMX test.
 - [ ] Extend existing HTTP inventory to 0.72.0, verify response reasons and explicit sd-server port when adopted; test duplicate local model shards and samefile GGUF rewrite rejection (including aliases).
+
+## 2026-12-24 additions (not executed)
+
+- [ ] Verify SD Vulkan Sage/INT8 exact fork capability, glslc shader gates, forced mode failure, masked fallback, grouped/odd shapes, split QKV packing and scratch ownership; upstream-GGML mode and no-native-FP8 paths.
+- [ ] SD segmented_compute auto/on/off and old alias precedence, multibackend exclusion, oversized 2D/3D conv direct/strip/CPU fallback with padding/stride/dilation and numerical seam checks; three-block host reserve, Flux3 prelude graph invalidation and deferred completion.
+- [ ] GLU allocator in-place aliasing with live consumers and offloaded fused inputs; CUDA MoE async reorder with GGML_CUDA_CACHE_OVERLAP on/off and cancellation; test physical/logical layer fitting and optional llama_model_n_layer_offload, NextN and shared layer placement.
+- [ ] Source-backed mtmd sub-batch transfer lifetime, prior batch release and DFlash source-device row gather, same/separate GPU and tensor-split fallback.
+- [ ] Clean SM72 CUDA 11.4 / SM86 builds; trimmed FA head variants and fallback, non-CUB wide argsort and segmented cumsum, ConvRot near-constant variance; verify SM80 cutoff does not affect SM86/SM72; CPU reference.
+- [ ] HGGC disabled vendor-isolated builds and discovery, Xe2 INT8 cooperative matrices with capability-off fallback on SG1, Vulkan CM1 FA alignment.
