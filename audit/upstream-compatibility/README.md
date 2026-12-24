@@ -40,3 +40,7 @@ Latest audit: [2026-12-17](reports/2026-12-17.md). New quantization struct layou
 ## December 23 update
 
 [Report](reports/2026-12-23.md): 50 upstream commits; priorities are mapped file ranges and reader/transfer ownership, CUDA aligned GEMM and grouped Volta+ MMVQ, Vulkan copy synchronization and FP8 capability gates, cpp-httplib 0.72.0 and degenerate SYCL OUT_PROD. Main/Theory pins and standalone GGML 1.3.0 unchanged. No new project qualification.
+
+### 2026-12-24
+
+[Daily report](reports/2026-12-24.md): 45 new upstream commits plus one SD GGML fork commit; Vulkan quantized attention, segmentation and convolution fallback, shared allocator and embedding ownership, CUDA non-CUB kernels and optional HGGC discovery. Pins unchanged; hardware qualification pending.
