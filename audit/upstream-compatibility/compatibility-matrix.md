@@ -110,3 +110,15 @@ All new upstream changes untested on project hardware. See [report](reports/2026
 | HTTP / converter | cpp-httplib 0.72.0, example SD port 8368, duplicate shards and samefile rejection | Matching headers, explicit port, invalid-file fixtures |
 
 No hardware validation. See [report](reports/2026-12-23.md).
+
+## 2026-12-24 delta
+
+| Target | Conditional risk/opportunity | Gate |
+|---|---|---|
+| Shared GGML / Vulkan | SD Sage/INT8 requires fork; new FP8 matrix reporting; standalone unchanged | Matching extension symbols and glslc/driver probes; no assumed SM86 native FP8 or SG1 eligibility |
+| Middleware / CPU fallback | Segmented compute enum option, oversized convolution direct/strip fallback, upload reserve and graph-cut lifetime | Option compatibility, full graph capability, strip parity, UMA budgets and deferred completion |
+| Shared resources | GLU in-place aliasing, MoE async reorder, physical offload layer count, source-backed embedding lifetime | Live consumer and transfer ownership, optional symbol, tensor-split fallback |
+| CUDA SM72/SM86 | Fewer FA instantiations, non-CUB wide sort/scan, ConvRot variance clamp; MMQ cutoff SM80 only | Clean CUDA 11.4 SM72 and separate SM86 builds; CPU reference and scratch tests |
+| Backend discovery | Optional HGGC vendor sharing CUDA code; Intel Xe2 Vulkan INT8 | HGGC off by default; vendor isolation, capability-off fallback; SG1/non-XMX qualification still pending |
+
+No hardware validation. See [report](reports/2026-12-24.md).
