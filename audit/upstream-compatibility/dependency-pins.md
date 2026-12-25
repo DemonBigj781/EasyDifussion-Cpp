@@ -80,3 +80,11 @@ Main pre-audit 07181a82aa726b748345a5c93dd20f7d408eedcb; Theory aa54da093aeeb9fa
 - [llama 3eb48dc7](https://github.com/ggml-org/llama.cpp/commit/3eb48dc7ea7bfedc76724ce88c37ac02825f268d) (+31).
 
 Main pre-audit 1aa47495359fbf79341a9b47577b52c1125700f8; Theory aa54da093aeeb9fa9ce34163f73d5797c31c316d. Main since prior pre-audit head changed only audit docs; all source gitlinks, legacy pins and published adapter policy unchanged. Candidate gaps SD 155, llama 119 (prior verified gaps plus linear deltas). No new qualification. See [report](reports/2026-12-24.md).
+
+## 2026-12-25 verified upstream baseline
+
+- [SD 0a45f1ec](https://github.com/leejet/stable-diffusion.cpp/commit/0a45f1ec4c4dde81ac8fe1b231bed42756498649) (+5); fork gitlink unchanged.
+- [Standalone GGML v1.3.0 — 1b7fc2e9](https://github.com/ggml-org/ggml/commit/1b7fc2e968acd728a254926a97e673ce375e0942) unchanged.
+- [llama 5090ef28](https://github.com/ggml-org/llama.cpp/commit/5090ef2882aa8c665218b633b840ef48afd186c0) (+21).
+
+Main pre-audit e46857eed9d96e271d58345a2d71a91f43379bab; Theory aa54da093aeeb9fa9ce34163f73d5797c31c316d. Main compare since prior pre-audit head changes only audit docs; Theory unchanged. Published source gitlinks, legacy snapshots and adapter policy carry forward. Candidate gaps SD 160, llama 140 (previous verified gaps plus linear deltas). No new qualification. See [report](reports/2026-12-25.md).
