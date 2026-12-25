@@ -44,3 +44,7 @@ Latest audit: [2026-12-17](reports/2026-12-17.md). New quantization struct layou
 ### 2026-12-24
 
 [Daily report](reports/2026-12-24.md): 45 new upstream commits plus one SD GGML fork commit; Vulkan quantized attention, segmentation and convolution fallback, shared allocator and embedding ownership, CUDA non-CUB kernels and optional HGGC discovery. Pins unchanged; hardware qualification pending.
+
+### 2026-12-25
+
+[Daily report](reports/2026-12-25.md): 26 new upstream commits; CPU softmax planner/kernel contract, MoE host-expert mmap policy, SYCL local memory correctness and optional Xe2 attention, SD conditional graph/extension and VAE cache contracts, pooled embedding range API. Main/Theory pins and standalone GGML unchanged; no hardware qualification.
