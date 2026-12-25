@@ -95,3 +95,11 @@ No tests are marked complete without recorded evidence.
 - [ ] Source-backed mtmd sub-batch transfer lifetime, prior batch release and DFlash source-device row gather, same/separate GPU and tensor-split fallback.
 - [ ] Clean SM72 CUDA 11.4 / SM86 builds; trimmed FA head variants and fallback, non-CUB wide argsort and segmented cumsum, ConvRot near-constant variance; verify SM80 cutoff does not affect SM86/SM72; CPU reference.
 - [ ] HGGC disabled vendor-isolated builds and discovery, Xe2 INT8 cooperative matrices with capability-off fallback on SG1, Vulkan CM1 FA alignment.
+
+## 2026-12-25 additions (not executed)
+
+- [ ] CPU SOFT_MAX exact planner/kernel match, zero op scratch, mask/sinks/alias variants, odd lengths and non-SVE ARM64/x86; compare old/new reference and concurrent graph reuse.
+- [ ] Mixed host expert mmap startup prefetch, all-GPU/dense/CPU-only controls, mlock and mmap modes; measure RSS/page faults, physical UMA and cold/warm disk latency.
+- [ ] SYCL wide softmax subgroup local allocation in both paths; Xe2 DPAS F16-KV/Q8_0 retile settings off/on/invalid, G and tile boundaries, long context and native SG1/non-XMX fallback.
+- [ ] SD Vulkan direct F32 V vs cast path, exact fork and upstream modes, shader include dependencies, vendor capability fallback and tensor lifetimes; internal VAE cache-null path, optional cache admission and cleanup (HIP only if adopted); clean NVIDIA builds without HIP.
+- [ ] Optional embedding pool_groups token/byte ranges, 64-span and batch limits, concurrency and old API behavior; Pixtral im2col view strides, CompVis timestep endpoints and CPU/GPU parity.
