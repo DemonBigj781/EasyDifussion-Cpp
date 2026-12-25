@@ -122,3 +122,16 @@ No hardware validation. See [report](reports/2026-12-23.md).
 | Backend discovery | Optional HGGC vendor sharing CUDA code; Intel Xe2 Vulkan INT8 | HGGC off by default; vendor isolation, capability-off fallback; SG1/non-XMX qualification still pending |
 
 No hardware validation. See [report](reports/2026-12-24.md).
+
+## 2026-12-25 delta
+
+| Target | Conditional risk/opportunity | Gate |
+|---|---|---|
+| CPU / unified GGML | SOFT_MAX writes directly to destination; planner drops scratch | Match exact planner/kernel, verify masks, aliases, non-SVE ARM64 and x86 reference |
+| Shared resources / MoE | Host expert placement suppresses startup mmap prefetch | Test placement, mmap/mlock, physical UMA budget and cold/warm page faults |
+| Intel SYCL | Local softmax allocation fix, opt-in Xe2 F16-KV and Q8_0 retile | Both local-memory paths, actual toolchain, DPAS shape/capability gates, SG1 native fallback |
+| SD Vulkan / shared middleware | Fork-specific F32 V source rewrite, FP16/BF16 shader variants; internal VAE tile-cache callback | Matching extension libraries, capability-off fallback, shader dependencies and cache-null/cleanup |
+| CUDA / CPU fallback | No new llama CUDA source changes; SD shared HIP changes and timestep clamp | Clean SM72 CUDA 11.4 / SM86 builds, HIP disabled, schedule endpoints |
+| Middleware API | Optional pooled embedding ranges, batch-scoped spans; Pixtral view strides | Version gate, no span request splitting, range validation and reference scheduling |
+
+No hardware validation. See [report](reports/2026-12-25.md).
