@@ -103,3 +103,13 @@ No tests are marked complete without recorded evidence.
 - [ ] SYCL wide softmax subgroup local allocation in both paths; Xe2 DPAS F16-KV/Q8_0 retile settings off/on/invalid, G and tile boundaries, long context and native SG1/non-XMX fallback.
 - [ ] SD Vulkan direct F32 V vs cast path, exact fork and upstream modes, shader include dependencies, vendor capability fallback and tensor lifetimes; internal VAE cache-null path, optional cache admission and cleanup (HIP only if adopted); clean NVIDIA builds without HIP.
 - [ ] Optional embedding pool_groups token/byte ranges, 64-span and batch limits, concurrency and old API behavior; Pixtral im2col view strides, CompVis timestep endpoints and CPU/GPU parity.
+
+
+## 2026-12-26 additions (not executed)
+
+- [ ] Complete cumulative SD fork merge review (522 ancestry commits, partial API response) against standalone 1.3.0 and llama bundled tree; deduplicate prior tracked upstream changes. Check exact header layouts, extension symbols, enum values, shared-library link/runtime identity, allocator/scheduler ownership in patched and upstream modes.
+- [ ] Dry-run native/DGL/upscaler options, old-version fallback, typed empty success and result free, no gallery/preview writes, cancellation and concurrent cache lifetime; compare measured vs actual peak physical RAM/VRAM, UMA, VAE retry/tiles, LoRA and discrete-GPU fits.
+- [ ] Clean JetPack 5 ARM64 CUDA 11.4 SM72 and SM86 builds with actual NVML availability; CPU-only regression and CUDA ConvTranspose1D 16 MiB scratch/direct fallback, FP32 reference; fused audio path if adopted.
+- [ ] Vulkan on-demand shader recipes and BF16 compile/cache cold/warm, capability-off and numerical parity.
+- [ ] SYCL indexed KV rows, partial/duplicate rows and shared masks, native/DPAS fallback; compute-buffer reset/free and repeated shared graphs; dense XMX flags, Xe3 guards and non-XMX SG1.
+- [ ] Media static PIC/symbol/packaging and optional bundled/system Opus; concurrent name conversion, unsupported conversion failure and cleanup; img2img strength modes and Gemma4 split traffic if adopted.
