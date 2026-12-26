@@ -135,3 +135,17 @@ No hardware validation. See [report](reports/2026-12-24.md).
 | Middleware API | Optional pooled embedding ranges, batch-scoped spans; Pixtral view strides | Version gate, no span request splitting, range validation and reference scheduling |
 
 No hardware validation. See [report](reports/2026-12-25.md).
+
+
+## 2026-12-26 delta
+
+| Target | Conditional risk/opportunity | Gate |
+|---|---|---|
+| Shared GGML | SD fork now 1.3.0; capability struct layout and scheduler/allocator contracts | Exact headers, symbol/enum/ABI checks, patched vs standalone and llama isolation; outstanding fork review |
+| Middleware / CPU fallback | Dry-run estimates and typed empty results; loader conversion errors | Explicit mode, free results, no gallery output, actual memory measurements and worker recovery |
+| Xavier SM72 / RTX SM86 | New x64 CUDA 12.8.1 CI and NVML headers; fork CUDA changes, tiled audio scratch | CUDA 11.4 ARM64 clean build, independent SM86 build, CPU fallback, NVML and scratch checks |
+| Vulkan | GGML on-demand BF16 shader recipes, llama explicit BF16 casts | Cold/warm compilation, capability-off and CPU parity |
+| Intel SYCL | Indexed KV rows, mask broadcast, removed reset hook, expanded XMX | Row/mask parity, graph reuse and non-XMX fallback; no SG1 qualification |
+| Native linkage | Static bundled media libs; optional Opus | PIC, symbols, media disabled/system/bundled, packaging |
+
+No hardware validation. See [report](reports/2026-12-26.md).
