@@ -48,3 +48,8 @@ Latest audit: [2026-12-17](reports/2026-12-17.md). New quantization struct layou
 ### 2026-12-25
 
 [Daily report](reports/2026-12-25.md): 26 new upstream commits; CPU softmax planner/kernel contract, MoE host-expert mmap policy, SYCL local memory correctness and optional Xe2 attention, SD conditional graph/extension and VAE cache contracts, pooled embedding range API. Main/Theory pins and standalone GGML unchanged; no hardware qualification.
+
+
+### 2026-12-26
+
+[Daily report](reports/2026-12-26.md): 40 top-level upstream commits; SD fork sync adds 522 ancestry commits including historical imports (partial review). Priority: fork GGML 1.3.0 ABI/extension isolation, graph dry-run memory estimation and empty-result contract, CUDA/NVML and optional media builds, Vulkan on-demand shaders, SYCL indexed KV and buffer reuse. Actual project pins and standalone GGML unchanged; no hardware qualification.
