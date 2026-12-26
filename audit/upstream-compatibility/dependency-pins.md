@@ -88,3 +88,13 @@ Main pre-audit 1aa47495359fbf79341a9b47577b52c1125700f8; Theory aa54da093aeeb9fa
 - [llama 5090ef28](https://github.com/ggml-org/llama.cpp/commit/5090ef2882aa8c665218b633b840ef48afd186c0) (+21).
 
 Main pre-audit e46857eed9d96e271d58345a2d71a91f43379bab; Theory aa54da093aeeb9fa9ce34163f73d5797c31c316d. Main compare since prior pre-audit head changes only audit docs; Theory unchanged. Published source gitlinks, legacy snapshots and adapter policy carry forward. Candidate gaps SD 160, llama 140 (previous verified gaps plus linear deltas). No new qualification. See [report](reports/2026-12-25.md).
+
+
+## 2026-12-26 verified upstream heads
+
+- [SD bebb0a45](https://github.com/leejet/stable-diffusion.cpp/commit/bebb0a4509292fc20014e7a8d1a980a65f442a07) (+29).
+- [Standalone GGML v1.3.0 — 1b7fc2e9](https://github.com/ggml-org/ggml/commit/1b7fc2e968acd728a254926a97e673ce375e0942) unchanged.
+- [llama 9835ebd0](https://github.com/ggml-org/llama.cpp/commit/9835ebd03ce75497e8c6ab04397d1ef4a5c47ebe) (+11).
+- SD fork [b9f0f9d8](https://github.com/leejet/ggml/commit/b9f0f9d86200025a4118a83cf6e8174c7a43b8cf), advanced by SD 9750dbd3, version 1.0.0 to 1.3.0, ancestry +522 including historical imports; partial review only, distinct from standalone.
+
+Main pre-audit b82cfe0da490d9062dc9398ca308e110c501e333; Theory aa54da093aeeb9fa9ce34163f73d5797c31c316d. Main changed only audit docs, Theory unchanged; previous actual source pins and process-separated adapter policy carry forward. Candidate gaps SD 189, llama 151 (linear deltas). Matching GGML version numbers do not establish ABI compatibility. See [report](reports/2026-12-26.md).
