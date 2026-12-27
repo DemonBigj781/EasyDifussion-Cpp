@@ -53,3 +53,8 @@ Latest audit: [2026-12-17](reports/2026-12-17.md). New quantization struct layou
 ### 2026-12-26
 
 [Daily report](reports/2026-12-26.md): 40 top-level upstream commits; SD fork sync adds 522 ancestry commits including historical imports (partial review). Priority: fork GGML 1.3.0 ABI/extension isolation, graph dry-run memory estimation and empty-result contract, CUDA/NVML and optional media builds, Vulkan on-demand shaders, SYCL indexed KV and buffer reuse. Actual project pins and standalone GGML unchanged; no hardware qualification.
+
+
+### 2026-12-27
+
+[Daily report](reports/2026-12-27.md): 24 upstream commits; SD source-build F16-only KV FlashAttention default requires explicit shared-GGML configuration, automatic shared input retention and dry-run overlap fix, SYCL same-device copy hang mitigation and Xe2 dispatch, CUDA/Vulkan kernel changes, LoRA and MoE fit recovery. Actual pins and standalone GGML unchanged. No hardware qualification.
