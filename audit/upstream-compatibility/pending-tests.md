@@ -113,3 +113,12 @@ No tests are marked complete without recorded evidence.
 - [ ] Vulkan on-demand shader recipes and BF16 compile/cache cold/warm, capability-off and numerical parity.
 - [ ] SYCL indexed KV rows, partial/duplicate rows and shared masks, native/DPAS fallback; compute-buffer reset/free and repeated shared graphs; dense XMX flags, Xe3 guards and non-XMX SG1.
 - [ ] Media static PIC/symbol/packaging and optional bundled/system Opus; concurrent name conversion, unsupported conversion failure and cleanup; img2img strength modes and Gemma4 split traffic if adopted.
+
+
+## 2026-12-27 additions (not executed)
+
+- [ ] Shared GGML configure order and clean/reused cache with explicit required GGML_CUDA_FA_QUANTS; installed/source builds; F16/quantized KV dispatch and CPU fallback. Keep prior fork ABI review open.
+- [ ] Shared-input residency: repeated and duplicate-name roots, aliases/in-place writes, host/device rebinding, low-memory per-segment upload and last-use release; dry-run distinct synthetic ranges and measured/actual scratch on UMA/discrete devices.
+- [ ] SYCL same-device copy completion/timeout and cross-device regression; Xe2 head-size-128 F16 decode thresholds, indexed/unified fallback and Q8 partial tiles; non-XMX SG1.
+- [ ] CUDA broadcast GEMM contiguous/noncontiguous and dtype/capability cases; ConvRot/INT8 chunk/align/scratch and exact CUDA 11.4 SM72 versus SM86. Vulkan IQ2/IQ3/IQ4_NL shaders, ordinary/indexed/batched parity and fallback.
+- [ ] Unsupported LoRA merge error propagation, partial merge cleanup/rollback, explicit forward mode and worker survival; MoE cache fit retries with slot rounding and tight budgets.
