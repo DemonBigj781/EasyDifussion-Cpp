@@ -149,3 +149,17 @@ No hardware validation. See [report](reports/2026-12-25.md).
 | Native linkage | Static bundled media libs; optional Opus | PIC, symbols, media disabled/system/bundled, packaging |
 
 No hardware validation. See [report](reports/2026-12-26.md).
+
+
+## 2026-12-27 delta
+
+| Target | Conditional risk/opportunity | Gate |
+|---|---|---|
+| Shared GGML / middleware | SD source-build F16-only KV FA default; potential omission of llama quantized KV kernels | Explicit required kernel types, both configure orders, source and system builds, dispatch and CPU fallback |
+| Resource manager / CPU fallback | Automatic shared read-only host inputs across graph segments; dry-run false overlap correction | Alias/binding/last-use, fallback and measured versus actual scratch |
+| Xavier SM72 / RTX SM86 | CUDA broadcast GEMM, ConvRot/INT8 tile selection | Exact CUDA 11.4 and SM86 builds, reference parity, unsupported-path fallback |
+| Intel SYCL | Same-device copy hang workaround; Xe2 F16 decode and Q8 pipeline | Queue completion, cross-device behavior, unified/indexed cache fallback, SG1 non-XMX |
+| Vulkan | New IQ2/IQ3/IQ4_NL mat-vec shaders | Shader compile, indexed MoE, batch parity and capability fallback |
+| Middleware error handling | Unsupported LoRA merge rejection; MoE fit retry changes | Cleanup/rollback, subsequent request, budget and slot fit |
+
+No hardware validation. See [report](reports/2026-12-27.md).
