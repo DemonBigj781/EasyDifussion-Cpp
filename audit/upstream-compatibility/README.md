@@ -58,3 +58,7 @@ Latest audit: [2026-12-17](reports/2026-12-17.md). New quantization struct layou
 ### 2026-12-27
 
 [Daily report](reports/2026-12-27.md): 24 upstream commits; SD source-build F16-only KV FlashAttention default requires explicit shared-GGML configuration, automatic shared input retention and dry-run overlap fix, SYCL same-device copy hang mitigation and Xe2 dispatch, CUDA/Vulkan kernel changes, LoRA and MoE fit recovery. Actual pins and standalone GGML unchanged. No hardware qualification.
+
+## 2026-12-28 audit
+
+[Daily report](reports/2026-12-28.md): 23 new top-level commits and one SD fork commit; native context ABI, CUDA build/compiler fixes, scheduler reservation and SYCL gates. Pins unchanged; no hardware tests.
