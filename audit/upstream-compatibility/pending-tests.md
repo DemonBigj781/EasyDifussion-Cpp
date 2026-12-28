@@ -122,3 +122,11 @@ No tests are marked complete without recorded evidence.
 - [ ] SYCL same-device copy completion/timeout and cross-device regression; Xe2 head-size-128 F16 decode thresholds, indexed/unified fallback and Q8 partial tiles; non-XMX SG1.
 - [ ] CUDA broadcast GEMM contiguous/noncontiguous and dtype/capability cases; ConvRot/INT8 chunk/align/scratch and exact CUDA 11.4 SM72 versus SM86. Vulkan IQ2/IQ3/IQ4_NL shaders, ordinary/indexed/batched parity and fallback.
 - [ ] Unsupported LoRA merge error propagation, partial merge cleanup/rollback, explicit forward mode and worker survival; MoE cache fit retries with slot rounding and tight budgets.
+
+## 2026-12-28 additions (not executed)
+
+- [ ] llama_context_params type_act layout on ARM64/x86, matching native library; default F32 and opt-in BF16 with model/device/LoRA/eval callback/tensor split/host KV/MoE cache/CPU-layer fallback, effective dtype and peak memory.
+- [ ] SD ConvTranspose1D header fix and older nvcc FA/MMVF unroll workaround; clean SM72 CUDA 11.4 and SM86 builds, ptxas spills, skinny matrix shapes and strides, CPU reference and scratch.
+- [ ] Device embedding followed by maximal text prefill, repeated scheduler reservations, buffer ownership, cancellation and concurrent resource accounting.
+- [ ] SYCL oneDNN deterministic API availability and repeatability; invalid precision settings, chunked/recurrent GDN with SG1 non-XMX fallback, weak decay, skipped allreduce slices and convolution aliases; strided unary/ARGMAX/loss and odd timestep padding.
+- [ ] LTX old template paths, masked blend aliases/broadcast; outgoing prompt-cache thresholds, quotas and isolation.
