@@ -163,3 +163,15 @@ No hardware validation. See [report](reports/2026-12-26.md).
 | Middleware error handling | Unsupported LoRA merge rejection; MoE fit retry changes | Cleanup/rollback, subsequent request, budget and slot fit |
 
 No hardware validation. See [report](reports/2026-12-27.md).
+
+## 2026-12-28 delta
+
+| Target | Conditional risk/opportunity | Gate |
+|---|---|---|
+| Native llama adapter / CPU fallback | Public context type_act field; BF16 eligibility and F32 fallback | Matching headers/library, layout checks, requested/effective type and reserve parity |
+| Xavier SM72 / RTX SM86 | SD ConvTranspose1D build fix, older nvcc unroll workaround, skinny CUDA matmul | Clean CUDA 11.4 and separate SM86 builds, spills, scratch and reference tests |
+| Shared middleware | Device embeddings invalidate scheduler reserve | Alternating embedding/text workload, ownership and peak memory |
+| Intel SYCL | oneDNN deterministic API, chunked GDN, invalid precision settings, strided/odd shapes and skipped slices | Actual headers and non-XMX fallback, config validation, numerical and queue tests |
+| Video / worker cache | LTX template paths and masked blend, outgoing prompt caching | Template compatibility, alias checks, quotas and ownership |
+
+No new Vulkan source change or hardware validation. [Report](reports/2026-12-28.md).
