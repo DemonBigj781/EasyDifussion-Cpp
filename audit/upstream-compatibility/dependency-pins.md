@@ -108,3 +108,11 @@ Main pre-audit b82cfe0da490d9062dc9398ca308e110c501e333; Theory aa54da093aeeb9fa
 - SD fork gitlink b9f0f9d86200025a4118a83cf6e8174c7a43b8cf unchanged in SD comparison.
 
 Main pre-audit a4e812e76fb6bf351756247965ca47832a5c65fc; Theory aa54da093aeeb9fa9ce34163f73d5797c31c316d. Main changed only audit docs since prior baseline; Theory unchanged. Actual pins and published process-separated adapter architecture carry forward. Candidate gaps SD 203, llama 161 (linear deltas). SD now defaults source GGML CUDA FA K/V kernel types to f16-f16 if not configured; shared builds must explicitly select all required types. No new qualification. See [report](reports/2026-12-27.md).
+
+## 2026-12-28 verified upstream baseline
+
+- [SD 400a5305](https://github.com/leejet/stable-diffusion.cpp/commit/400a53052b71177602590abfb33f8a39829d7d0a) (+2); patched GGML gitlink [1b15aef8](https://github.com/leejet/ggml/commit/1b15aef807daf06dd5b1818970f53a1f1855fc73) (+1).
+- [Standalone GGML 1.3.0](https://github.com/ggml-org/ggml/commit/1b7fc2e968acd728a254926a97e673ce375e0942) unchanged.
+- [llama 252282aa](https://github.com/ggml-org/llama.cpp/commit/252282aaaa6bd9c04b2c07d3c9f6963640cb0643) (+21).
+
+Main pre-audit d2b42755f3c6fd77af283cb0c307e973150974e0; Theory aa54da093aeeb9fa9ce34163f73d5797c31c316d. Main comparison only audit docs; Theory unchanged. All prior pins and published process isolation carry forward. Candidate gaps SD 205, llama 182. No new qualification. [Report](reports/2026-12-28.md).
