@@ -175,3 +175,15 @@ No hardware validation. See [report](reports/2026-12-27.md).
 | Video / worker cache | LTX template paths and masked blend, outgoing prompt caching | Template compatibility, alias checks, quotas and ownership |
 
 No new Vulkan source change or hardware validation. [Report](reports/2026-12-28.md).
+
+## 2026-12-29 delta
+
+| Target | Conditional integration risk/opportunity | Gate |
+|---|---|---|
+| Unified resources / middleware | New experimental host expert LRU tier and context ABI; memory-breakdown extension | Matching headers/lib, physical UMA and discrete budgets, pin fallback, disk I/O, concurrent SD |
+| Xavier SM72 / RTX 3090 | Volta FA 16-column exclusion; per-architecture MMVQ and staged MMQ; FP8 expert scaling | CUDA 11.4 SM72 and separate SM86 builds, fallback and numerical parity |
+| Vulkan | Shaderc all-extension build probe, device-specific host allocation, lazy shader race, changed internal epilogues | Native/cross compiler gate, cache invalidation, concurrent dispatch and owner-specific free |
+| Intel SYCL / CPU | Strided quant layout, inactive expert rows, conditional AMX free | Non-XMX SG1, ARM64 and x86 reference; AMX only if present |
+| KV / adapters | YaRN shifts, SWA state retention, cpp-httplib 0.73.0 and singleton CLI service; GGUF shard alignment | Shift/save/restore, HTTP/link and process isolation, shard round trip |
+
+See [report](reports/2026-12-29.md); all project tests pending.
