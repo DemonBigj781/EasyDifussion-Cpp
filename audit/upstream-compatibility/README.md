@@ -62,3 +62,7 @@ Latest audit: [2026-12-17](reports/2026-12-17.md). New quantization struct layou
 ## 2026-12-28 audit
 
 [Daily report](reports/2026-12-28.md): 23 new top-level commits and one SD fork commit; native context ABI, CUDA build/compiler fixes, scheduler reservation and SYCL gates. Pins unchanged; no hardware tests.
+
+## 2026-12-29 audit
+
+[Daily report](reports/2026-12-29.md): 48 new llama.cpp commits; SD and standalone GGML unchanged. Highest priorities: host expert-cache tier and context ABI, Volta attention dispatch, Vulkan Shaderc probe and buffer ownership, SYCL/CPU correctness, KV state and GGUF alignment. Published pins unchanged; no hardware qualification.
