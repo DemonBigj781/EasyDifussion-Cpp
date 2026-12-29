@@ -130,3 +130,11 @@ No tests are marked complete without recorded evidence.
 - [ ] Device embedding followed by maximal text prefill, repeated scheduler reservations, buffer ownership, cancellation and concurrent resource accounting.
 - [ ] SYCL oneDNN deterministic API availability and repeatability; invalid precision settings, chunked/recurrent GDN with SG1 non-XMX fallback, weak decay, skipped allreduce slices and convolution aliases; strided unary/ARGMAX/loss and odd timestep padding.
 - [ ] LTX old template paths, masked blend aliases/broadcast; outgoing prompt-cache thresholds, quotas and isolation.
+
+## 2026-12-29 additions (not executed)
+
+- [ ] Rebuild C clients for moe_cache_host_size; sizeof/offsetof, host tier default zero and memory-breakdown APIs. Test GPU/host/disk/CPU misses, 512 MiB chunk pressure, partial pin/pageable fallback, direct I/O alignment, draft/prompt cache and concurrent SD budgets; physical UMA accounting and disk reads.
+- [ ] SM72 CUDA 11.4 Volta 16-column FA exclusion and SM86 control; per-architecture MMVQ/MMQ selection, staged cp.async capability and synchronization, per-expert FP8 scaling and 16-byte BF16/F32 prompt alignment. Keep prior explicit FA and fork ABI gates.
+- [ ] Vulkan Shaderc all-extension build probe native/cross (with/without emulator); lazy shader tile-selector race, per-device host buffers and CPU fallback, cache invalidation and generated epilogues on permuted/strided and scaled inputs; Xe capability split, FP8 indexer stride and packed IQ parity.
+- [ ] SYCL strided src1 quantizer layout and non-XMX SG1; CPU inactive expert IDs in offset/shared row views, ARM64 and x86 parity, AMX allocation/free if supported.
+- [ ] Repeated YaRN K-shift vs fresh reference, quantized KV; full/normal SWA save/restore with long divergence and quotas; HTTP 0.73.0 inventory and singleton serve/independent server lifecycle; GGUF nondefault alignment metadata in every shard and merged round trip.
