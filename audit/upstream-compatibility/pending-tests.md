@@ -138,3 +138,13 @@ No tests are marked complete without recorded evidence.
 - [ ] Vulkan Shaderc all-extension build probe native/cross (with/without emulator); lazy shader tile-selector race, per-device host buffers and CPU fallback, cache invalidation and generated epilogues on permuted/strided and scaled inputs; Xe capability split, FP8 indexer stride and packed IQ parity.
 - [ ] SYCL strided src1 quantizer layout and non-XMX SG1; CPU inactive expert IDs in offset/shared row views, ARM64 and x86 parity, AMX allocation/free if supported.
 - [ ] Repeated YaRN K-shift vs fresh reference, quantized KV; full/normal SWA save/restore with long divergence and quotas; HTTP 0.73.0 inventory and singleton serve/independent server lifecycle; GGUF nondefault alignment metadata in every shard and merged round trip.
+
+## 2026-12-30 additions (not executed)
+
+- [ ] Complete source-linked [DGL migration map](migration-map.md) with every active Main and historical Theory entry point, model variant and exclusive. Prove stock-only composition or record blockers; do not extend DGL, drop features or infer implementation from directories.
+- [ ] Exact DGL snapshot static checks, named input/type validation, borrowed result/preview retain/free, host path and metadata privacy, cancellation, dry-run void result, raw/Base64 delivery; compare legacy versus stock prompt/seed/RNG, intermediate tensors, output shape and quality, memory/latency, rollback.
+- [ ] AnimateDiff motion module/LoRA, frame count/FPS/context, latent broadcast and strength schedule; distinct learned interposer/Furception, VAE bridge, LLLite, IP-Adapter schedule, ToMe, negative-guidance cutoff and TeaCache proofs. See migration map for details.
+- [ ] CUDA small-K MMVQ narrow config, one-iteration boundary, up/gate parity, clean SM72 CUDA 11.4 and SM86; SYCL reordered Q4_0 vs plain/fallback; Vulkan Q8_1 subgroup <8/8/32 and BF16 path, Xe2 Mesa columns 1–4, non-Xe2 fallback.
+- [ ] DFlash per-sequence reservation and no_alloc actual peak, shared workspace failure; optional OpenVINO shape/source/scale keys, alias writes, CPU layer placement, memory bounds if adopted; keep distinct from SYCL. Optional Intel OpenCL single-column strided load.
+- [ ] Converter isolated protobuf 7.36.1–<8 with sentencepiece 0.2.3, T5/XLM-R/InternLM2 import and ARM64 wheels; quant manual override only changes targeted tensor, compare mixed ftype and offsets.
+- [ ] Reference-only Modular Diffusers stage/input/output manifest mapped to stock DGL without second runtime or remote-code trust; no installs.
