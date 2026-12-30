@@ -187,3 +187,16 @@ No new Vulkan source change or hardware validation. [Report](reports/2026-12-28.
 | KV / adapters | YaRN shifts, SWA state retention, cpp-httplib 0.73.0 and singleton CLI service; GGUF shard alignment | Shift/save/restore, HTTP/link and process isolation, shard round trip |
 
 See [report](reports/2026-12-29.md); all project tests pending.
+
+## 2026-12-30 delta and migration baseline
+
+| Target | Conditional change / opportunity | Gate |
+|---|---|---|
+| DGL migration | Direct/composed candidates and unresolved stock-only parity gaps | [Coverage map](migration-map.md); complete call graph, exact commit, legacy parity, no custom built-in additions |
+| CUDA SM72/SM86 | Small-K MMVQ loop early exit, shared HIP paths changed | Clean CUDA 11.4 and separate RTX builds; narrow/normal block coverage and up/gate reference |
+| Intel SYCL / Vulkan | Reordered Q4_0 fused GEMM; small subgroup Q8_1 fallback and Xe2 Mesa tuning | Layout parity, subgroup and column boundaries; SG1 and CPU fallback |
+| CPU / cross-engine memory | Draft-block reservation, optional OpenVINO cache/alias/placement fixes | Actual bytes vs estimates; source/shape/scale cache identity, layer placement and lifetime |
+| Model tools | Converter protobuf 7.x requirement; manual quant type override counter correction | Isolated Python env, ARM64 availability, mixed quantization types and offsets |
+| Shared GGML | No new SD/standalone change; llama bundled delta | Retain isolation pending existing ABI, fork and feature gates |
+
+No qualification by hardware tests. [Report](reports/2026-12-30.md); [adoption catalog](adoption-catalog.md).
