@@ -124,3 +124,10 @@ Main pre-audit d2b42755f3c6fd77af283cb0c307e973150974e0; Theory aa54da093aeeb9fa
 - [llama 3234c400 (b13800)](https://github.com/ggml-org/llama.cpp/commit/3234c400b5191de9bab75da54f77ef7c700f6f34) (+48/0).
 
 Main pre-audit bb1299b84c6a5cd1d13070e54cbd5b9f02ff71f4; Theory aa54da093aeeb9fa9ce34163f73d5797c31c316d. Main changed exactly five audit docs since prior pre-audit head; Theory unchanged. All actual pins and published process isolation carry forward. Candidate gaps SD 205, llama 230. No new qualification. [Report](reports/2026-12-29.md).
+
+## 2026-12-30 verified upstream baseline
+
+- SD [400a5305](https://github.com/leejet/stable-diffusion.cpp/commit/400a53052b71177602590abfb33f8a39829d7d0a) unchanged; actual patched gitlink [1b15aef8](https://github.com/leejet/ggml/commit/1b15aef807daf06dd5b1818970f53a1f1855fc73) independently reread. Release master-1352-400a530.
+- Standalone GGML [v1.3.0 / 1b7fc2e9](https://github.com/ggml-org/ggml/commit/1b7fc2e968acd728a254926a97e673ce375e0942) unchanged.
+- llama [2f90a7aa](https://github.com/ggml-org/llama.cpp/commit/2f90a7aabacd3f91af8b36eac0fc86806883a325) (+21), observed prerelease b13815, non-prerelease v1.2.0. Bundled backend changes not standalone GGML.
+- Main pre-audit 030012701e2bb04408ef0186d147a9e2bc9fff67; Theory aa54da093aeeb9fa9ce34163f73d5797c31c316d unchanged. Prior Main delta audit-only; both source snapshots and staged Main gitlinks rechecked, unchanged. Candidate SD/llama gaps 205/251, respectively. No actual pin change. [Report](reports/2026-12-30.md), [migration map](migration-map.md).
