@@ -131,3 +131,8 @@ Main pre-audit bb1299b84c6a5cd1d13070e54cbd5b9f02ff71f4; Theory aa54da093aeeb9fa
 - Standalone GGML [v1.3.0 / 1b7fc2e9](https://github.com/ggml-org/ggml/commit/1b7fc2e968acd728a254926a97e673ce375e0942) unchanged.
 - llama [2f90a7aa](https://github.com/ggml-org/llama.cpp/commit/2f90a7aabacd3f91af8b36eac0fc86806883a325) (+21), observed prerelease b13815, non-prerelease v1.2.0. Bundled backend changes not standalone GGML.
 - Main pre-audit 030012701e2bb04408ef0186d147a9e2bc9fff67; Theory aa54da093aeeb9fa9ce34163f73d5797c31c316d unchanged. Prior Main delta audit-only; both source snapshots and staged Main gitlinks rechecked, unchanged. Candidate SD/llama gaps 205/251, respectively. No actual pin change. [Report](reports/2026-12-30.md), [migration map](migration-map.md).
+
+
+## 2026-12-31 observed candidates (documentation only)
+
+Main pre-audit 89456e33d68a9ec1494a0cbc3e4e6196ac2ea436; Theory aa54da093aeeb9fa9ce34163f73d5797c31c316d. Main compare shows only six previous audit docs changed; actual pins unchanged. SD HEAD 400a53052b71177602590abfb33f8a39829d7d0a, actual fork gitlink 1b15aef807daf06dd5b1818970f53a1f1855fc73 unchanged. Standalone GGML HEAD [f60c9ab38a8d62bbc237960727709361c9bbb0fe](https://github.com/ggml-org/ggml/commit/f60c9ab38a8d62bbc237960727709361c9bbb0fe), source version 1.4.0, 290 ahead of staged/released 1.3.0; latest published release still 1.3.0. llama HEAD d175e9b782f77cc0caad010ecb8c0093a4ab5e5c, 39 ahead of yesterday; b13855 prerelease at 2698071151b050402ec2af3096b1c3669271e95a, latest non-prerelease v1.2.0 unchanged. Exact comparisons in [report](reports/2026-12-31.md). No pin promotion.
