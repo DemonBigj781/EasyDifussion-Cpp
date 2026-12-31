@@ -42,3 +42,14 @@ DGL compiler rejects recursive/runtime-dependent control flow; map/fold and stat
 
 ## Remaining source work
 This is coverage by requested feature class, not exhaustive mapping of every custom function. Main legacy nested stable-diffusion.cpp, UI Python call graph, all Theory DiffUser translations, full local unpublished middleware and every model-specific variant not traced. Coordinate with separate exclusivity audit, link source proofs there; do not claim absent behavior merely from documentation search. Historical GGML 522-commit fork review open. No hardware tests or installs.
+
+
+## 2026-12-31 incremental source mapping (same SD snapshot)
+
+| Local behavior / evidence | Stock DGL exact source | Classification / gate |
+|---|---|---|
+| Main [image_generator.cpp L58–122](https://github.com/DemonBigj781/EasyDifussion-Cpp/blob/89456e33d68a9ec1494a0cbc3e4e6196ac2ea436/source/sdkit3-port-source/src/image_generator.cpp#L58-L122) sample/frame progress and first-frame JPEG/Base64 | [header L418–509](https://github.com/leejet/stable-diffusion.cpp/blob/400a53052b71177602590abfb33f8a39829d7d0a/include/stable-diffusion.h#L418-L509) context registration and borrowed tensors/results | H: preserve task ID, preview cadence, media encoding and step/frame semantics |
+| Main [video cancel L294–458](https://github.com/DemonBigj781/EasyDifussion-Cpp/blob/89456e33d68a9ec1494a0cbc3e4e6196ac2ea436/source/sdkit3-port-source/src/image_generator.cpp#L294-L458) reset and active context lock, pre-run cancellation | [dgl.cpp L221–265](https://github.com/leejet/stable-diffusion.cpp/blob/400a53052b71177602590abfb33f8a39829d7d0a/src/dgl/dgl.cpp#L221-L265) compile/check/run/cancel | H: keep queued/preparing cancel in host; bridge active run; race and lifetime tests |
+| Diffusion graph execution and resource lifecycle | [executor](https://github.com/leejet/stable-diffusion.cpp/blob/400a53052b71177602590abfb33f8a39829d7d0a/src/dgl/executor.cpp#L239-L319), [run plan](https://github.com/leejet/stable-diffusion.cpp/blob/400a53052b71177602590abfb33f8a39829d7d0a/src/dgl/run_plan.cpp), [context cache](https://github.com/leejet/stable-diffusion.cpp/blob/400a53052b71177602590abfb33f8a39829d7d0a/src/dgl/context.cpp#L198-L292) dry-run and revision-aware resources | C/H: delegate local execution, retain cross-engine admission and cache/lifetime checks |
+
+No new SD feature; new source anchors only. Main and Theory unchanged source. Prior exclusive gaps and phased parity gates remain. [Report](reports/2026-12-31.md).
