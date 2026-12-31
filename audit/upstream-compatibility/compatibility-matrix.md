@@ -200,3 +200,17 @@ See [report](reports/2026-12-29.md); all project tests pending.
 | Shared GGML | No new SD/standalone change; llama bundled delta | Retain isolation pending existing ABI, fork and feature gates |
 
 No qualification by hardware tests. [Report](reports/2026-12-30.md); [adoption catalog](adoption-catalog.md).
+
+
+## 2026-12-31 delta
+
+| Target | Conditional change | Gate |
+|---|---|---|
+| Shared GGML | Standalone 1.4.0 HEAD, 290 commits; SD fork unchanged | Exact headers/symbols, allocator/scheduler ownership, fork feature checks |
+| Intel SYCL | Compile FP16 flag removed; runtime precision selection | Clean oneAPI build, process precision isolation, SG1 non-XMX and CPU parity |
+| CUDA SM72/SM86 | FP16 FA overflow mitigation, misaligned paired matmul reads | Long uniform attention, high V, odd offsets, CUDA 11.4 and independent SM86 builds |
+| UMA / middleware | iGPU lazy mmap fit; optional C++ DFly2 extension | Physical budget, disk pressure, C++ ABI |
+| Vulkan / tooling | BF16 variants, Xe2 tile reuse, floating-default quant overrides | Capability-off fallback, numerical and GGUF round trip |
+| DGL | Context event and resource cache anchors | Pre-run cancellation, borrowed results, frame/step cadence |
+
+[Report](reports/2026-12-31.md); all runtime gates untested.
