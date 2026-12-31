@@ -148,3 +148,13 @@ No tests are marked complete without recorded evidence.
 - [ ] DFlash per-sequence reservation and no_alloc actual peak, shared workspace failure; optional OpenVINO shape/source/scale keys, alias writes, CPU layer placement, memory bounds if adopted; keep distinct from SYCL. Optional Intel OpenCL single-column strided load.
 - [ ] Converter isolated protobuf 7.36.1–<8 with sentencepiece 0.2.3, T5/XLM-R/InternLM2 import and ARM64 wheels; quant manual override only changes targeted tensor, compare mixed ftype and offsets.
 - [ ] Reference-only Modular Diffusers stage/input/output manifest mapped to stock DGL without second runtime or remote-code trust; no installs.
+
+
+## 2026-12-31 additions (not executed)
+
+- [ ] Complete standalone 1.4.0 range review, dedup original PRs; exact shared headers/symbols/extensions and allocator ownership vs SD fork and llama.
+- [ ] SYCL removed GGML_SYCL_F16/LLAMA_SYCL_F16 and runtime GGML_SYCL_OPT_BY_F16, independent default/FP16 processes, SG1 non-XMX; strided SSM_CONV, BF16 oneDNN m=k=1 and group_barrier toolchain.
+- [ ] CUDA long near-uniform logits/high V, masked tile/MMA vs CPU, misaligned views; clean SM72 CUDA 11.4 and SM86 builds; expert sort order and scratch.
+- [ ] UMA lazy mmap fit, physical RAM reserve, disk pressure and cancel; optional DFly2 ABI only if adopted; Vulkan BF16 variants/capability-off fallback; floating-default quant overrides and GGUF offsets.
+- [ ] DGL queued/preparing/running cancellation, context lifetime, preview retain/release, first-frame JPEG/Base64, frame/step cadence, no stale userdata/dry-run gallery output, model/LoRA cache revision.
+See [report](reports/2026-12-31.md).
