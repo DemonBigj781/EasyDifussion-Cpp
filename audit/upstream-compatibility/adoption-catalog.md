@@ -12,3 +12,13 @@ New catalog baseline (not claims that upstream features appeared today). See [mi
 | EXT-002 Colibri | separate watch | Reference separate Colibri watch; no duplicate review, not active dependency. |
 
 No evidence-based LOC or effort estimate yet. Additional external candidate screening, release/license checks for all upstream components, exhaustive novelty review and actual module mapping remain open. No Anthropic/Claude tools or dependencies proposed.
+
+
+## 2026-12-31 additions
+
+| ID / technology | Evidence and maturity | Strategy / gate |
+|---|---|---|
+| EXT-003 OpenVINO GenAI heterogeneous diffusion | [C++ sample](https://github.com/openvinotoolkit/openvino.genai/blob/33f550d26c0d1f0b17c239eb06286cfa96dae002/samples/cpp/image_generation/heterogeneous_stable_diffusion.cpp), [Apache-2.0](https://github.com/openvinotoolkit/openvino.genai/blob/33f550d26c0d1f0b17c239eb06286cfa96dae002/LICENSE); established OpenVINO Runtime-based project; reshape then compile, per-stage CPU/GPU/NPU and cache properties | Adapt pattern only, analogous to DGL placement; explicit effective devices/shape/cache identity. Defer engine adoption: runtime/plugins, model conversion, second memory pool, no qualified CUDA 11.4/Xavier/Vulkan/SYCL. Effort unknown. |
+| LLM-002 integrated GPU fit | [09bbb6aea6fb99cab053a082e757f9ac5831fa0e](https://github.com/ggml-org/llama.cpp/commit/09bbb6aea6fb99cab053a082e757f9ac5831fa0e), iGPU measurement and lazy mmap | Adapt cross-engine budget pattern; physical UMA accounting and paging, conditional Xavier device reporting. |
+
+New catalog evidence, not proof existing project lacks these capabilities. [Report](reports/2026-12-31.md). Colibri separate.
