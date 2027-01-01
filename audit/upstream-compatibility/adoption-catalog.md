@@ -22,3 +22,14 @@ No evidence-based LOC or effort estimate yet. Additional external candidate scre
 | LLM-002 integrated GPU fit | [09bbb6aea6fb99cab053a082e757f9ac5831fa0e](https://github.com/ggml-org/llama.cpp/commit/09bbb6aea6fb99cab053a082e757f9ac5831fa0e), iGPU measurement and lazy mmap | Adapt cross-engine budget pattern; physical UMA accounting and paging, conditional Xavier device reporting. |
 
 New catalog evidence, not proof existing project lacks these capabilities. [Report](reports/2026-12-31.md). Colibri separate.
+
+## 2027-01-01 additions
+
+| ID | Evidence | Strategy / gate |
+|---|---|---|
+| LLM-003 topology-keyed arenas | [llama 9965d267ddb48a24f3031691528c0a02b622bd99](https://github.com/ggml-org/llama.cpp/commit/9965d267ddb48a24f3031691528c0a02b622bd99), internal graph results with scheduler identity and shared compute buffers | Adapt pattern only where stock DGL leaves gap; no raw cross-engine pointers; shape alternation, invalidation, re-reserve and memory peaks. |
+| LLM-004 Vulkan device-side expert cache | [621e704f5143386f4639770ad9c48aad1491a1af](https://github.com/ggml-org/llama.cpp/commit/621e704f5143386f4639770ad9c48aad1491a1af), BDA/int64, host fallback | Study LLM backend coverage, not generic diffusion cache; verify driver capability, cache correctness and CPU share. |
+| EXT-004 VMA | [3.5.0](https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/releases/tag/v3.5.0), exact [0f1a757da579831283413295cc7f3b47eb521c77](https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/commit/0f1a757da579831283413295cc7f3b47eb521c77), [MIT](https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/blob/0f1a757da579831283413295cc7f3b47eb521c77/LICENSE.txt), mature header C++/Vulkan library | Adapt per-heap budget/virtual allocation pattern, defer library dependency; cannot manage GGML allocations it does not own, no CUDA/SYCL/CPU allocator claim. Test UMA accounting, extension absence, competing engines and fallback. |
+| DGL-004 bounded media input | [image guard](https://github.com/ggml-org/llama.cpp/commit/10bca5f4060f04e1841e6d40a8161a193834b123), [audio guard](https://github.com/ggml-org/llama.cpp/commit/7f5d6806daf908a21f9ce87afc5ef23eb6e5086e) | Adapt pre-allocation checks to host/DGL admission, not hard-coded upstream limits; test malformed/oversized media and failure isolation. |
+
+No new dependency recommended. Novel relative to catalog only; full historical novelty and effort unquantified. [Report](reports/2027-01-01.md).
