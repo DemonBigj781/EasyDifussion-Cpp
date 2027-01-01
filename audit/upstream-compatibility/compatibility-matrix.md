@@ -214,3 +214,16 @@ No qualification by hardware tests. [Report](reports/2026-12-30.md); [adoption c
 | DGL | Context event and resource cache anchors | Pre-run cancellation, borrowed results, frame/step cadence |
 
 [Report](reports/2026-12-31.md); all runtime gates untested.
+
+## 2027-01-01 candidate delta (unqualified)
+
+| Area | Source-confirmed change | Project qualification |
+|---|---|---|
+| Shared GGML / ABI | GGML v1.4.0 released; llama v1.3.0 with bundled 1.4.0 | Keep SD patched fork separate pending symbols, types, extension ops and ownership; old pins untouched. |
+| CUDA SM72 / SM86 | Non-MMA Q8_1 scale FP32 correction | CUDA 11.4 build and small K-quant numerical path selection unverified; separately test RTX 3090. |
+| Vulkan | Device-side MoE cache, RMS norm codegen | BDA/int64, shader regeneration, driver fallback, row alignment, CPU share; Xavier unqualified. |
+| Intel SYCL | DPAS grouped KV bound | Test partial/empty lists, precision runtime options and non-DPAS fallback. |
+| CPU/host | Topology arenas / shared buffers, media guard | Test reserve invalidation, x64/ARM64 fallback, context lifetime, quotas; no hardware test. |
+| DGL | Existing exact Canny and ESRGAN composition identified | Candidate only; exact legacy behavior and failure parity needed. |
+
+[Exact refs, tests and limitations](reports/2027-01-01.md).
