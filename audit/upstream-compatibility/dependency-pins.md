@@ -136,3 +136,10 @@ Main pre-audit bb1299b84c6a5cd1d13070e54cbd5b9f02ff71f4; Theory aa54da093aeeb9fa
 ## 2026-12-31 observed candidates (documentation only)
 
 Main pre-audit 89456e33d68a9ec1494a0cbc3e4e6196ac2ea436; Theory aa54da093aeeb9fa9ce34163f73d5797c31c316d. Main compare shows only six previous audit docs changed; actual pins unchanged. SD HEAD 400a53052b71177602590abfb33f8a39829d7d0a, actual fork gitlink 1b15aef807daf06dd5b1818970f53a1f1855fc73 unchanged. Standalone GGML HEAD [f60c9ab38a8d62bbc237960727709361c9bbb0fe](https://github.com/ggml-org/ggml/commit/f60c9ab38a8d62bbc237960727709361c9bbb0fe), source version 1.4.0, 290 ahead of staged/released 1.3.0; latest published release still 1.3.0. llama HEAD d175e9b782f77cc0caad010ecb8c0093a4ab5e5c, 39 ahead of yesterday; b13855 prerelease at 2698071151b050402ec2af3096b1c3669271e95a, latest non-prerelease v1.2.0 unchanged. Exact comparisons in [report](reports/2026-12-31.md). No pin promotion.
+
+## 2027-01-01 verified upstream baseline
+
+- SD [400a53052b71177602590abfb33f8a39829d7d0a](https://github.com/leejet/stable-diffusion.cpp/commit/400a53052b71177602590abfb33f8a39829d7d0a), unchanged; actual patched GGML 1b15aef807daf06dd5b1818970f53a1f1855fc73 unchanged.
+- Standalone GGML [v1.4.0](https://github.com/ggml-org/ggml/releases/tag/v1.4.0) now released at previously observed f60c9ab38a8d62bbc237960727709361c9bbb0fe.
+- llama master [7f5d6806daf908a21f9ce87afc5ef23eb6e5086e](https://github.com/ggml-org/llama.cpp/commit/7f5d6806daf908a21f9ce87afc5ef23eb6e5086e) (+25); stable [v1.3.0](https://github.com/ggml-org/llama.cpp/releases/tag/v1.3.0) f1abd29bce8675f9c57a8d970e8a520b37f87b2a, bundled GGML 1.4.0; visible prerelease b13880 at 2836c22f36f803f83b7bf6804f52f3d8ace96562.
+- Main pre-audit 62929da2e8a1226824fae2d050786eb67a8e6182, six audit docs only since previous baseline; Theory aa54da093aeeb9fa9ce34163f73d5797c31c316d unchanged. Actual legacy and staged source pins unchanged. Release milestone is not shared SD ABI qualification. [Report](reports/2027-01-01.md).
