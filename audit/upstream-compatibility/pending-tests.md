@@ -158,3 +158,14 @@ No tests are marked complete without recorded evidence.
 - [ ] UMA lazy mmap fit, physical RAM reserve, disk pressure and cancel; optional DFly2 ABI only if adopted; Vulkan BF16 variants/capability-off fallback; floating-default quant overrides and GGUF offsets.
 - [ ] DGL queued/preparing/running cancellation, context lifetime, preview retain/release, first-frame JPEG/Base64, frame/step cadence, no stale userdata/dry-run gallery output, model/LoRA cache revision.
 See [report](reports/2026-12-31.md).
+
+## 2027-01-01 additions (not executed)
+
+- Qualify newly released GGML 1.4.0 / llama 1.3.0 pair, then latest HEAD independently; keep earlier SD fork/ABI gates open.
+- Topology arenas: alternate graph shapes, adapter/memory changes, cancel/re-reserve, disable flag, pipeline and tensor split, peak memory and output correctness.
+- Vulkan MoE: duplicate IDs, cache miss/eviction, host CPU share, unaligned rows, BDA/int64 unavailable, llvmpipe, synchronization and CPU/CUDA parity; RMS norm codegen clean shader rebuild and 128-byte push-constant gate.
+- CUDA small-magnitude K-quant non-MMA test on SM72 CUDA 11.4 and SM86 separately; SYCL grouped DPAS KV partial/empty list and non-DPAS fallback.
+- DGL Canny explicit legacy and strict settings, invalid input and batch slots; ESRGAN native vs requested factor, interpolation, cache path and output parity; bounded media and file-root policy.
+- VMA reference only: physical heap budgets and UMA accounting without new allocation owner; no dependency or hardware test authorized.
+
+[Report](reports/2027-01-01.md).
