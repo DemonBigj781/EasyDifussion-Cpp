@@ -169,3 +169,14 @@ See [report](reports/2026-12-31.md).
 - VMA reference only: physical heap budgets and UMA accounting without new allocation owner; no dependency or hardware test authorized.
 
 [Report](reports/2027-01-01.md).
+
+### Added 2027-01-02
+
+- [ ] Qualify fork graph-scratch ABI, offsets, lifetime, replay key, callback/multiple-copy and direct fallback; workspace reservation shadow graph, UMA and cancellation.
+- [ ] Compare video VAE tiled/untiled, temporal history and overlap, odd shapes, packed U8 outputs and preview cadence; compare CPU reference and peak memory.
+- [ ] Test SM72 CUDA 11.4 (including optional CUTLASS disabled), SM86, Vulkan shader integer dot product and actual driver matrix support; verify unsupported kernel fallback and x86 AVX2/VNNI versus ARM64 CPU.
+- [ ] GGUF rank/zero/singleton, >2^31 elements, quant block boundaries, alignment removal, changed sources, disk-full and incomplete export readback.
+- [ ] LoRA same-root canonical symlink accepted, escape/dangling/swap denied; consistent discovery/run policy.
+- [ ] Compare llama broadcast allocation aliasing against SD fork, MoE CP_ASYNC gating and Vulkan fusion-group lifetime; no raw shared pointers.
+
+See [report](reports/2027-01-02.md).
