@@ -64,3 +64,17 @@ No new SD feature; new source anchors only. Main and Theory unchanged source. Pr
 | File authorization | [DGL guide L1931–1960](https://github.com/leejet/stable-diffusion.cpp/blob/400a53052b71177602590abfb33f8a39829d7d0a/docs/dgl.md#L1931-L1960); H: opt-in callback, otherwise process permissions | Canonical model/input/output roots including shards/tokenizers; traversal/symlinks, no unrestricted script submission, result ownership and quotas. |
 
 New exact mappings, not newly added DGL features. No runtime parity proven. Prior gaps, stock-only phased strategy, rollback and full coverage work remain open. [Report](reports/2027-01-01.md).
+
+## 2027-01-02 — current SD snapshot requalification
+
+At [46b35a91792ea73ba31313020ab2fbc63a20a4f9](https://github.com/leejet/stable-diffusion.cpp/commit/46b35a91792ea73ba31313020ab2fbc63a20a4f9), seven-commit delta has no template, public DGL header or compiler syntax edits; DGL 0.0.0 remains commit-specific. Main 002773337af4ac1f27db40451275ffa5a12f8105 and Theory aa54da093aeeb9fa9ce34163f73d5797c31c316d unchanged source. Existing exact template/host mappings remain candidates, not tested parity.
+
+| Existing matrix row | New source evidence | Disposition / gate |
+|---|---|---|
+| VAE/video/media | [vae_tiling.cpp](https://github.com/leejet/stable-diffusion.cpp/blob/46b35a91792ea73ba31313020ab2fbc63a20a4f9/src/model/vae/vae_tiling.cpp), [vae_tiling.hpp](https://github.com/leejet/stable-diffusion.cpp/blob/46b35a91792ea73ba31313020ab2fbc63a20a4f9/src/model/vae/vae_tiling.hpp), [image.cpp](https://github.com/leejet/stable-diffusion.cpp/blob/46b35a91792ea73ba31313020ab2fbc63a20a4f9/src/dgl/ops/image.cpp) | C: stock vae_decode and media ops inherit direct video decode, temporal join, direct frame conversion; test history, frame count, tiled/untiled, U8 layout, fallback and preview. No host decode duplication. |
+| Attention / model cache | [predictor.cpp](https://github.com/leejet/stable-diffusion.cpp/blob/46b35a91792ea73ba31313020ab2fbc63a20a4f9/src/dgl/ops/predictor.cpp), [dit.cpp](https://github.com/leejet/stable-diffusion.cpp/blob/46b35a91792ea73ba31313020ab2fbc63a20a4f9/src/dgl/models/dit.cpp), [#2804](https://github.com/leejet/stable-diffusion.cpp/commit/ec7ae4c1cd891f5a7e86b104f325faac8c5cb0f4) | C/G: stock Krea2 prefix cache and backend fusions; not equivalent to TeaCache, custom attention or ToMe. Same seed/adapter/shape checks. |
+| Memory / lifecycle | [compute_workspace.cpp](https://github.com/leejet/stable-diffusion.cpp/blob/46b35a91792ea73ba31313020ab2fbc63a20a4f9/src/core/compute_workspace.cpp), [fork scratch ABI](https://github.com/leejet/ggml/commit/029222dded0e3789eea5dce580a86784cd493968) | C/H: delegate diffusion-local reservation and scratch; thin host global admission, never retain scratch or share mismatched GGML binaries. |
+| LoRA authorization | [server runtime fix](https://github.com/leejet/stable-diffusion.cpp/commit/0f73299cb84d1029e04f60b816a39f77a14d5976) | H: consistent canonical model-root policy; no sandbox relaxation. |
+| GGUF writer / conversion | [rank fix](https://github.com/leejet/stable-diffusion.cpp/commit/e8a7d56467bf53259b3bbd5fab0a3ef7d79f4ae8), [large tensors](https://github.com/leejet/stable-diffusion.cpp/commit/46b35a91792ea73ba31313020ab2fbc63a20a4f9) | N for DGL inference; evaluate replacing redundant writer code only after round-trip parity. |
+
+Other rows and exclusive gaps unchanged. See [report](reports/2027-01-02.md).
