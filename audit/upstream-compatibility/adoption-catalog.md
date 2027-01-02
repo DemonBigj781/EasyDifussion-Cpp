@@ -33,3 +33,13 @@ New catalog evidence, not proof existing project lacks these capabilities. [Repo
 | DGL-004 bounded media input | [image guard](https://github.com/ggml-org/llama.cpp/commit/10bca5f4060f04e1841e6d40a8161a193834b123), [audio guard](https://github.com/ggml-org/llama.cpp/commit/7f5d6806daf908a21f9ce87afc5ef23eb6e5086e) | Adapt pre-allocation checks to host/DGL admission, not hard-coded upstream limits; test malformed/oversized media and failure isolation. |
 
 No new dependency recommended. Novel relative to catalog only; full historical novelty and effort unquantified. [Report](reports/2027-01-01.md).
+
+## 2027-01-02 additions
+
+| ID | Evidence | Strategy / gate |
+|---|---|---|
+| DGL-005 upstream graph-owned scratch and VAE optimizations | [SD #2804](https://github.com/leejet/stable-diffusion.cpp/commit/ec7ae4c1cd891f5a7e86b104f325faac8c5cb0f4), [fork](https://github.com/leejet/ggml/commit/029222dded0e3789eea5dce580a86784cd493968); SD MIT project, fork-specific ABI | Adopt as candidate base via stock runtime; replace redundant decode and local workspace orchestration only after parity; exact library matching and fallback. |
+| EXT-005 Vulkan conformance test patterns | [VK-GL-CTS](https://github.com/KhronosGroup/VK-GL-CTS), [6343a79c01cdd888ac292a9288dc8daaa1dac210](https://github.com/KhronosGroup/VK-GL-CTS/commit/6343a79c01cdd888ac292a9288dc8daaa1dac210), Apache-2.0, mature C++ driver test suite | Adapt qualification pattern / defer dependency; Vulkan loader, build tools and test data, no runtime integration or CUDA/SYCL claim. Target shader/device limits and fallback; Xavier ARM64 unqualified. |
+| IO-001 rank-preserving and chunked GGUF export | [rank fix](https://github.com/leejet/stable-diffusion.cpp/commit/e8a7d56467bf53259b3bbd5fab0a3ef7d79f4ae8), [chunked export](https://github.com/leejet/stable-diffusion.cpp/commit/46b35a91792ea73ba31313020ab2fbc63a20a4f9) | Evaluate replacement or selective reuse of existing writer (outside DGL), only after rank, alignment, large tensor and failure parity; no implementation. |
+
+Novel relative to catalog; effort unknown. [Report](reports/2027-01-02.md).
