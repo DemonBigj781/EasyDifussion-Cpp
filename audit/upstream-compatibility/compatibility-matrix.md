@@ -227,3 +227,16 @@ No qualification by hardware tests. [Report](reports/2026-12-30.md); [adoption c
 | DGL | Existing exact Canny and ESRGAN composition identified | Candidate only; exact legacy behavior and failure parity needed. |
 
 [Exact refs, tests and limitations](reports/2027-01-01.md).
+
+### 2027-01-02 additions
+
+| Target | New conditional gate |
+|---|---|
+| Shared GGML | Fork graph scratch pointer and flags, matching headers, graph allocation offsets, replay and direct fallback; compare llama broadcast alias fix, no assumption of standalone coverage |
+| Xavier SM72 / RTX 3090 SM86 | Separate CUDA 11.4 and SM86 builds; test VAE direct conv3d/attention fallback and optional CUTLASS-disabled build; MoE MMQ CP_ASYNC path not SM72 |
+| Vulkan | glslc integer-dot-product capability, cooperative matrix and shader limits, CPU fallback; direct VAE and wave scheduling qualification |
+| CPU | x86 AVX2/AVX-VNNI INT8/W4 dispatch versus scalar; ARM64 separate reference |
+| SYCL | No new delta; prior runtime precision and non-XMX gates remain |
+| Media/GGUF | temporal tile join, U8 frame layout, rank and >2^31 element conversion; cancellation and disk failure |
+
+[Report](reports/2027-01-02.md); no tests run.
